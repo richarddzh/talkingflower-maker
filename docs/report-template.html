@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Talking Flower · 掌上留声机设计图册</title>
+<style>
+:root{color-scheme:light;--ink:#16352e;--muted:#52635b;--line:#cbd2c8;--paper:#f6f5ee;--gold:#995a1e}*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main,nav{max-width:1180px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+header{background:#153a32;color:#fff4d9}nav{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}nav b{margin-right:auto}nav a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0 0 .6rem}h1{font-size:clamp(2.4rem,5.6vw,4.7rem);line-height:1.06;letter-spacing:-.05em}h2{font-size:clamp(1.55rem,3vw,2.1rem);line-height:1.2}
+section{padding:2rem 0;border-bottom:1px solid var(--line)}.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:2rem;align-items:center}
+.eyebrow,small{font-weight:750;color:var(--gold);letter-spacing:.13em}.intro{font-size:1.12rem;margin:1.1rem 0}.specs{display:flex;gap:.45rem;flex-wrap:wrap}
+.specs span,.files a{border:1px solid var(--line);border-radius:1rem;padding:.2rem .72rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem}
+figure{margin:0;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.zoom{cursor:zoom-in;border:none;background:#f8f8f8;display:block;padding:0;width:100%}.zoom img{display:block;width:100%;height:auto}.grid img{height:240px;object-fit:contain}
+figcaption{padding:10px 16px 14px}small{margin-right:.6rem}figcaption p,.hint{color:var(--muted);font-size:.92em}details{margin-top:1rem}summary{cursor:pointer;font-weight:bold}
+.diagram{padding:1rem 1.25rem;background:#e7efe8;border-left:4px solid #3c7263;border-radius:4px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.alert{border-left:4px solid #bd782f;background:#fff0d6;padding:.8rem 1.1rem;margin:1rem 0}a{color:#206455;text-underline-offset:3px}.files{display:flex;gap:.5rem;flex-wrap:wrap}.files a{background:#fff;text-decoration:none}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;background:#fff}td,th{text-align:left;padding:.45rem .7rem;border-bottom:1px solid var(--line)}th{background:#e8ede7}footer{padding:2rem 0;color:var(--muted)}
+dialog{max-width:96vw;max-height:96vh;padding:8px;background:#fff;border:0;border-radius:12px}dialog::backdrop{background:#10241de6}dialog img{max-width:90vw;max-height:80vh;display:block;object-fit:contain}dialog form{text-align:right}dialog button{font:inherit;cursor:pointer}
+@media(max-width:700px){.hero,.twocol{grid-template-columns:1fr}nav{gap:.65rem}.grid img{height:auto}.hero{gap:1rem}}
+@media print{header,dialog,.hint{display:none}.grid{grid-template-columns:1fr 1fr}figure,tr{break-inside:avoid}body{background:white}}
+</style>
+<header><nav><b>TALKING FLOWER / 设计图册</b><a href="#views">渲染图</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#archive">旧版</a><a href="#files">文件</a></nav></header>
+<main><section class="hero"><div><p class="eyebrow">HARDWARE STUDY　/　REV B</p><h1>掌上留声机</h1>
+<p class="intro">一朵朝听者张开的花。四节七号电池藏在弧形脚后，前盖只有一颗机械键、一个收音孔，以及把声音送入花冠的喉口。</p>
+<div class="specs"><span>花冠 88 mm</span><span>底座 Ø85.4 mm</span><span>整机高约 146 mm</span><span>全机 3.3 V</span></div></div>{{hero}}</section>
+<section id="views"><p class="eyebrow">01　/　VIEWS</p><h2>从外观到板底</h2><p class="hint">点图可放大，Esc 关闭。全部渲染图已嵌入此文件，离线也能查看。</p><div class="grid">{{gallery}}</div></section>
+<section id="build"><p class="eyebrow">02　/　ENGINEERING</p><h2>供电与装配</h2>
+<p class="diagram">四节 AAA → 冷压管端头与弹簧端子 J10 → 自恢复保险 F1 → 防反接 Q1 → 板载 AP63203 + 3.9 µH → JP1 → 3.3 V 主控、功放、TF、麦克风</p>
+<div class="twocol"><div><h3>留出能装进去的空间</h3><p>30 × 20 mm 喇叭配 31.6 × 21.6 mm 胶位，每边留 0.8 mm。斜入口避免硬卡。只粘硬边，前方渐缩音腔和号筒连通，不在振膜前封板。</p><p>盖板定位止口每边留 0.5 mm。所有固定螺丝为 M2.5、螺杆孔 Ø3.0 mm；圆柱螺母从柱顶装入 Ø4.7 × 5.2 mm 盲孔。</p></div>
+<div><h3>不让电池线成为焊点</h3><p>62.5 × 47 × 16.5 mm 电池盒贴在隔板下，避开滑盖。线经 8 × 5 mm 圆角孔，用旁槽扎带卸力，再冷压端头接入 J10。稳压器、电感、端子及排母均在 PCB 正面。</p><p>4 Ω / 3 W 是扬声器额定值，不是本机输出功率。AAA 的带载电压、无线电流尖峰、功放温升及声压尚须实测。</p></div></div>
+<p class="alert"><b>打样前：</b>微雪把 3V3 标为 OUT。先核对板版及反灌规格，不能确认时先隔离模块 LDO 输出，勿与 USB 电源并联。按 100% 打印孔位图，核对 TF 脚序、麦克风排距、喇叭边框和键帽行程。</p></section>
+<section id="parts"><p class="eyebrow">03　/　PROCUREMENT</p><h2>板厂焊什么，自己插什么</h2>
+<p>淘宝买的 ESP32-C3-Zero-M、MAX98357A、TF 板、INMP441 是四块自行插装的模块；喇叭插入功放。下表才是载板焊件：19 种物料对应 24 个焊装位号。立创商品号用于核对规格，不代表指定工厂当日有现货，也不等于已接受通孔焊接。请在嘉立创 PCBA 报价中逐行匹配 BOM 和顶面 CPL，特别确认排母、轴体、端子及电解电容的插件服务和方向。</p>
+<p class="alert"><b>配料提醒 · 2026-11-28：</b>核对时国际商城的 SW1 黑轴（C3316924）和 U1 稳压芯片（C780769）显示缺货。下单前先让板厂确认两件的供料与插件工艺，不要默认为可贴或选择跳过焊接。</p>
+<details open><summary>载板采购明细</summary><div class="tablewrap"><table><thead><tr><th>位号</th><th>器件 / 规格</th><th>立创编号</th></tr></thead><tbody>{{bom}}</tbody></table></div></details></section>
+<section id="archive"><p class="eyebrow">04　/　ARCHIVE</p><h2>保留的方案 A</h2><p>旧版为 Ø66 mm 载板、侧向小号筒、背面 J9 插接 5 V 电源板，底座主体与电池仓连成一体。以下是对照图，不要按旧版采购。</p><details><summary>展开旧版五张渲染图</summary><div class="grid">{{history}}</div></details></section>
+<section id="files"><p class="eyebrow">05　/　WORKSHOP</p><h2>制作文件</h2><p class="hint">在完整仓库中打开时，以下链接指向同一版本的本地文件。独立保存图册时，请另行下载工程。</p><div class="files">{{files}}</div></section>
+<footer>Talking Flower Maker · 工程样机设计，非量产放行。</footer></main>
+<dialog id="viewer"><form method="dialog"><button>关闭 ×</button></form><img alt=""><p></p></dialog>
+<script>const viewer=document.querySelector('#viewer');document.querySelectorAll('.zoom').forEach(b=>b.onclick=()=>{const src=b.firstElementChild,img=viewer.querySelector('img');img.src=src.src;img.alt=src.alt;viewer.querySelector('p').textContent=b.nextElementSibling.innerText;viewer.showModal()});viewer.onclick=e=>{if(e.target===viewer)viewer.close()};</script></html>

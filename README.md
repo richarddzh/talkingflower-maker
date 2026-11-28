@@ -1,5 +1,7 @@
 # Talking Flower · 掌上留声机
 
+> **开发已暂停。** 见[未完成工作与恢复顺序](docs/unfinished-work.md)。以下为 D-rear 历史预览；模型与图册尚未同步，不要据此打印整机或下单制作新版。
+
 ![整机 CAD 预览](models/renders/assembly.png)
 
 **[离线设计图册（HTML）](docs/design-report.html)** · **[整机要求与验收计划](docs/design-requirements.md)**。图册含同版 PCB、整机实网格剖面和首件检查，主要插图离线可点开放大。

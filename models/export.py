@@ -5,6 +5,7 @@ import argparse
 import os
 import shutil
 import subprocess
+from sync_carrier import sync
 
 root = Path(__file__).resolve().parent
 exe = os.environ.get("OPENSCAD") or shutil.which("openscad") or r"C:\Program Files\OpenSCAD\openscad.com"
@@ -20,23 +21,23 @@ def export(part, target, *args):
 
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--piece", choices=("body", "lid", "horn", "keycap"), help="Only refresh this printable part and the previews")
+parser.add_argument("--piece", choices=("body", "lid", "horn"), help="Only refresh this printable part and the previews")
 parser.add_argument("--guide-only", action="store_true", help="Render just the assembly guide views (no mesh export)")
 args=parser.parse_args()
+sync()
 guide_views=[
     ("body-inside","body","32,0,18"), ("body-bottom","body","150,0,18"), ("body-side","body","83,0,100"),
     ("lid-outer","lid","47,0,26"), ("lid-inner","lid","145,0,18"), ("lid-edge","lid","83,0,70"),
     ("horn-mouth","horn","79,0,0"), ("horn-profile","horn","85,0,90"), ("horn-throat","horn","147,0,200"),
     ("screw-map","screw-map","9,0,0"), ("usb-service","usb-service","48,0,190"),
     ("battery-service","battery-service","98,0,145"), ("key-service","key-service","83,0,4"),
-    ("keycap-top","keycap","145,0,28"), ("keycap-socket","keycap","34,0,27"), ("keycap-side","keycap","83,0,5"),
 ]
 def render(view,part,camera):
     if view=="key-service":
-        export(part,"renders/"+view+".png","--imgsize=900,600","--colorscheme=Tomorrow",
+        export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize=900,600","--colorscheme=Tomorrow",
                "--projection=o","--camera=14,-165,49,14,0,49")
         return
-    export(part,"renders/"+view+".png","--imgsize=900,840" if (view,part,camera) in guide_views else "--imgsize=1000,960",
+    export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize=900,840" if (view,part,camera) in guide_views else "--imgsize=1000,960",
            "--colorscheme=Tomorrow","--projection=o","--viewall","--autocenter","--camera=0,0,0,"+camera+",360")
 def print_piece(piece):
     export(piece,piece+".stl","--export-format","binstl")
@@ -49,5 +50,5 @@ views=[("assembly","assembly","65,0,22"), ("front","assembly","79,0,0"),
                            ("exploded","exploded","67,0,36"), *guide_views]
 with ThreadPoolExecutor(max_workers=3) as pool:
     if not args.guide_only:
-        list(pool.map(print_piece,[args.piece] if args.piece else ("body","lid","horn","keycap")))
+        list(pool.map(print_piece,[args.piece] if args.piece else ("body","lid","horn")))
     list(pool.map(lambda v:render(*v), guide_views if args.guide_only else views))

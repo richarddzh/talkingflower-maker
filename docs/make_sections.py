@@ -1,0 +1,671 @@
+"""Rebuild the dimensioned assembly sections from the final binary print STLs.
+
+Run: python docs\\make_sections.py. No CAD application or Python packages needed.
+Coordinates are millimetres in flower.scad's assembly frame (+Y rear, +Z up).
+"""
+from collections import defaultdict
+from dataclasses import dataclass
+from hashlib import sha256
+from math import acos, atan2, ceil, cos, floor, hypot, pi, radians, sin, tau
+from pathlib import Path
+import re
+import struct
+from xml.sax.saxutils import escape
+
+
+MODELS = Path(__file__).resolve().parents[1] / "models"
+PCB, RIM, PRINT_Z = 30.9, 47.6, 25.3
+SEAT, MOUNT = 53.1, 57.6
+THROAT, HORN_YAW = (0,22), 0
+KEY, KEY_Y = -17, -21
+FACE = 42.5
+SCREWS = ((-6.7, -36.6), (36.35, -7.7), (-36.0, -7.4))
+SCREW_LENGTH = 8
+
+
+class Mesh:
+    def __init__(self, part, shift, yaw=0):
+        blob = (MODELS / f"{part}.stl").read_bytes()
+        n, = struct.unpack_from("<I", blob, 80)
+        if len(blob) != 84 + 50 * n:
+            raise ValueError(f"{part}.stl: expected complete binary STL")
+        self.tag = sha256(blob).hexdigest()[:10]
+        c,s = cos(radians(yaw)),sin(radians(yaw))
+        def transformed(x,y,z):
+            return (shift[0]+c*x-s*y,shift[1]+s*x+c*y,shift[2]+z)
+        self.tris = [tuple(transformed(*row[i:i+3]) for i in (3,6,9))
+                     for row in struct.iter_unpack("<12fH", memoryview(blob)[84:])]
+
+    def section(self, axis, level):
+        """Join triangle-plane intersections; cancel tangencies and preserve holes."""
+        edges = set()
+        for tri in self.tris:
+            distance = [v[axis] - level for v in tri]
+            distance = [0 if abs(d) < 1e-7 else d for d in distance]
+            if not min(distance) < 0 <= max(distance):
+                continue
+            points = []
+            for i, d in enumerate(distance):
+                j = (i + 1) % 3
+                if (d < 0) != (distance[j] < 0):
+                    t = d / (d - distance[j])
+                    points.append(tuple(round(tri[i][k] + t * (tri[j][k] - tri[i][k]), 5)
+                                        for k in (1 - axis, 2)))
+            if points[0] != points[1]:
+                edge = tuple(sorted(points))
+                edges.symmetric_difference_update((edge,))
+        neighbors = defaultdict(set)
+        for a, b in edges:
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+        if any(len(v) != 2 for v in neighbors.values()):
+            raise ValueError(f"Open or ambiguous mesh cut: plane {axis}={level}")
+        loops = []
+        while neighbors:
+            first = min(neighbors)
+            cur = min(neighbors[first])
+            loop = [first]
+            while cur != first:
+                nxt, = neighbors[cur] - {loop[-1]}
+                loop.append(cur)
+                cur = nxt
+            for p in loop:
+                del neighbors[p]
+            loops.append(loop)
+        return loops
+
+
+def intersections(loops, axis, at):
+    """Positions along the other axis at crossings of a section contour."""
+    roots = []
+    for loop in loops:
+        for a, b in zip(loop, loop[1:] + loop[:1]):
+            if (a[axis] <= at) != (b[axis] <= at):
+                t = (at - a[axis]) / (b[axis] - a[axis])
+                roots.append(a[1-axis] + t * (b[1-axis] - a[1-axis]))
+    return sorted(roots)
+
+
+def close(actual, expected, tolerance=.045):
+    if abs(actual - expected) > tolerance:
+        raise ValueError(f"Measured {actual:.4f}, expected {expected:.4f}; "
+                         "regenerate the final STLs or review the drawing")
+    return actual
+
+
+def num(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".") if abs(v) > .005 else "0"
+
+
+INK, MUTED, GRID = "#173239", "#48626a", "#d9e3e3"
+BODY, LID, HORN = "#08635c", "#2f58a0", "#995714"
+DIM, SPEC, FIT, BOARD = "#194a5a", "#994e16", "#77468b", "#23816a"
+W, H = 1440, 892
+FACEFONT = "'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif"
+
+
+class Sheet:
+    def __init__(self, index, title, subtitle, desc):
+        self.out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
+                    f'viewBox="0 0 {W} {H}" role="img" aria-labelledby="title desc">',
+                    f'<title id="title">{escape(title)}</title><desc id="desc">{escape(desc)}</desc>',
+                    f'<style>text{{font-family:{FACEFONT};fill:{INK}}} '
+                    '.number{font-variant-numeric:tabular-nums}</style>', '<defs>']
+        for name, color, bg, angle in (("body", BODY, "#d5eae4", 38),
+                                       ("lid", LID, "#e4ecfc", -38),
+                                       ("horn", HORN, "#fae5c4", 38)):
+            self.out.append(f'<pattern id="{name}" patternUnits="userSpaceOnUse" width="7" height="7" '
+                            f'patternTransform="rotate({angle})"><rect width="7" height="7" fill="{bg}"/>'
+                            f'<path d="M0 0V7" stroke="{color}" stroke-width="1" opacity=".56"/></pattern>')
+        self.out += ['</defs>']
+        self.rect(0, 0, W, H, "#f4f7f6")
+        self.rect(0, 0, W, 115, INK)
+        self.text(38, 35, f"TALKING FLOWER   /   ENGINEERING SECTIONS   •   {index} / 03", 15,
+                  "#a5d9c8", weight=700)
+        self.text(36, 85, title, 36, "white", weight=700)
+        self.text(1403, 82, subtitle, 18, "#cde1de", anchor="end")
+        self.serial = 0
+
+    def rect(self, x, y, w, h, fill, stroke="none", sw=1, radius=0, dash=""):
+        self.out.append(f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" '
+                        f'rx="{radius}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"'
+                        + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
+
+    def line(self, a, b, color=DIM, sw=1.4, dash=""):
+        self.out.append(f'<path d="M{num(a[0])},{num(a[1])}L{num(b[0])},{num(b[1])}" '
+                        f'fill="none" stroke="{color}" stroke-width="{sw}"'
+                        + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
+
+    def text(self, x, y, txt, size=17, color=INK, anchor="start", weight=400, halo=False, rotate=0):
+        self.out.append(f'<text x="{num(x)}" y="{num(y)}" font-size="{size}" text-anchor="{anchor}" '
+                        f'font-weight="{weight}" style="fill:{color}" class="number"'
+                        + (f' transform="rotate({rotate} {num(x)} {num(y)})"' if rotate else '')
+                        + (' stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke"'
+                           if halo else '') + f'>{escape(str(txt))}</text>')
+
+    def poly(self, points, fill, stroke="none", sw=1.25, dash=""):
+        pts = " ".join(f"{num(x)},{num(y)}" for x, y in points)
+        self.out.append(f'<polygon points="{pts}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"'
+                        + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
+
+    def arrow(self, a, b, color=DIM, both=False, size=7):
+        self.line(a, b, color, 1.5)
+        for p, q in ((a, b), (b, a)) if both else ((b, a),):
+            dx, dy = q[0] - p[0], q[1] - p[1]
+            d = hypot(dx, dy)
+            if not d:
+                continue
+            ux, uy = dx/d, dy/d
+            l = min(size, d*.37)
+            self.poly([p, (p[0]+l*(ux+.38*uy), p[1]+l*(uy-.38*ux)),
+                       (p[0]+l*(ux-.38*uy), p[1]+l*(uy+.38*ux))], color)
+
+    def vdim(self, a, b, x, label, side=-1):
+        """Dimension projected world Z; text rotates beside the parallel arrow."""
+        for p in (a, b):
+            self.line(p, (x + (3 if p[0] < x else -3), p[1]), MUTED, 1)
+        self.arrow((x, a[1]), (x, b[1]), both=True)
+        self.text(x - 6 if side < 0 else x + 17, (a[1]+b[1])/2, label, 16, DIM,
+                  "middle", 650, halo=True, rotate=-90)
+
+    def hdim(self, a, b, y, label):
+        for p in (a, b):
+            self.line(p, (p[0], y+(3 if p[1] < y else -3)), MUTED, 1)
+        self.arrow((a[0], y), (b[0], y), both=True)
+        self.text((a[0]+b[0])/2, y-6, label, 16, DIM, "middle", 650, halo=True)
+
+    def call(self, tip, bend, end_x, label, color=DIM):
+        self.arrow(bend, tip, color, size=5)
+        self.line(bend, (end_x, bend[1]), color)
+        self.text(end_x, bend[1]-6, label, 16, color,
+                  "start" if end_x < bend[0] else "end", weight=650, halo=True)
+
+    def panel(self, x, y, w, h, title, sub):
+        self.rect(x, y, w, h, "white", "#d3dedd", radius=10)
+        self.text(x+19, y+33, title, 22, weight=700)
+        self.text(x+19, y+58, sub, 16, MUTED)
+
+    def card(self, x, y, w, title, lines, color=DIM):
+        self.rect(x, y, w, 44+len(lines)*25, "#edf3f2", radius=7)
+        self.rect(x, y+12, 4, 21, color)
+        self.text(x+15, y+29, title, 19, color, weight=700)
+        for i, line in enumerate(lines):
+            self.text(x+15, y+56+i*25, line, 16)
+
+    def begin_clip(self, box):
+        self.serial += 1
+        x, y, w, h = box
+        self.out.append(f'<defs><clipPath id="c{self.serial}"><rect x="{num(x)}" y="{num(y)}" '
+                        f'width="{num(w)}" height="{num(h)}"/></clipPath></defs>'
+                        f'<g clip-path="url(#c{self.serial})">')
+
+    def end_clip(self):
+        self.out.append('</g>')
+
+    def footer(self, provenance):
+        self.line((35, H-42), (W-35, H-42), GRID, 1.5)
+        self.text(36, H-16, "单位 mm   ·   正交剖切，横纵等比例   ·   虚线不代表内部构造或实测", 15, MUTED)
+        self.text(W-36, H-16, provenance, 14, MUTED, "end")
+
+    def save(self, name):
+        out = MODELS / "renders" / f"{name}-section.svg"
+        out.parent.mkdir(exist_ok=True)
+        out.write_text("\n".join(self.out + ["</svg>", ""]), encoding="utf-8")
+        print(out.name)
+
+
+@dataclass(frozen=True)
+class View:
+    sheet: Sheet
+    scale: float
+    x0: float
+    y0: float
+
+    def pt(self, u, z):
+        return (self.x0 + u*self.scale, self.y0 - z*self.scale)
+
+    def mesh(self, loops, part):
+        color = {"body": BODY, "lid": LID, "horn": HORN}[part]
+        paths = []
+        for loop in loops:
+            points = [self.pt(*p) for p in loop]
+            paths.append("M" + "L".join(f"{num(x)},{num(y)}" for x,y in points) + "Z")
+        self.sheet.out.append(f'<path d="{"".join(paths)}" fill="url(#{part})" stroke="{color}" '
+                              'stroke-width="1.45" stroke-linejoin="round" fill-rule="evenodd"/>')
+
+    def box(self, u1, z1, u2, z2, color, fill="none", dash="6 4"):
+        x, y = self.pt(u1, z2)
+        self.sheet.rect(x, y, (u2-u1)*self.scale, (z2-z1)*self.scale, fill, color, 1.7, dash=dash)
+
+    def grid(self, u1, z1, u2, z2, step=10):
+        for u in range(floor(u1/step)*step, int(u2)+1, step):
+            if u >= u1:
+                self.sheet.line(self.pt(u, z1), self.pt(u, z2), GRID, .75, "2 5")
+        for z in range(floor(z1/step)*step, int(z2)+1, step):
+            if z >= z1:
+                self.sheet.line(self.pt(u1, z), self.pt(u2, z), GRID, .75, "2 5")
+
+    def scale_bar(self, x, y, mm=10):
+        right = x + mm*self.scale
+        self.sheet.line((x,y), (right,y), INK, 2.4)
+        for xx in (x,right):
+            self.sheet.line((xx,y-4), (xx,y+4), INK, 1.8)
+        self.sheet.text(right+7, y+5, f"{mm} mm", 14, MUTED)
+
+
+def tags(meshes):
+    return "STL SHA256  " + "   /   ".join(f"{name} {mesh.tag}" for name,mesh in meshes.items())
+
+
+def projected_support_gap(horn_xyz, body):
+    """Signed inset from the projected horn to the actual table contact hull."""
+    points = {(x,y) for tri in body.tris if all(abs(z)<1e-5 for x,y,z in tri)
+              for x,y,z in tri}
+    def hull(points):
+        chain = []
+        for x,y in points:
+            while len(chain)>=2:
+                a,b = chain[-2:]
+                if (b[0]-a[0])*(y-b[1]) > (b[1]-a[1])*(x-b[0]):
+                    break
+                chain.pop()
+            chain.append((x,y))
+        return chain
+    pts = sorted(points)
+    outer = hull(pts)[:-1]+hull(reversed(pts))[:-1]
+    points = sorted({(x,y) for x,y,z in horn_xyz})
+    horn = hull(points)[:-1]+hull(reversed(points))[:-1]
+    gaps = []
+    for a,b in zip(outer,outer[1:]+outer[:1]):
+        dx,dy = b[0]-a[0],b[1]-a[1]
+        gaps.append(min((dx*(y-a[1])-dy*(x-a[0]))/hypot(dx,dy) for x,y in horn))
+    return min(gaps)
+
+
+def board_outline():
+    """Actual KiCad router centreline; register the J8 front edge to (0,+42.5)."""
+    pcb = (MODELS.parent/"kicad"/"flower.kicad_pcb").read_text(encoding="utf-8")
+    edges = {}
+    for kind,body in re.findall(r"^\t\(gr_(\w+)\b(.*?)^\t\)",pcb,re.S|re.M):
+        if '(layer "Edge.Cuts")' not in body:
+            continue
+        if kind not in ("line","arc"):
+            raise ValueError(f"Unsupported router edge {kind}")
+        def point(tag):
+            return tuple(map(float,re.search(rf"\({tag} ([-.\d]+) ([-.\d]+)\)",body).groups()))
+        a,b = point("start"),point("end")
+        path = [a,b]
+        if kind=="arc":
+            p = point("mid")
+            ax,ay = a[0]-p[0],a[1]-p[1]
+            bx,by = b[0]-p[0],b[1]-p[1]
+            d = 2*(ax*by-ay*bx)
+            cx = p[0]+((ax*ax+ay*ay)*by-(bx*bx+by*by)*ay)/d
+            cy = p[1]+(ax*(bx*bx+by*by)-bx*(ax*ax+ay*ay))/d
+            start,middle,end = (atan2(y-cy,x-cx) for x,y in (a,p,b))
+            span = (end-start)%tau
+            if (middle-start)%tau>span:
+                span-=tau
+            radius = hypot(a[0]-cx,a[1]-cy)
+            steps = max(1,ceil(abs(span)/(2*acos(1-min(.002/radius,1)))))
+            path = [a,*[(cx+radius*cos(start+i*span/steps),cy+radius*sin(start+i*span/steps))
+                        for i in range(1,steps)],b]
+        edges.setdefault(a,[]).append(path)
+        edges.setdefault(b,[]).append(path[::-1])
+    if not edges or any(len(e)!=2 for e in edges.values()):
+        raise ValueError("Expected closed polyarc board outline")
+    y_front = min(y for x,y in edges)
+    tab = [x for x,y in edges if abs(y-y_front)<.00001]
+    if len(tab)!=2:
+        raise ValueError("Cannot locate the front J8 tab edge")
+    xc = sum(tab)/2
+    outlines = []
+    while edges:
+        start = min(edges)
+        path = edges[start][0][:]
+        prev,here = start,path[-1]
+        del edges[start]
+        while here!=start:
+            segment, = [e for e in edges.pop(here) if e[-1]!=prev]
+            path.extend(segment[1:])
+            prev,here = here,path[-1]
+        outlines.append([(x-xc,FACE+y_front-y) for x,y in path[:-1]])
+    return outlines
+
+
+def draw_board(v, outlines, axis, level):
+    crossings = intersections(outlines,axis,level)
+    if len(crossings)%2:
+        raise ValueError("Unpaired PCB outline crossings")
+    for a,b in zip(crossings[::2],crossings[1::2]):
+        v.box(a,PCB-1.6,b,PCB,BOARD,"#daeee6","")
+    return crossings
+
+
+def legend(sheet, x, y, parts, extras=()):
+    for part, label in parts:
+        sheet.rect(x, y-13, 24, 14, f"url(#{part})", {"body":BODY,"lid":LID,"horn":HORN}[part])
+        sheet.text(x+31, y, label, 15, MUTED)
+        x += 38 + 15*len(label)
+    for label, color, dash in extras:
+        sheet.line((x,y-6), (x+24,y-6), color, 2.2, dash)
+        sheet.text(x+30, y, label, 15, color)
+        x += 39 + 15*len(label)
+
+
+TF_XY = (-5.25,18)
+PORT_XY = (13.7,.5)
+COMMON_TOP = 54.8
+
+
+def acoustic(meshes):
+    sx,sy = THROAT
+    amp_x,amp_y = PORT_XY
+    centre = {k:m.section(0,sx) for k,m in meshes.items()}
+    width_cut = {k:m.section(1,sy) for k,m in meshes.items()}
+    amp_cut = {k:m.section(0,amp_x) for k,m in meshes.items()}
+    lid = width_cut["lid"]
+    shoulder = close(min(intersections(lid,0,sx+14.4)),SEAT)
+    roof = min(intersections(amp_cut["lid"],0,amp_y))
+    for x,y in ((24.6,-14),(6.2,-26),(-5.25,8.75)):
+        cover = meshes["lid"].section(0,x)
+        close(max(intersections(cover,0,y)),COMMON_TOP)
+    pocket = intersections(lid, 1, SEAT-1)
+    for stop in (sx-15.8,sx+15.8):
+        close(min(pocket, key=lambda u: abs(u-stop)), stop)
+    if any(SEAT <= p <= MOUNT+1 for p in intersections(centre["lid"],0,sy)):
+        raise ValueError("Unexpected obstruction in the concentric plenum")
+    horn = meshes["horn"]
+    vertices = {v for tri in horn.tris for v in tri}
+    top = max(z for x,y,z in vertices)
+    outer_r = max(hypot(x,y) for x,y,z in vertices)
+    support_gap = projected_support_gap(vertices,meshes["body"])
+    # This low, unmodified flower overhangs the supplied case. Report the
+    # measured signed result; the drawing does not constitute a release gate.
+    close(top-MOUNT,90.7938,.015)
+    close(outer_r,50.1514,.03)
+    lug = [(x,y,z) for x,y,z in vertices if MOUNT-.01<=z<=MOUNT+1.56]
+    close(max(y-sy for x,y,z in lug),10.25,.04)
+    lip_y,lip_z = sy-46.1282,MOUNT+45.7040
+    c,sn = cos(radians(81)),sin(radians(81))
+    lip_pts = [(y,z) for x,y,z in vertices
+               if abs((z-lip_z)*c-(y-lip_y)*sn)<3.6]
+    lip_low = min(lip_pts, key=lambda p:p[1])
+    lip_high = max(lip_pts, key=lambda p:p[1])
+    close(lip_high[1], top, .001)
+    bloom = lip_high[1]-lip_low[1]
+    close(bloom,89.61,.045)
+    # Probe the opposite side to the buried +Y alignment lug.
+    socket = intersections(centre["lid"],0,sy-8.65)
+    close(min(socket,key=lambda p:abs(p-MOUNT)),MOUNT,.06)
+    back = SEAT-.5-7.2
+    real_gap = shoulder-.5-7.2-(PCB+13)
+    s = Sheet("01", "A—A　低位扬声器与原形花冠", "直接声路   /   +Z 向上，+Y 向后",
+              "剖面一沿后置扬声器和喉口的共同轴线。其余两图分别剖切扬声器长边与功放白色插座。"
+              "打印件均为实际网格剖面，买入器件只标规格与允许包络。")
+    s.panel(30,132,546,702,"01  /  直接声路与整机高度",f"X = {sx:.2f}　沿 Y–Z 剖开；虚线纵轴为底座 Y = 0")
+    legend(s,50,222,(("body","底座"),("lid","前盖"),("horn","号筒")))
+    outlines = board_outline()
+    v = View(s,min(3.35,498/top),316,757)
+    v.grid(-50,0,50,top+1)
+    draw_board(v,outlines,0,sx)
+    for part in ("body", "lid", "horn"):
+        v.mesh(centre[part],part)
+    v.box(sy-10.1,back,sy+10.1,SEAT-.5,SPEC,"#fff5e3")
+    v.box(TF_XY[1]-9.25,PCB,TF_XY[1]+9.25,PCB+13,FIT)
+    s.line(v.pt(0,-2),v.pt(0,top),MUTED,.9,"8 4 2 4")
+    s.vdim(v.pt(-FACE+.4,0), v.pt(*lip_high), 69, f"整机  {top:.2f}", side=1)
+    s.vdim(v.pt(*lip_low), v.pt(*lip_high), 139, f"花口投影  {bloom:.2f}")
+    s.call(v.pt(*lip_high), (365,245), 545, f"最高点   Z {top:.2f}", HORN)
+    s.call(v.pt(sy+8.8,MOUNT),(464,505),550,f"安装 Z {MOUNT:.2f}",HORN)
+    s.call(v.pt(lip_y,lip_z),(225,359),154,"花口中心",HORN)
+    s.call(v.pt(sy,(SEAT+MOUNT)/2),(270,509),156,"同轴短声腔",LID)
+    s.call(v.pt(-21,COMMON_TOP),(221,613),153,f"共面 Z {COMMON_TOP:.1f}",LID)
+    s.call(v.pt(-FACE,RIM),(150,641),73,f"止口 Z {RIM:.1f}",BODY)
+    s.text(329, 750, "底面 Z 0", 15, MUTED, halo=True)
+    s.text(131, 796, "← 前方  −Y", 15, MUTED)
+    s.text(511, 796, "+Y  后方 →", 15, MUTED, "end")
+    v.scale_bar(266, 792)
+    s.panel(590,132,820,359,"02  /  扬声器、短声腔与读卡器",f"Y = {sy:+.2f}　沿 X–Z 横剖；出声面朝上，四周硬框承重。")
+    v = View(s,5.25,905-sx*5.25,466+PCB*5.25)
+    s.begin_clip((607,200,784,275))
+    v.grid(-42,29,59,80)
+    for part in ("body","lid","horn"):
+        v.mesh(width_cut[part],part)
+    draw_board(v,outlines,1,sy)
+    v.box(TF_XY[0]-9.25,PCB,TF_XY[0]+9.25,PCB+13,FIT,"#f7f0fa")
+    v.box(sx-15.1,back,sx+15.1,SEAT-.5,SPEC,"#fff4e3")
+    for x in (sx-15.1,sx+13.5):
+        v.box(x,SEAT-.5,x+1.6,SEAT,SPEC,SPEC,"")
+    s.end_clip()
+    s.text(*v.pt(sx,back+3.3),"扬声器  +Z",17,SPEC,"middle",700)
+    s.text(*v.pt(TF_XY[0],PCB+5.4),"TF",17,FIT,"middle",700)
+    s.hdim(v.pt(sx-15.1,SEAT-.5),v.pt(sx+15.1,SEAT-.5),v.pt(0,MOUNT+6)[1],"30.2")
+    s.vdim(v.pt(sx+15.1,back),v.pt(sx+15.1,SEAT-.5),1010,"7.2",side=1)
+    s.vdim(v.pt(TF_XY[0]-9.25,PCB),v.pt(TF_XY[0]-9.25,PCB+13),743,"13")
+    gap_x = v.pt(sx-13.5,back)[0]
+    s.arrow((gap_x,v.pt(0,back)[1]),(gap_x,v.pt(0,PCB+13)[1]),both=True,size=3)
+    s.call((gap_x,v.pt(0,(back+PCB+13)/2)[1]),(799,365),612,f"净空 {real_gap:.2f}")
+    s.arrow(v.pt(sx,SEAT),v.pt(sx,MOUNT),SPEC)
+    s.text(1100,282,"H2030Y07　图纸",18,SPEC,weight=700,halo=True)
+    s.text(1100,313,"30±0.2 × 20±0.2 × 7±0.2",17,SPEC,halo=True)
+    s.text(1100,343,f"承肩   Z {SEAT:.2f}（STL {shoulder:.2f}）",17,halo=True)
+    s.text(1100,372,f"安装基准   Z {MOUNT:.2f}",17,halo=True)
+    s.text(1100,401,"仅在硬框点胶，胶层 ≤0.50。",16,halo=True)
+    s.text(1100,430,f"声腔轴向深 {MOUNT-SEAT:.2f}；不横向导声。",16,halo=True)
+    s.panel(590,503,820,331,"03  /  共用凸台下的白色插座",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；紫色虚线为接受包络，不是内部实物。")
+    v = View(s,5.15,860-amp_y*5.15,792+PCB*5.15)
+    s.begin_clip((607,573,432,237))
+    v.grid(amp_y-45,29,amp_y+34,75)
+    for part in ("body","lid","horn"):
+        v.mesh(amp_cut[part],part)
+    draw_board(v,outlines,0,amp_x)
+    for low,high in ((0,23.7),(23.7,33.7)):
+        v.box(amp_y-AMP_HALF[1],PCB+low,amp_y+AMP_HALF[1],PCB+high,FIT,"#f7f0fa")
+    s.end_clip()
+    s.text(*v.pt(amp_y,PCB+10),"功放 23.7",15,FIT,"middle",650)
+    s.text(*v.pt(amp_y,PCB+27),"弯线 10",15,FIT,"middle",650)
+    s.vdim(v.pt(amp_y,roof),v.pt(amp_y,PCB),987,f"局部净高 {roof-PCB:.2f}",side=1)
+    s.text(1054,605,"原弧长 68.5；花口前移 46.13。",17,HORN,weight=700)
+    s.text(1054,640,f"声源 / 喉口  ({num(sx)}, {num(sy)})",16)
+    s.text(1054,672,f"花口中心  Y {lip_y:.2f}，朝向 −Y。",16)
+    s.text(1054,704,f"号筒高 {top-MOUNT:.2f}；花口高 {bloom:.2f}。",16)
+    s.text(1054,736,f"保留原始花瓣，俯投影最大 R{outer_r:.2f}。",16)
+    margin_text = (f"桌面支撑凸包：最少内收 {support_gap:.2f}。" if support_gap>=0
+                   else f"桌面支撑凸包：越界 {-support_gap:.2f}。")
+    s.text(1054,770,margin_text,16,BODY if support_gap>=0 else "#993c2d",weight=700)
+    s.text(1054,800,"未满足投影内收要求；未做倾倒实测。",15,"#993c2d",weight=650)
+    s.footer(tags(meshes))
+    return s
+
+
+def key_section(meshes):
+    lid = meshes["lid"].section(1,KEY_Y)
+    body = meshes["body"].section(1,KEY_Y)
+    outlines = board_outline()
+    lip = close(max(intersections(lid,0,KEY+10.55)), PCB+15.6)
+    left = max(x for x in intersections(lid,1,lip-.7) if x < KEY)
+    right = min(x for x in intersections(lid,1,lip-.7) if x > KEY)
+    close(right-left,20.8)
+    s = Sheet("02", "B—B　按键凹盘与全行程", "按键横剖   /   沿 +Y 看向 X–Z 平面",
+              "两幅图用同一把尺、同一切面和固定的 PCB 顶面。虚线表示允许的键帽外包络，"
+              "不代表键帽内壁或轴体实物。凸出量量到紧邻键孔的低唇，不量到凹盘外围。")
+    released = 14.8 + 9 - 3.5
+    for i,pressed in enumerate((False,True)):
+        x = 30 + 696*i
+        top = PCB + released - (4.3 if pressed else 0)
+        stem = PCB + 14.8 - (4.3 if pressed else 0)
+        gap = top-lip
+        state = "按到底" if pressed else "释放"
+        s.panel(x,132,684,494,f"0{i+1}  /  {state}",f"Y = {KEY_Y:.2f}  ·  轴心 X = {KEY:.2f}；向右为 +X")
+        legend(s,x+20,221,(("body","底座"),("lid","凹盘")), (("键帽包络",FIT,"6 4"),))
+        scale = 12.0
+        center = x+363
+        v = View(s,scale, center-KEY*scale,564+PCB*scale)
+        clip = (x+24,246,637,345)
+        s.begin_clip(clip)
+        v.grid(KEY-33,28.5,KEY+25,57)
+        v.mesh(body,"body")
+        v.mesh(lid,"lid")
+        board_edge = draw_board(v,outlines,1,KEY_Y)[0]
+        s.line(v.pt(KEY,29.3),v.pt(KEY,57),MUTED,1.2,"10 3 2 3")
+        v.box(KEY-9.1,top-9,KEY+9.1,top,FIT,"none","7 4")
+        s.line(v.pt(KEY-1.7,stem),v.pt(KEY+1.7,stem),SPEC,2.4)
+        if pressed:
+            s.line(v.pt(KEY-7,top+4.3),v.pt(KEY+7,top+4.3),MUTED,1.4,"3 4")
+        s.end_clip()
+        # The two extensions come from the actual ledge and the cap top.
+        wx = v.pt(KEY+9.1,top)
+        wl = v.pt(KEY+10.55,lip)
+        dx = v.pt(KEY+13.5,0)[0]
+        for p in (wx,wl):
+            s.line(p,(dx+3,p[1]),MUTED,1)
+        s.arrow((dx,wx[1]),(dx,wl[1]),both=True,size=5)
+        by = (wx[1]+wl[1])/2
+        s.call((dx,by),(dx+36,by-45),x+658,f"凸出 ≥{gap:.1f}")
+        s.text(center,v.pt(KEY,top)[1]-10, f"帽顶  PCB +{top-PCB:.1f}",17,FIT,"middle",700,halo=True)
+        s.vdim(v.pt(KEY-9.1,top-9),v.pt(KEY-9.1,top),v.pt(KEY-6.2,0)[0],"9.0")
+        engagement_x = center+28
+        s.line(v.pt(KEY,stem),(engagement_x+3,v.pt(KEY,stem)[1]),SPEC,1)
+        s.arrow((engagement_x,v.pt(KEY,stem)[1]),
+                (engagement_x,v.pt(KEY,top-9)[1]),SPEC,both=True)
+        s.text(engagement_x+5,v.pt(KEY,stem-2.2)[1],"啮合 3.5",15,SPEC,weight=650,halo=True)
+        s.call(v.pt(KEY-10.55,lip),(center-176,v.pt(KEY,lip)[1]-42),x+55,"近孔低唇")
+        s.vdim(v.pt(KEY-10.55,lip),v.pt(board_edge,PCB),x+97,"15.6")
+        if pressed:
+            xp = center-12
+            s.arrow((xp,v.pt(KEY,top+4.3)[1]),(xp,v.pt(KEY,top)[1]),FIT,size=6)
+            s.text(xp-9,v.pt(KEY,top+2.6)[1],"4.3",15,FIT,"end",700,halo=True)
+        s.text(x+597,558,"PCB 顶",15,BOARD,"end",650,halo=True)
+        v.scale_bar(x+26,602)
+        s.text(x+655,606,f"世界 Z：帽顶 {top:.2f}  /  低唇 {lip:.2f}",16,MUTED,"end")
+    s.card(30,644,428,"轴体与可更换的普通 1u 帽",["释放轴芯按低值 14.8；全行程按高值 4.3。","接受帽高 9–12，轴芯啮合 2–3.5。","虚线按 18.2 宽帽裙包络，不是壳体打印件。"],SPEC)
+    s.card(470,644,464,"最坏组合：矮帽、深插、短轴芯",["释放：14.8 + 9.0 − 3.5 = 20.3（从 PCB 顶）。","按到底：20.3 − 4.3 = 16.0（从 PCB 顶）。","同一键帽仅下移；不把轴体与帽高直接相加。"],FIT)
+    s.card(946,644,464,"量到哪一圈？",["切面净孔 20.8；邻孔平唇 Z 46.50 = PCB +15.6。","20.3 − 15.6 = 4.7；16.0 − 15.6 = 0.4。","这是近孔凸出量，不是高于外围坡肩的保证。"],LID)
+    s.text(31,813,"键帽凸出不等于手指可达：普通盖面 Z 54.80 高于近孔唇口。本图只核帽裙行程，不证明 Ø28 指腹可绕过低位花冠。",17,MUTED)
+    s.footer(tags({k:meshes[k] for k in ("body","lid")}))
+    return s
+
+
+def fastener_profile(meshes, mx, y):
+    sections = {k:meshes[k].section(1,y) for k in ("body","lid")}
+    body,lid = sections["body"],sections["lid"]
+    def opening(loops, h):
+        roots = intersections(loops,1,h)
+        left,right = max(r for r in roots if r < mx),min(r for r in roots if r > mx)
+        close((left+right)/2,mx,.006)
+        return right-left
+    sign = -1 if mx > 0 else 1
+    seat,flange = intersections(body,0,mx+2.25*sign)[:2]
+    close(seat,19.5)
+    close(flange,21.9)
+    # A probe just outside the insert detects the long post's actual end.
+    mouth = close(min(intersections(lid,0,mx+2.8*sign)),22.3)
+    for z in (seat-2.75,seat-.8):
+        close(opening(body,z),6.8)
+    close(opening(body,seat+1),3)
+    close(opening(lid,mouth+2),4.7)
+    close(opening(lid,mouth+6),2.8)
+    close(min(intersections(lid,0,mx+1.9*sign))-mouth,5.2)
+    close(min(intersections(lid,0,mx+1.35*sign))-mouth,7)
+    return sections,seat,flange,mouth
+
+
+def service(meshes):
+    s = Sheet("03","C—C　底装紧固与后置 USB","维修剖面   /   方位及各自切面见图",
+              "三个底装短螺丝的轴线均沿 +Z。三幅 X–Z 剖面穿过各自真实中心，显示的是盖底伸出的塑料长柱以及短螺杆。"
+              "右图为 J8 中线 Y–Z 剖面；外壁切面与金属口面共面。")
+    s.panel(30,132,845,486,"01  /  L1–L3　长塑料柱，短直螺丝","三处均从底面垂直锁入；下图同一倍率，只改变剖切位置。")
+    legend(s,50,222,(("body","底座"),("lid","前盖及长柱")), (("M2.5 × 8 外形包络",SPEC,"5 3"),))
+    reaches = []
+    for i,(mx,y) in enumerate(SCREWS):
+        sections,seat,flange,mouth = fastener_profile(meshes,mx,y)
+        xl = 48+274*i
+        center = xl+126
+        v = View(s,5.1,center-mx*5.1,561)
+        x1,x2=xl+7,xl+253
+        s.rect(xl,238,261,356,"#fcfdfc","#dce4e2",radius=5)
+        s.text(xl+12,265,f"L{i+1}",20,weight=700)
+        s.text(xl+249,265,f"(X, Y) = ({num(mx)}, {num(y)})",15,MUTED,"end")
+        s.begin_clip((x1,276,x2-x1,300))
+        v.grid((x1-v.x0)/v.scale,-2,(x2-v.x0)/v.scale,55)
+        for part,loops in sections.items():
+            v.mesh(loops,part)
+        s.line(v.pt(mx,-1),v.pt(mx,36),MUTED,1.2,"2 4")
+        v.box(mx-1.25,seat,mx+1.25,seat+SCREW_LENGTH,SPEC,"#fcf1de","4 2")
+        v.box(mx-2.5,seat-2.5,mx+2.5,seat,SPEC,"#fcf1de","4 2")
+        s.arrow(v.pt(mx,.8),v.pt(mx,seat-4),SPEC,size=8)
+        s.end_clip()
+        s.vdim(v.pt(mx+2.5,seat),v.pt(mx+1.25,seat+SCREW_LENGTH),center+46,"8.0",side=1)
+        if i==0:
+            s.vdim(v.pt(mx-2.5,seat),v.pt(mx-3.4,0),xl+33,"19.50")
+            s.hdim(v.pt(mx-3.4,seat-2.5),v.pt(mx+3.4,seat-2.5),575,"Ø6.8")
+        elif i==1:
+            s.vdim(v.pt(mx-2.8,mouth),v.pt(mx-2.8,RIM),xl+68,"25.30")
+        else:
+            s.call(v.pt(mx+2.8,(flange+mouth)/2),(center+62,505),xl+248,"间隙 0.40")
+        s.text(xl+249,587,"+X →",13,MUTED,"end")
+        reaches.append(SCREW_LENGTH-(mouth-seat))
+    s.panel(887,132,523,486,"02  /  J8　后面直插","X = 0　沿 Y–Z 剖开；右侧为机外 +Y")
+    legend(s,907,222,(("body","底座"),("lid","盖裙")), (("金属口面",SPEC,"7 4"),))
+    cut = {k:meshes[k].section(0,0) for k in ("body","lid")}
+    tangent = close(max(intersections(cut["lid"],1,38)),FACE)
+    z1 = close(max(intersections(cut["body"],0,41.7)),28.7)
+    z2 = close(min(intersections(cut["lid"],0,41.7)),36.45)
+    v = View(s,10.6,1174-FACE*10.6,501+PCB*10.6)
+    s.begin_clip((902,252,486,299))
+    v.grid(17,26,63,54)
+    for part in ("body","lid"):
+        v.mesh(cut[part],part)
+    draw_board(v,board_outline(),0,0)
+    # Only the connector's mating end is known here; do not invent its back,
+    # contacts or overmould length. The dashed plug envelope continues off view.
+    for z in (PCB,PCB+3.3):
+        s.line(v.pt(FACE-6.5,z),v.pt(FACE,z),SPEC,1.9,"6 3")
+    s.line(v.pt(FACE,PCB),v.pt(FACE,PCB+3.3),SPEC,3)
+    for z in (32.55-3.5,32.55+3.5):
+        s.line(v.pt(FACE,z),v.pt(66,z),FIT,1.7,"7 4")
+    s.line(v.pt(FACE,32.55-3.5),v.pt(FACE,32.55+3.5),FIT,1.7,"7 4")
+    s.end_clip()
+    s.line(v.pt(tangent,52.7),v.pt(tangent,26.4),DIM,1,"10 3 2 3")
+    s.call(v.pt(tangent,38),(1211,297),1385,"切平面  Y +42.50")
+    s.call(v.pt(FACE,32.55),(1111,430),912,"J8 金属口面",SPEC)
+    s.text(920,534,"PCB 舌端",16,BOARD,weight=650,halo=True)
+    s.text(1278,484,"直头外模",17,FIT,"middle",650,halo=True)
+    s.arrow((1357,402),(1236,402),DIM,size=9)
+    s.text(1297,392,"向前插入",16,DIM,"middle",650)
+    s.vdim(v.pt(41.7,z1),v.pt(41.7,z2),1375,f"{z2-z1:.2f}")
+    v.scale_bar(908,581,5)
+    s.text(1389,586,"零距离用共面基准线表示，不画伪间隙。",15,MUTED,"end")
+    s.card(30,635,421,"底部入口 → 盖内螺母",
+           ["三处均为 Ø6.8 刀井、Ø3.0 杆孔。","头下承面 Z 19.50；隔板顶面 Z 21.90。","塑料柱端 Z 22.30，与隔板相隔 0.40。","螺丝刀走深孔，短螺丝只穿过隔板。"],BODY)
+    s.card(462,635,413,"M2.5 × 8　全部垂直安装",
+           [f"三处从窝口起均伸入 {min(reaches):.2f}，不是螺纹长度。",
+            "圆柱螺母 Ø4.5 × 5；可用螺纹最多 5.00。",
+            "窝 Ø4.7 × 深 5.2，端部让位孔 Ø2.8。",
+            "螺尖 Z 27.50；至孔底 Z 29.30 还余 1.80。"],SPEC)
+    s.card(887,635,523,"J8　口面内凹 0.00（名义）",
+           [f"金属口 Y +42.50；盖裙 STL 于 Z 38 切得 Y +{tangent:.2f}。",
+            "板心与底座同心，凸舌前缘和金属口面都在 +42.50。",
+            f"中心截面通高 {z2-z1:.2f}；圆角开口设计宽 12.2、高 7.8。",
+            "外模上限 13 × 7，止于外面；金属口不是微雪原生口。"],LID)
+    s.text(31,812,"盖板坐标　/　打印时抬高 25.30，长柱端落床；装配盖基准 Z 47.60，因此 STL 的 Z 再加 22.30。螺丝与接口须首件试装。",17,MUTED)
+    s.footer(tags({k:meshes[k] for k in ("body","lid")}))
+    return s
+
+
+def main():
+    meshes = {name:Mesh(name,delta,HORN_YAW if name=="horn" else 0) for name,delta in (
+        ("body",(0,0,0)),("lid",(0,0,RIM-PRINT_Z)),("horn",(*THROAT,MOUNT)))}
+    # A previous lid export used a different print lift. Check both the
+    # assembled Z origin and specific mating surfaces before publishing.
+    close(min(v[2] for tri in meshes["lid"].tris for v in tri),RIM-PRINT_Z,.005)
+    close(min(v[2] for tri in meshes["body"].tris for v in tri),0,.005)
+    drawings = [("acoustic",acoustic(meshes)), ("key",key_section(meshes)),
+                ("service",service(meshes))]
+    for name,sheet in drawings:
+        sheet.save(name)
+
+
+if __name__ == "__main__":
+    main()

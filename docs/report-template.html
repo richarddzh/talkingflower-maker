@@ -22,10 +22,18 @@ dialog{max-width:96vw;max-height:96vh;padding:8px;background:#fff;border:0;borde
 #catalogLoad{border:1px solid var(--ink);border-radius:1rem;padding:.3rem .9rem;background:white;color:var(--ink);cursor:pointer}
 #pieces h3{margin-top:1.4rem}
 </style>
-<header><nav><b>TALKING FLOWER / 设计图册</b><a href="#power">自动供电</a><a href="#pieces">单件多角度</a><a href="#build">装配步骤</a><a href="#battery">电池走线</a><a href="#screws">六颗螺丝</a><a href="#parts">立创图片</a><a href="#files">制作文件</a></nav></header>
-<main><section class="hero"><div><p class="eyebrow">HARDWARE STUDY　/　REV C</p><h1>掌上留声机</h1>
-<p class="intro">花颈从安装圈上方迅速展开，六瓣花口朝正前方。上段直壁、下段弧收的花盆藏住四节七号电池；电池滑盖和 USB 都在正后方。</p>
-<div class="specs"><span>短颈 · 六瓣等半径</span><span>底座 Ø85.4 mm</span><span>整机高约 177 mm</span><span>四节 AAA · USB 优先</span></div></div>{{hero}}</section>
+<header><nav><b>TALKING FLOWER / 设计图册</b><a href="#sections">剖面与尺寸</a><a href="#print">外壳与打印</a><a href="#power">供电</a><a href="#build">装配</a><a href="#screws">底部锁盖</a><a href="#parts">备料</a><a href="#bringup">首次通电</a><a href="#files">文件</a></nav></header>
+<main><section class="hero"><div><p class="eyebrow">HARDWARE STUDY　/　D-REAR</p><h1>掌上留声机</h1>
+<p class="intro">扁喇叭在后半圆的 TF 读卡器上方，发声面朝上，直接对着号筒根部。花口越过圆心朝前，不把前后深度压扁。前半圆留给自备常规 1u 键帽和麦克风，USB 从正后方插入。顶面不露合盖螺丝头。</p>
+<div class="specs"><span>整机高 {{height}} mm</span><span>花口高约 89.6 mm</span><span>圆柱 Ø85.0 mm</span><span>四节 AAA · USB 优先</span></div></div>{{hero}}</section>
+<section id="sections"><p class="eyebrow">DIMENSIONS　/　毫米</p><h2>高度从哪里来？</h2>
+<p>桌面 Z=0，PCB 元件面 Z=30.9。下图塑料轮廓取自最终 STL，电器包络按图纸／设计余量绘制，不是声称已经量过到货件。</p>{{sections}}
+<p><b>主高度链：</b>30.9（PCB 元件面）＋13.0（TF 装好上限）＋1.5（最低净空）＋7.2（喇叭最大厚度）＋0.5（胶层）＝<b>53.1</b>（仅按 TF 堆叠得到的最低承肩）。按装配后的完整干涉检查选择实际胶肩 <b>Z{{seat}}</b>，短集声腔直接向上至同轴喉口 <b>Z{{mount}}</b>。花口最高点在 <b>Z{{height}}</b>。</p>
+<p><b>为什么不再低 18.9 mm？</b>如果只按 TF 叠高去定盖，低花瓣会挡住装着常规高帽时的指腹。这里抬高的是整个喇叭及喉座，不是拉长细脖子。Ø28 圆头指腹从前左侧触及帽顶、下压 4.3 mm 再退出，模型路径避开底座、盖和花瓣。号筒保留约 <b>66.73 mm</b> 前后总深度；侧瓣最多向后弯 22 mm，中央曲线和正面花高不变。侧瓣卷边的前后分布确有改变，尚未做声压或指向性实测。</p>
+{{footprint}}<p>为什么不是比较两个直径？底座后方为了退出电池盖，接地边缘不是整圆。这里比较底座的桌面接触凸包和<b>整只号筒</b>的投影。花口中心在前半圆，喉口在后半圆；两者都不是整机重心。小端定位键确保朝向，实际装电池后的抗倾倒表现仍要试。</p>
+<p><b>胶粘前先找正。</b>俯视内余量按 CAD 中心和朝向计算，不含打印收缩、插口滑配或胶固化时的歪斜。先不涂胶，把壳体放在平桌上；用直角尺的竖边沿底座外缘及后开口的接地弦检查左右花瓣，不得碰尺或越线。对好前后中线再固定，固化后复查。若干装时无法找正，不靠强拧或削薄花瓣补救。</p>
+<details><summary>首件怎样确认整机重心，而不靠猜重量？</summary><p>装好四节电池、PCB、键帽和喇叭，拔掉 USB。用两条等高、与圆心对称的平行支承线托住整个底座；必要时用已去皮的刚性托板跨过电池开口。在支承线位置称出前、后反力（两秤，或一秤和等高垫换边测），两数之和应等于整机重量。若支承线距圆心各为 d，重心向后的偏移为 d ×（后读数 − 前读数）÷（后读数 + 前读数）。将装置转 90° 重测左右；记录电池型号、两个偏移和实际最易翘起的方向。此测法只给水平投影，不给重心高度；还要在平桌上试按键、水平插拔数据线。尚无称量数据，图中的号筒材料形心不能代替整机重心。</p></details>
+<p>功放一侧仍给 8.7 排母＋15 模块及端子＋10 线缆弯折＋1.5 净空，局部腔顶距 PCB 35.2；这段不再叠到喇叭底下。键区另沉到 PCB 上方 15.6。喇叭凹位 31.6 × 21.6，按商家长宽最大 30.2 × 20.2 算，每边仍余 0.7。</p></section>
 <section id="power"><p class="eyebrow">POWER　/　方案 B</p><h2>谁在供电？插上、拔下 USB 分别发生什么</h2>
 <p>平时不插线，整机用电池。把电脑数据线插进机壳后方的 <b>J8</b>，整机优先取 USB 电，插着电池也不需要拨跳帽。即使拿掉电池，USB 仍可给主控和外设供电、烧录。这个口<strong>不是充电口</strong>。</p>
 <div class="diagram"><b>输入①</b>　J8 的 USB 5 V ─────────┐<br><b>输入②</b>　4×AAA → J10 → 保险丝 F1 → 防反接 Q1 → 电池降压 U3 ─┤<br>
@@ -49,21 +57,36 @@ dialog{max-width:96vw;max-height:96vh;padding:8px;background:#fff;border:0;borde
 <p>举例：播放 1 W 音频，按功放效率 85%、其他外设 0.2 A 估算，外设 3.3 V 端约需 0.56 A；再计入电源转换损耗和主控无线峰值，SYS 为 4.5 V 时整机可能需要约 0.83 A。建议使用明确支持 <b>5 V、至少 1.5 A 且传输数据</b>的 USB 口或有源数据集线器。5.1 kΩ 的 CC 电阻只是声明本机取电，不等于协商到了 1.5 A。传统 USB 2.0 口枚举前通常只允许 100 mA，不能保证带整机冷启动。</p>
 <p>烧录时先静音、避免大负载，以主机允许的电流、线缆压降和枚举状态为准。打样时分别做 USB 单供、电池单供、双源插拔，测系统电源和两路 3.3 V 的最低／最高值、未选支路回流、芯片温升及电脑是否掉线。尤其要核实电池带载时 <b>SYS ≥3.8 V</b>，不要仅测空载开路电压。以上是电路设计行为，尚无实机热插拔或续航数据。</p></section>
 {{cam_status}}<section id="views"><p class="eyebrow">01　/　VIEWS</p><h2>从外观到板底</h2><p class="hint">点图可放大，Esc 关闭。全部渲染图已嵌入此文件，离线也能查看。</p><div class="grid">{{gallery}}</div></section>
-<section id="pieces"><p class="eyebrow">02　/　PRINTED PARTS</p><h2>三个外壳件和配套高键帽，各看三个角度</h2><p>打印底座、前盖、号筒及键帽；机械轴是焊在 PCB 上的采购件，不需要打印。各图独立取景，不要跨图比较大小。</p>{{multiview}}</section>
+<section id="pieces"><p class="eyebrow">02　/　PRINTED PARTS</p><h2>只打印底座、前盖和号筒</h2><p>键帽是用户自备的常规 MX 十字柄 1u 件，可随时拔换，不提供自制帽。各件展示三个角度，不要跨图比较大小。</p>{{multiview}}</section>
+<section id="print"><p class="eyebrow">外壳设计　/　案例与取舍</p><h2>把花留给号筒，把装配藏在底面</h2>
+<p>六瓣花口已经是视觉重点。底座不再叠加装饰环；上下壳外壁对齐，只留一条拆装接缝。桌面处保留足够宽的支撑边，只做小倒角，后方仍让电池盖平推退出。</p>
+<div class="tablewrap"><table><thead><tr><th>公开案例实际怎么做</th><th>本机采用什么、舍弃什么</th></tr></thead><tbody>
+<tr><td><a href="https://learn.adafruit.com/air-quality-sensor-silo-house/assembly">Adafruit 圆筒传感器</a>：底盖先压入，再用两颗 M3×6 固定。</td><td>借用「先对位，再夹紧」。本机用止口定位；另将胶粘铜螺母放在上盖背面的长塑料柱末端，短螺丝只需穿过底壳薄承面。案例的螺丝不是本机的隐藏结构。</td></tr>
+<tr><td><a href="https://learn.adafruit.com/3d-printed-case-for-adafruit-feather/assembly">Adafruit Feather 小盒</a>：盖唇与凸点扣合，拆电池盒时用工具撬开。</td><td>不把整圈卡扣当锁扣；省下几颗螺丝不值得让反复拆机依赖撬外观面。止口也不能紧到必须靠螺丝拉入。</td></tr>
+<tr><td><a href="https://learn.adafruit.com/apple-iie-fruit-jam-enclosure/assembly">Adafruit Fruit Jam 外壳</a>：后盖沿导轨滑入，再用螺丝固定。</td><td>滑动留给原配电池盖。整块上盖从上方直落，使后沿能跨过 J8，不横扫键轴、号筒或线束。</td></tr>
+</tbody></table></div>
+<h3>三件分别怎么摆，不预设免支撑</h3>
+<p>以下是给切片软件比较的<b>候选方向</b>，不是已试印的参数。STL 的 Z 方向是装配基准，不代表机器上最佳朝向。依据：Prusa 的<a href="https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135">建模与定向指南</a>、<a href="https://help.prusa3d.com/article/support-material_1698">支撑和局部屏蔽说明</a>。切片软件中的起始层、支撑接触面和工具退出路径，比通用角度阈值更值得检查。</p>
+<div class="tablewrap"><table><thead><tr><th>零件</th><th>先比较的摆法</th><th>不接受的切片结果</th></tr></thead><tbody>
+<tr><td>底座</td><td>对比足圈着床与倒置、上缘着床。前者电池舱顶是一块大悬面；后者要支撑电子舱隔板。选支撑能经开口整块取出的一面。</td><td>工具井、扎带槽和电池盖滑道中有残留；内支撑只能靠硬撬外壁才能取出。</td></tr>
+<tr><td>上盖</td><td>功放罩和号筒座不共面，不可假设“正面朝下就平”。对比柱口朝上、外观面以可拆支撑托住，与侧倾、从外侧局部托住。先检查首层不孤立，再看外观。</td><td>支撑困在上盖的封闭集声腔；盲孔、J8 窗、键帽行程或喇叭承肩无法清理。若换方向也不能成形，应改过渡，不是简单禁用支撑。</td></tr>
+<tr><td>花型号筒</td><td>先比较小端着床加可剥边、与侧倾仅支撑外侧。花瓣末端不共面，不把花口当作平底。对着逐层预览检查第一片悬空花瓣。</td><td>窄喉里有拔不出的树枝支撑，或在花瓣正面留大片支撑疤。支撑必须有从大口或外侧退出的一条路。</td></tr>
+</tbody></table></div>
+<p><b>最省料的试装顺序：</b>① 在切片软件截一组配对止口、盲柱与底壳承面，同材料同方向试装真实铜螺母与短螺丝。② 截取 J8 裙边、喇叭承肩及一段喉口，试真插头、清理支撑、检查发声窗。③ 再印完整件；不涂胶先试盖能直落、三把位能直进同一把螺丝刀、电池盖能平退、键帽可触底回弹。最后装上四节电池，在桌上从前后左右按键并插拔 USB，观察是否翘脚。屏幕上的轮廓不能替代这一步。</p></section>
 <section id="build"><p class="eyebrow">03　/　ASSEMBLY</p><h2>按这个顺序装</h2>
-<p>准备好已由板厂焊好插件和贴片的载板、三件打印件、四块淘宝模块、预剥线电池盒、扬声器、键帽、窄扎带、适合塑料的胶、6 颗 M2.5×8 螺丝和 6 个匹配螺母孔的 M2.5 圆柱螺母。一字螺丝刀用于 J10；固定螺丝请选与你已有刀头匹配的头型。组装时拿出全部电池，并拔掉 USB。</p>
+<p>准备载板、三件打印件、常规 1u 键帽、四块淘宝模块、预剥线电池盒、喇叭、窄扎带及合适的胶。<b>PCB 与合盖各三颗 M2.5×8，合计六颗同规格短螺丝</b>，另备 6 个匹配 Ø4.7 × 5.2 螺母窝的圆柱螺母。螺头不大于 Ø5 × 2.5；用头型相符、轴径 ≤6 mm 的直柄螺丝刀。动手前取出电池，拔掉 USB。</p>
 <ol class="steps">
-<li><b>不涂胶先试。</b>把 USB 缺口朝后、花口和按键朝自己。试插喇叭和前盖、滑开电池盖；对照 100% 打印的孔位纸试放模块，不用力压弯排针。底座和前盖请同印 Rev C，别混用旧版。</li>
-<li><b>装螺母。</b>从六根柱顶放入圆柱螺母。胶只涂外壁，别进内螺纹，端面不高出柱顶，等固化后再锁。不是把六角 M3 螺母压进孔里。</li>
+<li><b>不涂胶先试。</b>把 USB 缺口朝后、花口和按键朝自己。试插喇叭和前盖、滑开电池盖；对照 100% 打印的孔位纸试放模块，不用力压弯排针。只配套使用 D-rear 的 PCB、底座和盖。</li>
+<li><b>装两组螺母。</b>H1–H3 在底座内，从柱顶装；L1–L3 在前盖背面朝下的盲孔内装。胶只涂圆柱螺母外壁，端面坐平，不堵螺纹，等固化再锁。</li>
 <li><b>装电池盒并先穿线。</b>电池盒长边沿前后，把盖从正后方完整平推出去试一次。确认开关够得到后只粘不动的背板。把两根线从隔板左侧穿到电子舱，不占后方退盖开口。</li>
-<li><b>先锁内圈三颗。</b>PCB 元件面向上，J8 正对后壁中央；PCB 后移 5.5 mm，但不旋转。先锁 H1–H3，再插模块；H3 位于可拔 TF 板下方。螺丝从板正面穿过 Ø3 mm 通孔进入矮柱螺母。固定后再接电池线，避免用端子托住整块板。</li>
+<li><b>先锁内圈三颗。</b>PCB 元件面向上，板心对准壳心，J8 对准后槽，板框缺口绕开三根上盖柱。先锁 H1–H3，再插模块；H2 位于可拔 TF 板下方。螺丝从正面穿过 Ø3 通孔进入矮柱螺母。固定后接电池线，不用端子托板。</li>
 <li><b>插四块模块，不用给读卡器接跳线。</b>ESP32 插两条九孔排母 J1/J2；MAX98357A 插七孔 J3；INMP441 跨插两条三孔 J6/J7，收音孔朝盖板。TF 小板 <b>V474</b> 只插 J4，金属卡座朝下、蓝色白字面朝上；对齐标有 <b>3V3</b> 的方焊盘和 J4 的 3V3 端。<b>J5、J11 只存在于旧版</b>，新版已按你的正反面照片直接连线。</li>
-<li><b>装发声件。</b>从前盖背面放入喇叭，仅在硬边框点胶，出声面对准 27 × 17 mm 开窗。喇叭白色原配插头插功放，不接地。号筒小端插前盖定位圈，朝前试摆后只粘外圈。检查喉口、振膜和麦克风小孔都没有胶。</li>
+<li><b>装发声件。</b>后置 2030 薄喇叭长边沿左右，<b>发声面朝上</b>，硬框靠住盖背肩面，面向 27 × 17 mm 声窗。少量胶只点在硬边；原配插头进功放差分输出，任一端都不可接地。号筒小端对准定位槽、花口朝前，只粘外圈，不让胶进入声道、振膜或收音孔。</li>
 <li><b>先试功能再锁盖。</b>电源方案及配料状态见下面说明。确认极性、供电条件、模块脚序后，先低音量测试读卡、按键和播放；检查没有短接、过热或重启，再断电。线束离开键帽行程，不夹在盖板止口下。</li>
-<li><b>最后锁外圈。</b>对准按键窗、麦克风孔和三个高柱，交替轻拧 L1、L2、L3。号筒和扬声器都不用螺丝，电池盒也不从 PCB 打螺丝固定。</li>
+<li><b>最后从底部向上锁盖。</b>对正止口后，从三处底井竖直拧入 M2.5×8，交替轻拧；三个孔都不用斜插螺丝刀，螺头留在底部。若盖没有自然坐平，先检查线束和后方 USB 裙边，不要靠螺丝拉平。</li>
 </ol>
 {{tf}}
-<p><b>交叉验证：</b>最新 Minibox <code>f2a5e5e</code> 与本机的国产已焊 INMP441 针序一致，两板安装方向相差 180°。面对本机 PCB 元件面、USB 在上：左排 J7 自上而下 <b>SD / VDD / GND</b>，右排 J6 为 <b>SCK / WS / L/R</b>，L/R 接地。功放 J3 七脚按 Minibox 的顺序从左到右为 LRC / BCLK / DIN / GAIN / SD / GND / VIN；本机 VIN 用 3.3 V，GAIN、SD 依赖模块偏置。</p>
+<p><b>面对元件面，USB 在图上方：</b>麦克风左排 J7 自上而下是 <b>SD / VDD / GND</b>，右排 J6 是 <b>SCK / WS / L/R</b>，L/R 接地。国产已焊 INMP441 与 Minibox <code>f2a5e5e</code> 针序交叉核对。功放 J3 已旋到板右侧，<b>从下端方形 1 脚向上</b>为 LRC / BCLK / DIN / GAIN / SD / GND / VIN；VIN 用 3.3 V，GAIN、SD 依赖模块偏置。实际插板以正面逐孔图为准。</p>
 <p>已核对同款已焊排针 SKU 的<a href="https://gw.alicdn.com/imgextra/O1CN01MbM3ht1sGW8Ommm13_!!2201475205739.jpg" target="_blank" rel="noreferrer">店铺背面原图（800 × 800）</a>、<a href="https://img.alicdn.com/imgextra/i3/2201475205739/O1CN01NB6Txu1sGW8h6NJoa_!!2201475205739.jpg" target="_blank" rel="noreferrer">详情正反面照片</a>和<a href="https://img.alicdn.com/imgextra/i2/2201475205739/O1CN017OtiRW1sGW8grPGzC_!!2201475205739.jpg" target="_blank" rel="noreferrer">3.3 V / SPI 规格表</a>。本地参考目录保存的是网页原尺寸图片，不是列表缩略图；上面的方向图可离线放大。</p>
 <h3 id="battery">两根线到底怎么走？</h3>
 <svg viewBox="0 0 760 242" role="img" aria-labelledby="wireTitle" style="display:block;width:100%;max-width:760px;background:#fff;margin:1rem auto;border-radius:12px">
@@ -80,9 +103,9 @@ dialog{max-width:96vw;max-height:96vh;padding:8px;background:#fff;border:0;borde
 <text x="75" y="78">上方：元件面</text><text x="475" y="229" font-size="13">侧剖非等比例；两极以板上 + / GND 为准</text></g></svg>
 <p class="diagram"><b>一根红线：</b>电池盒正极 → 塑料大孔↑ → 绕过圆板外边 → J10 的「+ / BAT+」。<br><b>一根黑线：</b>同一个大孔↑ → 同一侧绕板 → J10 的「− / GND」。<br>小槽只穿扎带。线不穿 PCB、不焊接、不装冷压管，不用压线钳。</p>
 <p>用已预剥约 <b>7 mm</b> 的 26 AWG 软线：断电松开端子顶面的两颗一字螺丝，从侧面夹口水平插入裸铜，分别拧紧。绝缘皮不能被夹在铜夹里，外面不能有裸铜丝搭到相邻极。逐根轻拉，扎带固定绝缘护套而不是裸铜。Phoenix 规格力矩 <b>0.5–0.6 N·m</b>。如果线未剥好，请选预剥线或请卖家处理，不用刀头剥线。</p>
-<div class="twocol" id="screws">{{fixings}}<div><h3>哪三颗先装，哪三颗最后装？</h3><p><b>H1 左下、H2 后方偏右、H3 下方：</b>PCB 的三颗。<br><b>L1 右下、L2 正右、L3 左侧：</b>前盖的三颗。方位以图中 USB 朝上为准。</p><p>每颗 M2.5×8，从上方装入。内圈夹 1.6 mm PCB、外圈夹 2.4 mm 前盖。螺杆孔 Ø3.0；柱顶圆螺母窝 Ø4.7 × 深 5.2 mm，含螺尖避让共深 7 mm。螺丝已顶死而零件仍晃时不要硬拧。</p></div></div>
-<h3>合盖后键帽会不会陷进去？</h3><div class="twocol">{{key_view}}<div><p>统一从 PCB 元件面量：平盖面 <b>19.1 mm</b>，但键孔整圈最高的罩沿达 <b>24.1 mm</b>。配套 1u 键帽高 18 mm，装好后未按帽顶按下限 <b>29.6 mm</b> 验收。因此相对最高罩沿，松手凸出至少 <b>5.5 mm</b>；即使压足 4.3 mm，仍凸出 <b>1.2 mm</b>。18 mm 帽裙在 20.4 mm 开孔中每边留 1.2 mm。若改用矮帽，请重新实测，不要沿用这个结论。</p><p>Minibox 的高度方法按排母 8.7 mm 上限再叠模块。这里功放含板、端子及插头按 <b>23.7 mm</b>，再留 10 mm 给线弯折，上方还余 1.5 mm；麦克风按 <b>16.2 mm</b>，罩内高 18.8 mm。C3 预留 20 mm 加局部抬盖，J10 端子高 13.8 mm，C1 电容高 11.2 mm。检查实际网格，不只检查模型示意中的端子位置。</p></div></div>
-<h3>两个后向维护口</h3><div class="twocol">{{usb}}{{battery_view}}</div><p>J8 金属口位于 PCB 正后方中线，与 <b>9.20 mm 板边直段</b>齐平。壳上 <b>14.8 × 8.8 mm</b> 圆角通口带外扩导角，口中心高 32.55 mm；外侧平唇比金属口仅多 1.8 mm，止挡在插座前方预留 0.5 mm，不顶压焊点。适配直头外模 ≤13 × 7 mm。下方退盖通道宽 50.4 mm；电池盖水平向后，前面和侧面不露窗。</p><p>装前先试实物 BOOT 孔，用钝头绝缘棒，不能用金属螺丝刀捅板。自动下载失败时先关电池、拔 USB，按住 BOOT 再接 J8；必要时开盖操作 BOOT / RESET。数据线必须有 D+/D−。</p>
+<div class="twocol" id="screws">{{fixings}}<div><h3>同一种短螺丝，两种方向</h3><p>H1–H3 从上向下锁 PCB，装好后看不到。L1–L3 从底面竖直向上锁盖：塑料柱自上盖背面伸到隔板，柱端盲孔容纳螺母。拉近两个承面的是塑料柱，不是加长的金属杆。螺丝头都藏在底部，电池盒不必撕下来。间隙、承面、螺尖和工具井见上方服务截面。</p></div></div>
+<h3>自备常规键帽，靠下沉面板露出</h3><div class="twocol">{{key_view}}<div><p>键区从 PCB 元件面算只高 <b>15.6 mm</b>。按 1u MX 普通帽裙 ≤18.3 × 18.3 mm、帽高 9–12 mm、十字柄啮合 2–3.5 mm 设计；20.8 mm 开孔每边至少余 1.25 mm。保守组合：14.8＋9−3.5＝20.3 mm；松手时至少突出 4.7 mm，压足 4.3 mm 后仍突出约 0.4 mm。验证实际开孔整圈；不是对任意超薄帽或异形帽的保证。</p><p>麦克风按 16.2 mm 叠高、净腔 18.8；C3 按 20 mm 加局部抬盖；J10 高 13.8，C1 电容高 11.2 mm。将高件的腔体留在高件自己的位置，避免为了一处端子抬高整个面板。</p></div></div>
+<h3>同侧维护：USB 与电池盖均向后</h3><div class="twocol">{{usb}}{{battery_view}}</div><p>板心与壳心重合，主圆弧半径 39 mm。J8 后凸舌前边宽 10.6、根部宽 14 mm；金属端面与外壁均在壳坐标 Y=<b>42.50 mm</b>，名义内缩 <b>0 mm</b>。先从上方放板，再合上盖的后缘封条；插头胶壳留在外面。微雪原生口不对外开放。锣边、焊接与打印公差仍须首件试插。</p><p>电池盖从下方 50.4 mm 宽的通道向后滑出。自动下载失败时按接线指南操作 BOOT/RESET。只用 J8 和有数据线芯的线。</p>
 <p class="alert"><b>原装微雪的确认结果：</b><a href="https://files.waveshare.com/wiki/ESP32-C3-Zero/ESP32-C3-Zero-Sch.pdf">微雪原理图</a>中 3V3 是板载 LDO 的输出。ME6217 要求输出不得高于输入 0.3 V 以上。原装板禁止在 VIN 不供电时给 3V3 OUT 反向送电。按选定的 B 方案，MCU 应吃自己的 LDO，外设走独立 3.3 V，两路输出不并联。</p>
 <p><b>功放不要另接 5 V。</b>ADI 给 MAX98357A 的工作范围是 2.5–5.5 V，3.3 V 在范围内。4 Ω / 3 W 是喇叭额定值，3.3 V 下理想未削顶正弦功率上限约 1.36 W，不代表能实出 3 W。INMP441 保持 3.3 V。</p></section>
 <section id="parts"><p class="eyebrow">03　/　PROCUREMENT</p><h2>板厂焊什么，自己插什么</h2>
@@ -90,8 +113,9 @@ dialog{max-width:96vw;max-height:96vh;padding:8px;background:#fff;border:0;borde
 <p class="alert"><b>库存是快照，不是预订：</b>11 月 28 日查到 SAMZO 水晶线性轴 C47121944 与 AP63200 外设稳压芯片 C2071868 的嘉立创页面均为 InStock。海外库存不等于国内贴片备货，L2 电感的海外数量也较少。下单时先确认配料、损耗和插件焊接报价，不要选「缺料不贴」。</p>
 <p><button id="catalogLoad" type="button">在线加载立创商品图</button> <span class="hint" id="catalogStatus" role="status">默认显示离线外形示意（不按比例）。点单行的「商城原图」可查看厂商商品图。</span></p>
 <details open><summary>载板采购明细</summary><div class="tablewrap"><table><thead><tr><th>外观</th><th>位号</th><th>器件 / 规格</th><th>立创编号</th></tr></thead><tbody>{{bom}}</tbody></table></div></details></section>
+<section id="bringup"><h2>独立电审与首件诊断</h2><p>已对实际 KiCad 板与 BOM/CPL 做独立检查，未发现确定的供电反接、USB 极性错误或未连焊盘。两个需上台架的条件：SYS 端仅 120 µF 名义电容在 5 V / 1.7 ms 典型软启动下约需 <b>0.35 A</b> 平均充电电流；USB 选择门槛公差下限约 <b>3.63 V</b>，低于外设降压器所需 3.8 V，慢掉压期间即使装了电池也可能复位。不要承诺普通电脑低电流口冷启动或无复位切换。参见<a href="../kicad/checks/electrical-audit.md">独立审查与首件放行条件</a>。</p><p><a href="../firmware/bringup/README.md">ESP-IDF 首测工程</a>已为 ESP32-C3 编译。经 J8 原生 USB 使用 <code>info → key → sdread → mic quiet → mic voice → tone → play</code>；<code>sdwrite</code> 是另选的安全写读探针，不格式化。软件返回和听见声音是两种证据，电源切换仍要单独测量。未烧录实物。</p></section>
 <section id="files"><p class="eyebrow">05　/　WORKSHOP</p><h2>制作文件</h2><p class="hint">在完整仓库中打开时，以下链接指向同一版本的本地文件。独立保存图册时，请另行下载工程。</p><div class="files">{{files}}</div></section>
-<footer>Talking Flower Maker · 工程样机设计，非量产放行。</footer></main>
+<footer>Talking Flower Maker · 工程样机设计，非量产放行。<br>PCB 与独立电审对应的 SHA-256：<code style="overflow-wrap:anywhere">{{board_sha}}</code>。<a href="design-requirements.md">整机要求与验收计划</a></footer></main>
 <dialog id="viewer"><form method="dialog"><button>关闭 ×</button></form><img alt=""><p></p></dialog>
 <script>const viewer=document.querySelector('#viewer');document.querySelectorAll('.zoom').forEach(b=>b.onclick=()=>{const src=b.firstElementChild,img=viewer.querySelector('img');img.src=src.src;img.alt=src.alt;viewer.querySelector('p').textContent=b.nextElementSibling.innerText;viewer.showModal()});viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 document.querySelector('#catalogLoad').onclick=async function(){this.disabled=true;const links=[...document.querySelectorAll('.partpic[data-photo]')];const status=document.querySelector('#catalogStatus');status.textContent='正在从立创商城载入…';let ok=0;

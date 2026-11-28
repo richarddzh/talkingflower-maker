@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+set(SUPPORTED_TARGETS esp32c3)
+set(COMPONENTS main)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(flower_bringup)

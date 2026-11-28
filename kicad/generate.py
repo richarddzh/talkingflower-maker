@@ -10,31 +10,29 @@ from pathlib import Path
 
 import pcbnew as k
 from mechanical import geometry
+from profile_geometry import MOUTH, RADIUS, profile, routable
 
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\footprints"))
 BOARD = HERE / "flower.kicad_pcb"
 b = k.BOARD()
 b.SetCopperLayerCount(4)
+title=k.TITLE_BLOCK()
+title.SetTitle("Talking Flower module carrier")
+title.SetRevision("D-rear")
+b.SetTitleBlock(title)
 layers = [k.F_Cu, k.In1_Cu, k.In2_Cu, k.B_Cu]
 nets, footprints = {}, {}
-holes = [(-16, 24), (5.2, -21.85), (4, 25)]
-rf = (-13, -2.8, -1.8, 5.0)
-diameter = 68
+holes = [(-20, 6), (5.2, -21.85), (19.65, 29.8)]
+# Same Waveshare orientation: translate its antenna keepout with both sockets.
+c3_dx,c3_dy=13.58,32.44
+rf = (-13+c3_dx,-2.8+c3_dy,-1.8+c3_dx,40)  # open to routed front edge on all four layers
 mm = k.FromMM
-usb_angle = 0  # board north = case rear, without rotating the carrier
-usb_s,usb_c = math.sin(math.radians(usb_angle)),math.cos(math.radians(usb_angle))
-usb_half_chord = 4.6
-usb_face = math.sqrt((diameter/2)**2-usb_half_chord**2)
 
 
-def usb_frame(side, radial):
-    return (usb_c*side-usb_s*radial, -usb_s*side-usb_c*radial)
-
-
-def usb_cluster(x,y):
-    # Transform the proven launch and ESD routing as a single local group.
-    return usb_frame(x+7.38,usb_face-3.675-(y+29))
+def usb(x,y):
+    """Local launch coordinates: origin at the USB4105 footprint, Y down."""
+    return x,MOUTH+3.675+y
 
 
 def pos(x, y):
@@ -151,14 +149,15 @@ def rect_model(w,h,x=0,y=0):
     return [(x-w/2,y-h/2),(x+w/2,y-h/2),(x+w/2,y+h/2),(x-w/2,y+h/2)]
 
 
-left,right=[pos(*usb_frame(side,usb_face)) for side in (-usb_half_chord,usb_half_chord)]
-for kind in (k.SHAPE_T_ARC,k.SHAPE_T_SEGMENT):
+def vec(z): return pos(z.real,z.imag)
+for p,m,q in profile():
     edge = k.PCB_SHAPE(b)
-    edge.SetShape(kind)
-    if kind==k.SHAPE_T_ARC:
-        edge.SetArcGeometry(left,pos(*usb_frame(0,-diameter/2)),right)
+    if m is not None:
+        edge.SetShape(k.SHAPE_T_ARC)
+        edge.SetArcGeometry(vec(p),vec(m),vec(q))
     else:
-        edge.SetStart(right);edge.SetEnd(left)
+        edge.SetShape(k.SHAPE_T_SEGMENT)
+        edge.SetStart(vec(p));edge.SetEnd(vec(q))
     edge.SetLayer(k.Edge_Cuts)
     edge.SetWidth(mm(.05))
     b.Add(edge)
@@ -171,15 +170,15 @@ for layer in layers:
     outline([(x,y),(X,y),(X,Y),(x,Y)], layer, "C3 antenna")
 
 # Board top view: USB north. The module's right header is numbered here top to bottom.
-socket("J1", -15,-20, ["SYS","GND",None,"KEY","TF_CS",None,"TF_CLK","BCLK","WS"], "C3 left (5V input, 3V3 NC)")
-socket("J2", .24,-20, ["TF_MOSI","TF_MISO","C3_DP","C3_DM",None,None,None,"MIC_SD","AMP_DIN"], "C3 right")
-socket("J3", 6,0, ["WS","BCLK","AMP_DIN",None,None,"GND","3V3"], "MAX98357A 3V3", 90)
+socket("J1", -15+c3_dx,-20+c3_dy, ["SYS","GND",None,"KEY","TF_CS",None,"TF_CLK","BCLK","WS"], "C3 left (5V input, 3V3 NC)")
+socket("J2", .24+c3_dx,-20+c3_dy, ["TF_MOSI","TF_MISO","C3_DP","C3_DM",None,None,None,"MIC_SD","AMP_DIN"], "C3 right")
+socket("J3", 28.9,7.12, ["WS","BCLK","AMP_DIN",None,None,"GND","3V3"], "MAX98357A 3V3",180)
 # V474 solder side up, body/mouth east; both square pin-1 pads are south.
-socket("J4",-8.2,22.7,["3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND"],"V474 microSD (square = 3V3)",180)
+socket("J4",-13,-11.65,["3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND"],"V474 microSD (square = 3V3)",180)
 # Purchased MK025336, solder/port side up; Minibox f2a5e5e J3 rotated 180°.
-socket("J6", 25.31,11.46, ["BCLK","WS","GND"], "MIC SCK WS L/R")
-socket("J7", 17.69,11.46, ["MIC_SD","3V3","GND"], "MIC SD VDD GND")
-part("SW1","Flower","SW_SAMZO_28115181DM","SAMZO single MX-style key", -19.5,12,["GND","KEY"])
+socket("J6", 28.41,16.46, ["BCLK","WS","GND"], "MIC SCK WS L/R")
+socket("J7", 20.79,16.46, ["MIC_SD","3V3","GND"], "MIC SD VDD GND")
+part("SW1","Flower","SW_SAMZO_28115181DM","SAMZO single MX-style key", -17,21,["GND","KEY"])
 # Bare leads enter horizontally from the USB side; slotted screws face the lid.
 part("J10","TerminalBlock_Phoenix","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
      "Phoenix 1715721 screw clamp / BAT+ GND", -20,-13.6,["BAT+","GND"],180)
@@ -187,12 +186,12 @@ usb_pins={**dict.fromkeys(("A1","A12","B1","B12","SH"),"GND"),
           **dict.fromkeys(("A4","A9","B4","B9"),"HOST"),
           "A5":"CC1","B5":"CC2","A6":"DP","B6":"DP","A7":"DM","B7":"DM"}
 part("J8","Connector_USB","USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
-     "USB4105-GF-A / USB-C HOST DEVICE PORT",*usb_cluster(-7.38,-29),usb_pins,180+usb_angle)
-part("F1","Fuse","Fuse_1812_4532Metric","1812L150/16 resettable 1.5A", -17,-24.4,["BAT+","VBAT_F"])
-part("C1","Capacitor_THT","CP_Radial_D6.3mm_P2.50mm","220uF 16V low ESR", 27.3,2,["3V3","GND"])
-part("C2","Capacitor_SMD","C_0805_2012Metric","100nF 50V X7R", 23,3.95,["3V3","GND"])
-part("C3","Capacitor_SMD","C_0805_2012Metric","10uF 25V X5R", -19,-1,["3V3","GND"],90)
-part("C4","Capacitor_SMD","C_0805_2012Metric","100nF X7R", 21.5,12.5,["3V3","GND"])
+     "USB4105-GF-A / USB-C HOST DEVICE PORT",*usb(0,0),usb_pins,180)
+part("F1","Fuse","Fuse_1812_4532Metric","1812L150/16 resettable 1.5A", -19,-25.3,["BAT+","VBAT_F"])
+part("C1","Capacitor_THT","CP_Radial_D6.3mm_P2.50mm","220uF 16V low ESR", 29,-16.2,["3V3","GND"])
+part("C2","Capacitor_SMD","C_0805_2012Metric","100nF 50V X7R", 32.3,-11.4,["3V3","GND"])
+part("C3","Capacitor_SMD","C_0805_2012Metric","10uF 25V X5R", -16.3,-4.6,["3V3","GND"],90)
+part("C4","Capacitor_SMD","C_0805_2012Metric","100nF X7R", 24.6,17.5,["3V3","GND"])
 part("Q1","Package_TO_SOT_SMD","SOT-23","AO3401A reverse polarity G/S/D",-23,-3.3,["GND","BAT_SAFE","VBAT_F"])
 def rc(ref,size,value,x,y,pins,ang=0):
     family,kind=("Resistor","R") if ref.startswith("R") else ("Capacitor","C")
@@ -209,7 +208,7 @@ def buck(u,l,ci,cb,co1,co2,x,y,ind,value,vin,vout,fb):
         rc(r,"1210","22uF 16V X7R",x+(9.4 if u=="U1" else 7.3),y+dy,[vout,"GND"])
 
 buck("U1","L1","C5","C6","C7","C8",14,-15,"SRP5030T-6R8M","AP63200WU-7 3V3 peripheral","SYS","3V3","FB")
-buck("U3","L2","C10","C11","C12","C13",3.9,7.8,"SRP5030T-4R7M","AP63205WU-7 battery conditioner","BAT_SAFE","BAT_5","BAT_5")
+buck("U3","L2","C10","C11","C12","C13",-13.1,.8,"SRP5030T-4R7M","AP63205WU-7 battery conditioner","BAT_SAFE","BAT_5","BAT_5")
 rc("R2","0603","196k upper",9.1,-17.4,["3V3","FB"])
 rc("R3","0603","62k lower",12.9,-20.2,["FB","GND"])
 rc("C9","0603","100pF C0G feedforward",9.55,-19.05,["3V3","FB"])
@@ -220,9 +219,9 @@ rc("R5","0805","10k USB valid lower",5.5,-8.7,["PR1","GND"],90)
 rc("C14","0603","1uF host bypass",3,-16.2,["HOST","GND"],90)
 rc("C15","0603","1uF battery bypass",10.0,-11.8,["BAT_5","GND"],90)
 rc("C16","0805","10uF SYS bypass",5.9,-16.7,["SYS","GND"])
-rc("R6","0603","5.1k CC1 Rd",7.6,-26.1,["CC1","GND"])
-rc("R7","0603","5.1k CC2 Rd",*usb_cluster(-12,-22.3),["CC2","GND"],180+usb_angle)
-part("D1","Package_TO_SOT_SMD","SOT-23-6","USBLC6-2SC6",-.3,-23.25,
+rc("R6","0603","5.1k CC1 Rd",*usb(7.6,3.91),["CC1","GND"])
+rc("R7","0603","5.1k CC2 Rd",*usb(-4.62,6.70),["CC2","GND"],180)
+part("D1","Package_TO_SOT_SMD","SOT-23-6","USBLC6-2SC6",*usb(-.3,6.76),
      ["DP","GND","DM","DM","HOST","DP"])
 part("U4","Package_SO","VSSOP-8_2.3x2mm_P0.5mm","74LVC2G66DC-Q100H USB data isolation",-7.35,-15.1,
      ["DP","C3_DP","USB_SEL","GND","DM","C3_DM","USB_SEL","SYS"])
@@ -230,7 +229,7 @@ rc("R8","0805","10k ST pullup",10.8,-22.3,["USB_SEL","SYS"])
 rc("C17","0603","100nF data switch bypass",-6.38,-17.5,["GND","SYS"])
 part("C18","Capacitor_Tantalum_SMD","CP_EIA-7343-31_Kemet-D","TAJD107K016RNJ 100uF 16V SYS hold-up",
      7.3,-4.45,["SYS","GND"])
-part("R1","Resistor_SMD","R_0805_2012Metric","10k CS pullup", 5.4,31,["TF_CS","3V3"])
+part("R1","Resistor_SMD","R_0805_2012Metric","10k CS pullup", -8.7,-9.1,["TF_CS","3V3"])
 envelope("F1","1812L150-envelope",[
     (rect_model(4.55,3.24),.03,1.20,"0.30 0.43 0.23",0),
     *[(rect_model(.65,3.24,x),0,1.25,"0.72 0.73 0.72",0) for x in (-1.95,1.95)]])
@@ -242,12 +241,12 @@ envelope("SW1","SAMZO-28115181DM-envelope",[
     (rect_model(4.0,1.3),11,15.1,"0.80 0.85 0.85",.13),
     *[(circle(x,0,r,16),-2.85,0,"0.63 0.69 0.71",.15) for x,r in [(0,1.925),(-5.08,.825),(5.08,.825)]],
     *[(rect_model(.9,.35,x,y),-3.3,0,"0.77 0.69 0.45",0) for x,y in [(-3.8,2.54),(2.54,5.08)]]])
-for s,x,y in [("J1 C3 J2",-7.38,-6),("J3 MAX98357A",18,-4.5),
-              ("J4 V474 microSD",-3,27.2),("CARD >",-2.5,24.5),("INMP441",21.5,19.4),
-              ("J6",25.31,7.5),("J7",17.69,7.5),("F1",-17,-27.5),("Q1",-27,-3),
-              ("U1",14,-17.5),("U2",8.65,-14.9),("U3",3.9,5.25),
-              ("SW1 MX KEY",-18,21.4),("BAT+",-20,-20),("GND",-25.08,-20),
-              ("C1",28.5,6.6),("J8 USB-C",-10.2,-29.65),("POWER/DATA",-10.8,-27.9)]:
+for s,x,y in [("J1 C3 J2",6.2,25),("J3 MAX98357A",18,-1.7),
+              ("J4 V474 microSD",-6.8,-28.3),("CARD >",-9,-26.4),("INMP441",24.2,24),
+              ("J6",28.41,12.5),("J7",20.79,12.5),("F1",-19,-28.3),("Q1",-27,-3),
+              ("U1",14,-17.5),("U2",8.65,-14.9),("U3",-13.1,-2.1),
+              ("SW1 MX KEY",-16,30.5),("BAT+",-20,-20),("GND",-25.08,-20),
+              ("C1",29,-21),("J8 USB-C",-10.2,-34),("POWER/DATA",-10.8,-32.2)]:
     text(s,x,y)
 text("J10 BATTERY",-21.5,-22,size=.85)
 # Pad-aligned back legends remain readable after the modules and wiring are fitted.
@@ -259,16 +258,16 @@ def row_legend(ref, labels, dx=0, dy=0, angle=0, size=.8):
         text(label,k.ToMM(p.x)-100+ox,k.ToMM(p.y)-100+oy,True,size,angle)
 
 row_legend("J1",["5V IN","GND","3V3 NC","IO0 KEY","IO1 CS","IO2 NC","IO3 CLK","IO4 BCLK","IO5 WS"],dx=4.2)
-row_legend("J2",["IO21 MOSI","IO20 MISO","IO19 USB+","IO18 USB-","IO10 LED","IO9 BOOT","IO8 NC","IO7 MIC","IO6 DIN"],dx=[-4.1]+[4.4]*4+[-4.2]*4)
-row_legend("J3",["LRC IO5","BCLK IO4","DIN IO6","GAIN","SD MODE","GND","VIN 3V3"],dy=-4.5,angle=90)
+row_legend("J2",["IO21 MOSI","IO20 MISO","IO19 USB+","IO18 USB-","IO10 LED","IO9 BOOT","IO8 NC","IO7 MIC","IO6 DIN"],dx=[-4.1,-4.1,-4.6,-4.6,-4.1,-4.1,-4.1,-4.1,-4.1])
+row_legend("J3",["LRC IO5","BCLK IO4","DIN IO6","GAIN","SD MODE","GND","VIN 3V3"],dx=-4.2)
 row_legend("J4",["3V3","CS IO1","MOSI IO21","CLK IO3","MISO IO20","GND"],dx=4.2)
 row_legend("J6",["SCK IO4","WS IO5","LR=GND"],dx=[3.5,3.3,-3.4])
 row_legend("J7",["SD IO7","3V3","GND"],dx=-3.3)
 row_legend("J10",["BAT+","GND"],dy=-2.7)
-text("J8 USB-C",*usb_frame(0,31),True,.8,usb_angle)
-text("HOST 5V",*usb_frame(0,29.3),True,.8,usb_angle)
-text("CC1/2 Rd 5k1 | D+ IO19 | D- IO18",-10,-23,True,.8)
-text("IO = GPIO",2,10,True,.9)
+text("J8 USB-C",*usb(0,-1),True,.8)
+text("HOST 5V",*usb(0,.7),True,.8)
+text("CC1/2 Rd 5k1 | D+ IO19 | D- IO18",-.5,-30.5,True,.8)
+text("IO = GPIO",-22,-1,True,.9)
 
 for ref in ("J1","J2","J3","J4","J6","J7"):
     p,q=[footprints[ref].FindPadByNumber(str(i)).GetPosition() for i in (1,2)]
@@ -286,17 +285,17 @@ obstacles += [d.GetBoundingBox() for d in b.GetDrawings() if d.GetLayer()==k.F_S
 def front_pins(ref, labels, directions):
     for i, label in enumerate(labels,1):
         x,y=(k.ToMM(v)-100 for v in footprints[ref].FindPadByNumber(str(i)).GetPosition())
-        vertical=ref=="J3"
+        vertical=False
         t=text(label,x,y,size=.8)
         for angle,offset,gap,sign in ((a,o,g,s) for a in ((90,0) if vertical else (0,90))
-                                      for o in (0,-.55,.55,-.85,.85) for g in (1.85,2.1,2.4,2.8,3.2,3.7) for s in directions):
+                                      for o in (0,-.55,.55,-.85,.85,-1.05,1.05) for g in (1.85,2.1,2.4,2.8,3.2,3.7) for s in directions):
             t.SetTextAngle(k.EDA_ANGLE(angle,k.DEGREES_T))
             half=(t.GetBoundingBox().GetHeight() if vertical else t.GetBoundingBox().GetWidth())/2e6
             delta=sign*(gap+half)
             t.SetPosition(pos(x+offset if vertical else x+delta,y+delta if vertical else y+offset))
             box=t.GetBoundingBox()
             box.Inflate(mm(.14))
-            if not all(math.hypot(k.ToMM(px)-100,k.ToMM(py)-100)<33.55
+            if not all(routable(k.ToMM(px)-100,k.ToMM(py)-100,.4)
                        for px in (box.GetLeft(),box.GetRight()) for py in (box.GetTop(),box.GetBottom())) or any(
                            box.Intersects(other) for other in obstacles): continue
             obstacles.append(box)
@@ -413,23 +412,21 @@ fixed("3V3",.5,padxy("C4",1),padxy("J7",2))
 # the row. The plug shell and both grounds are returned locally to In1.
 for n,a,c,dy in [("DP","A6","B6",-.97),("DM","A7","B7",.97)]:
     p,q=padxy("J8",a),padxy("J8",c)
-    fixed(n,.20,p,(p[0]+usb_s*dy,p[1]+usb_c*dy),(q[0]+usb_s*dy,q[1]+usb_c*dy),q)
+    fixed(n,.20,p,(p[0],p[1]+dy),(q[0],q[1]+dy),q)
 for n,a,r in [("CC1","A5","R6"),("CC2","B5","R7")]:
     x,y=padxy("J8",a)
-    groups[n]=[access("J8",a,(x-usb_s*1.6,y-usb_c*1.6),.2),access(r,1)]
-for a,x in [("A1",-3.06),("A12",-11.70)]:
+    groups[n]=[access("J8",a,(x,y-1.6),.2),access(r,1)]
+for a,x in [("A1",4.32),("A12",-4.32)]:
     p=padxy("J8",a)
-    # Reach the adjacent grounded shell lug along the port's transverse axis.
-    side,radial=usb_c*p[0]-usb_s*p[1],-usb_s*p[0]-usb_c*p[1]
-    fixed("GND",.38,p,usb_frame(x+7.38,radial))
-host_contacts=[access("J8","A9",(-2.4,-24.98),.45)]
-fixed("HOST",.45,padxy("J8","A4"),(2.4,-25.68),(3.1,-24.98))
-via((3.1,-24.98),"HOST");host_contacts.append(((3.1,-24.98),all_layers))
-fixed("DP",.23,padxy("J8","B6"),(-.75,-24.59),padxy("D1",1))
-fixed("DM",.23,padxy("J8","B7"),(.75,-25.3),(1.2,-24.85),(2.00,-24.85),
-      (2.28,-24.57),(2.28,-23.07),(1.51,-22.3),padxy("D1",4))
-access("D1",2,(-2.7,-23.25))
-hp=access("D1",5,(-.15,-23.35))
+    fixed("GND",.38,p,(x,p[1]))
+host_contacts=[access("J8","A9",usb(-2.4,5.03),.45)]
+fixed("HOST",.45,padxy("J8","A4"),usb(2.4,4.33),usb(3.1,5.03))
+via(usb(3.1,5.03),"HOST");host_contacts.append((usb(3.1,5.03),all_layers))
+fixed("DP",.23,padxy("J8","B6"),usb(-.75,5.42),padxy("D1",1))
+fixed("DM",.23,padxy("J8","B7"),usb(.75,4.71),usb(1.2,5.16),usb(2.00,5.16),
+      usb(2.28,5.44),usb(2.28,6.94),usb(1.51,7.71),padxy("D1",4))
+access("D1",2,usb(-2.7,6.76))
+hp=access("D1",5,usb(-.15,6.66))
 for a,c,n in [(1,6,"DP"),(3,4,"DM")]:
     fixed(n,.23,padxy("D1",a),padxy("D1",c))
 
@@ -458,16 +455,16 @@ fixed("SYS",.32,padxy("C17",2),ui[8][0])
 def nodes(*spec):
     return [access(*s) for s in spec]
 
-groups["DP"]=[ui[1],access("D1",1,(-2.9,-24.03))]
-groups["DM"]=[ui[5],access("D1",3,(-2.3,-21.7))]
+groups["DP"]=[ui[1],access("D1",1,usb(-2.9,5.98))]
+groups["DM"]=[ui[5],access("D1",3,usb(-2.3,8.31))]
 groups["C3_DP"]=[ui[2],access("J2",3)]
 groups["C3_DM"]=[ui[6],access("J2",4)]
 groups["PR1"]=[pr,*nodes(("R4",2),("R5",1))]
 groups["HOST"]=[*host_contacts,*mh,hp,*nodes(("R4",1,(3.3,-7.0)),("C14",1,(3.0,-14.5),.40))]
 groups["SYS"]=[mp1,mp2,ui[8],*nodes(("J1",1),("C5",1,(11.4,-11.6),.65),("C16",1,(4.5,-15.65),.4),("R8",2,(12.6,-22.3)),("C18",1,(2.75,-4.45),.65))]
-groups["BAT_SAFE"]=nodes(("Q1",2),("C10",1,(1.6,11.2),.5))
-groups["BAT_5"]=[mb,*nodes(("U3",1,(1.65,6.25)),("C13",1,(8.8,16.3),.65),("C15",1))]
-groups["USB_SEL"]=[ms,ui[3],ui[7],access("R8",1)]
+groups["BAT_SAFE"]=nodes(("Q1",2),("C10",1,(-15.4,4.2),.5))
+groups["BAT_5"]=[mb,*nodes(("U3",1,(-15.35,-.75)),("C13",1,(-8.2,9.3),.65),("C15",1))]
+groups["USB_SEL"]=[ms,ui[3],ui[7],access("R8",1,(9.75,-23.55))]
 groups["3V3"]=[*nodes(("C8",1,(20.9,-6.5),.65),
                        ("J3",7),("J4",1),("J7",2),("C1",1),("C3",1),("R1",2))]
 access("C9",1,(8.7,-20.25))
@@ -483,7 +480,7 @@ def route(start,end,l,n,w,end_layers=None):
     @lru_cache(maxsize=None)
     def free(i,j,layer):
         x,y=i*step,j*step
-        if math.hypot(x,y)>diameter/2-.7-w/2 or any(math.hypot(x-X,y-Y)<3.2+w/2 for X,Y in holes):
+        if not routable(x,y,.7+w/2) or any(math.hypot(x-X,y-Y)<3.2+w/2 for X,Y in holes):
             return False
         if rf[0]-.35<=x<=rf[2]+.35 and rf[1]-.35<=y<=rf[3]+.35:
             return False
@@ -507,7 +504,7 @@ def route(start,end,l,n,w,end_layers=None):
             heappush(queue,(nd+10*max(ax,ay)+4*min(ax,ay),nd,q))
         if end_layers is not None and p[0]%3==0 and p[1]%3==0:
             x,y=p[0]*step,p[1]*step
-            if (math.hypot(x,y)>diameter/2-1.2 or any(math.hypot(x-X,y-Y)<4 for X,Y in holes)
+            if (not routable(x,y,1.2) or any(math.hypot(x-X,y-Y)<4 for X,Y in holes)
                     or rf[0]-.75<x<rf[2]+.75 and rf[1]-.75<y<rf[3]+.75): continue
             if any(pt in mask for pt in cells(x,y,.5) for mask in occupied): continue
             for dest in range(3):
@@ -531,7 +528,48 @@ def draw(path,start,end,l,n,w):
         mark(l,cells((p[0]+q[0])/2,(p[1]+q[1])/2,w/2+.40),n)
 
 
-for n in ["DP","DM","C3_DP","C3_DM","TF_MISO","TF_MOSI","AMP_DIN","KEY","PR1","USB_SEL","CC1","CC2","BAT+","VBAT_F","BAT_SAFE","BAT_5","SYS","HOST","TF_CS","3V3","BCLK","WS","MIC_SD","TF_CLK"]:
+# Carry the long MCU USB leg together on In2 directly against the In1 ground
+# plane. Both switch outputs change layer once and finish at the two THT pins.
+def route_usb_pair():
+    layer=1; dx,dy=-3,2
+    a=(-6,-7.25); c=(10.00,16.75)                       # DM centreline
+    start,end=[tuple(round(t/step) for t in p) for p in (a,c)]
+    prev={start:None}; queue=[(0,start)]
+    best={start:0}
+    def clear(i,j):
+        for ox,oy in ((0,0),(dx,dy)):
+            q=i+ox,j+oy; x,y=q[0]*step,q[1]*step
+            if (occupied[layer].get(q) or not routable(x,y,.8)
+                or any(math.hypot(x-X,y-Y)<3.35 for X,Y in holes)
+                or rf[0]-.35<=x<=rf[2]+.35 and rf[1]-.35<=y<=rf[3]+.35): return False
+        return True
+    while queue:
+        _,p=heappop(queue)
+        if p==end: break
+        for u,v in ((1,1),(1,0),(0,1)):
+            q=p[0]+u,p[1]+v
+            if q[0]>end[0] or q[1]>end[1] or not clear(*q): continue
+            cost=best[p]+(14 if u and v else 10)
+            if best.get(q,1e9)<=cost: continue
+            best[q]=cost;prev[q]=p
+            ex,ey=end[0]-q[0],end[1]-q[1]
+            heappush(queue,(cost+max(ex,ey)*10+min(ex,ey)*4,q))
+    if end not in prev: raise ValueError("No unobstructed coupled USB corridor")
+    path=[]; p=end
+    while p is not None:
+        path.append(p);p=prev[p]
+    for n,off in (("C3_DM",(0,0)),("C3_DP",(dx,dy))):
+        pts=[(x+off[0],y+off[1],layer) for x,y in reversed(path)]
+        draw(pts,tuple(k0*step for k0 in pts[0][:2]),tuple(k0*step for k0 in pts[-1][:2]),layer,n,.20)
+    for n,off in (("C3_DP",(dx,dy)),("C3_DM",(0,0))):
+        for o,(x,y) in zip(groups[n],(start,end)):
+            src=o[0]; dst=(step*(x+off[0]),step*(y+off[1]))
+            path=route(src,dst,layer,n,.20)
+            if not path: raise ValueError(f"No {n} USB launch from {src} to {dst}: {occupied[layer].get((x+off[0],y+off[1]))}")
+            draw(path,src,dst,layer,n,.20)
+route_usb_pair()
+
+for n in ["DP","DM","PR1","USB_SEL","CC1","CC2","BAT+","VBAT_F","BAT_SAFE","BAT_5","SYS","HOST","3V3","BCLK","WS","TF_CLK","MIC_SD","TF_MISO","TF_MOSI","AMP_DIN","KEY","TF_CS"]:
     print("Routing",n,flush=True)
     points=groups[n]
     connected=[points[0]]; todo=points[1:]
@@ -540,11 +578,19 @@ for n in ["DP","DM","C3_DP","C3_DM","TF_MISO","TF_MOSI","AMP_DIN","KEY","PR1","U
         candidates=sorted((math.dist(a,c),ia,ic) for ia,(a,_) in enumerate(connected) for ic,(c,_) in enumerate(todo))
         for w,(_,ia,ic) in ((w0,c) for w0 in ([.65,.45,.32] if wide else [.25]) for c in candidates):
             (a,al),(c,cl)=connected[ia],todo[ic]
-            for l in ([1,0,2] if w>.4 else [0,2,1]):
-                if l in al and l in cl:
-                    path=route(a,c,l,n,w)
-                    if path:
-                        draw(path,a,c,l,n,w); break
+            adjacent=n in ("BCLK","WS","TF_CLK","MIC_SD","AMP_DIN")
+            layers=[1,0,2] if w>.4 or adjacent else [0,2,1]
+            choices=[]
+            for l in layers:
+                if l not in al or l not in cl: continue
+                path=route(a,c,l,n,w)
+                if path:
+                    cost=sum(math.dist(p[:2],q[:2]) for p,q in zip(path,path[1:]))
+                    choices.append((cost*(1.12 if adjacent and l==2 else 1),l,path))
+                    if not adjacent: break
+            if choices:
+                _,l,path=min(choices,key=lambda ch:ch[0])
+                draw(path,a,c,l,n,w)
             else:
                 path=next((r for s in al if (r:=route(a,c,s,n,w,end_layers=cl))),None)
                 if not path: continue
@@ -569,7 +615,8 @@ for v in list(b.GetTracks()):
         if len(used[v.GetNetname(),p.x,p.y])<2:
             b.Remove(v)
 geometry(b,overlay=True)
-outline(circle(0,0,diameter/2,160),k.In1_Cu)
+# Oversize fill clips to the actual routed profile, including the USB shell's front lugs.
+outline([(-40,-43),(40,-43),(40,40),(-40,40)],k.In1_Cu)
 k.ZONE_FILLER(b).Fill(b.Zones())
 k.SaveBoard(str(BOARD),b)
 # Empty project sections inherit the KiCad factory defaults.

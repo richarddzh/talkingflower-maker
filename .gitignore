@@ -7,3 +7,4 @@ __pycache__/
 # Keep vendor originals for local reference; publish provenance and hashes instead.
 /assets/references/*.jpg
 /assets/references/*.pdf
+/assets/references/*.png

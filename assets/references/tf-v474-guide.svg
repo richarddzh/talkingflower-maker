@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420">
+  <title>YourCee V474 引脚方向与 J4 插装图</title>
+  <desc>两幅图均从有 V474 白字的一面观察，右图为左图在桌面内转动一百八十度，不是翻面。</desc>
+  <rect width="1000" height="420" rx="14" fill="#f3f5ef"/>
+  <g font-family="system-ui,Microsoft YaHei,sans-serif" fill="#183c34">
+    <text x="40" y="46" font-size="24" font-weight="700">① 照片方向：白字朝上、卡口在左</text>
+    <text x="540" y="46" font-size="24" font-weight="700">② 装板方向：白字仍朝上、卡口在右</text>
+    <path d="M66 83h329v262H66z M568 83h329v262H568z" fill="#246280" stroke="#164967" stroke-width="4"/>
+    <path d="M66 140H48v151h18 M897 140h18v151h-18" fill="#a2aaa8"/>
+    <g fill="#e1cf9d" stroke="#fff9db" stroke-width="2">
+      <rect x="358" y="99" width="17" height="17"/><circle cx="366" cy="148" r="8"/><circle cx="366" cy="188" r="8"/>
+      <circle cx="366" cy="228" r="8"/><circle cx="366" cy="268" r="8"/><circle cx="366" cy="308" r="8"/>
+      <circle cx="594" cy="108" r="8"/><circle cx="594" cy="148" r="8"/><circle cx="594" cy="188" r="8"/>
+      <circle cx="594" cy="228" r="8"/><circle cx="594" cy="268" r="8"/><rect x="586" y="300" width="17" height="17"/>
+    </g>
+    <g fill="white" font-size="21" font-family="monospace">
+      <text x="219" y="115">3V3</text><text x="219" y="155">CS</text><text x="219" y="195">MOSI</text>
+      <text x="219" y="235">CLK</text><text x="219" y="275">MISO</text><text x="219" y="315">GND</text>
+      <text x="620" y="115">GND</text><text x="620" y="155">MISO · IO20</text><text x="620" y="195">CLK  · IO3</text>
+      <text x="620" y="235">MOSI · IO21</text><text x="620" y="275">CS   · IO1</text><text x="620" y="315">3V3</text>
+    </g>
+    <g font-size="18"><text x="112" y="212" fill="white">V474</text><text x="483" y="186" text-anchor="middle">平转</text><text x="483" y="215" text-anchor="middle">180° →</text>
+    <text x="47" y="385">方焊盘 = 3V3。卡座与长排针在另一面。</text><text x="539" y="385">USB 朝上看载板：J4 北端 GND、南端 3V3。</text></g>
+  </g>
+</svg>

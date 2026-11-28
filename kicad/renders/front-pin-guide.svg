@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="704" viewBox="0 0 1160 704">
+<title>正面排母逐孔核对图 · PCB 坐标不镜像</title><rect width="100%" height="100%" fill="#f3f5ef"/>
+<g font-family="system-ui,Microsoft YaHei,sans-serif" fill="#163a32">
+<text x="26.00" y="42.00" text-anchor="start" font-size="26" fill="#163a32">从元件面俯视 · 按最终 .kicad_pcb 的物理孔位排列，不是背面镜像</text>
+<rect x="20" y="62" width="430" height="490" rx="14" fill="white" stroke="#c1cec4"/>
+<text x="37.00" y="92.00" text-anchor="start" font-size="20" fill="#163a32">整板定位｜插座张口朝外，按键在左下</text>
+<circle cx="237" cy="320" r="200.6" fill="#256450"/>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="143.80" y="197.30" width="9.4" height="9.4"/>
+<circle cx="148.50" cy="202.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="216.99" r="4.7"/>
+<circle cx="148.50" cy="216.99" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="231.97" r="4.7"/>
+<circle cx="148.50" cy="231.97" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="246.96" r="4.7"/>
+<circle cx="148.50" cy="246.96" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="261.94" r="4.7"/>
+<circle cx="148.50" cy="261.94" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="276.93" r="4.7"/>
+<circle cx="148.50" cy="276.93" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="291.92" r="4.7"/>
+<circle cx="148.50" cy="291.92" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="306.90" r="4.7"/>
+<circle cx="148.50" cy="306.90" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="148.50" cy="321.89" r="4.7"/>
+<circle cx="148.50" cy="321.89" r="1.974" fill="#173832"/></g>
+<text x="121.50" y="189.00" text-anchor="start" font-size="14" fill="#fff">J1</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="233.72" y="197.30" width="9.4" height="9.4"/>
+<circle cx="238.42" cy="202.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="216.99" r="4.7"/>
+<circle cx="238.42" cy="216.99" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="231.97" r="4.7"/>
+<circle cx="238.42" cy="231.97" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="246.96" r="4.7"/>
+<circle cx="238.42" cy="246.96" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="261.94" r="4.7"/>
+<circle cx="238.42" cy="261.94" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="276.93" r="4.7"/>
+<circle cx="238.42" cy="276.93" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="291.92" r="4.7"/>
+<circle cx="238.42" cy="291.92" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="306.90" r="4.7"/>
+<circle cx="238.42" cy="306.90" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="238.42" cy="321.89" r="4.7"/>
+<circle cx="238.42" cy="321.89" r="1.974" fill="#173832"/></g>
+<text x="243.42" y="189.00" text-anchor="start" font-size="14" fill="#fff">J2</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="267.70" y="315.30" width="9.4" height="9.4"/>
+<circle cx="272.40" cy="320.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="287.39" cy="320.00" r="4.7"/>
+<circle cx="287.39" cy="320.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="302.37" cy="320.00" r="4.7"/>
+<circle cx="302.37" cy="320.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="317.36" cy="320.00" r="4.7"/>
+<circle cx="317.36" cy="320.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="332.34" cy="320.00" r="4.7"/>
+<circle cx="332.34" cy="320.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="347.33" cy="320.00" r="4.7"/>
+<circle cx="347.33" cy="320.00" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="362.32" cy="320.00" r="4.7"/>
+<circle cx="362.32" cy="320.00" r="1.974" fill="#173832"/></g>
+<text x="269.40" y="308.00" text-anchor="start" font-size="14" fill="#fff">J3</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="183.92" y="449.23" width="9.4" height="9.4"/>
+<circle cx="188.62" cy="453.93" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="188.62" cy="438.94" r="4.7"/>
+<circle cx="188.62" cy="438.94" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="188.62" cy="423.96" r="4.7"/>
+<circle cx="188.62" cy="423.96" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="188.62" cy="408.97" r="4.7"/>
+<circle cx="188.62" cy="408.97" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="188.62" cy="393.99" r="4.7"/>
+<circle cx="188.62" cy="393.99" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="188.62" cy="379.00" r="4.7"/>
+<circle cx="188.62" cy="379.00" r="1.974" fill="#173832"/></g>
+<text x="180.62" y="477.93" text-anchor="start" font-size="14" fill="#fff">J4</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="381.63" y="382.91" width="9.4" height="9.4"/>
+<circle cx="386.33" cy="387.61" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="386.33" cy="402.60" r="4.7"/>
+<circle cx="386.33" cy="402.60" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="386.33" cy="417.59" r="4.7"/>
+<circle cx="386.33" cy="417.59" r="1.974" fill="#173832"/></g>
+<text x="391.33" y="409.61" text-anchor="start" font-size="14" fill="#fff">J6</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="336.67" y="382.91" width="9.4" height="9.4"/>
+<circle cx="341.37" cy="387.61" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="341.37" cy="402.60" r="4.7"/>
+<circle cx="341.37" cy="402.60" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="341.37" cy="417.59" r="4.7"/>
+<circle cx="341.37" cy="417.59" r="1.974" fill="#173832"/></g>
+<text x="323.37" y="407.61" text-anchor="start" font-size="14" fill="#fff">J7</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="114.30" y="235.06" width="9.4" height="9.4"/>
+<circle cx="119.00" cy="239.76" r="1.974" fill="#173832"/></g>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="89.03" cy="239.76" r="4.7"/>
+<circle cx="89.03" cy="239.76" r="1.974" fill="#173832"/></g>
+<text x="114.00" y="223.76" text-anchor="start" font-size="14" fill="#fff">J10</text>
+<circle cx="142.60" cy="461.60" r="8.85" fill="#f3f5ef"/>
+<circle cx="267.68" cy="191.09" r="8.85" fill="#f3f5ef"/>
+<circle cx="260.60" cy="467.50" r="8.85" fill="#f3f5ef"/>
+<text x="237.00" y="142.93" text-anchor="middle" font-size="16" fill="#fff">J8</text>
+<text x="121.95" y="390.80" text-anchor="middle" font-size="16" fill="#fff">SW1</text>
+<text x="38.00" y="533.00" text-anchor="start" font-size="14" fill="#163a32">方形 = 排母第 1 脚。整板仅示意插接孔，不显示走线。</text>
+<rect x="465" y="62" width="675" height="173" rx="14" fill="white" stroke="#c1cec4"/>
+<text x="482.00" y="92.00" text-anchor="start" font-size="20" fill="#163a32">J3　MAX98357A 功放　｜从左到右读</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="502.00" y="127.00" width="16" height="16"/>
+<circle cx="510.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="510.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#1</text>
+<text x="510.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">LRC</text>
+<text x="510.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">IO5</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="606.00" cy="135.00" r="8"/>
+<circle cx="606.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="606.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#2</text>
+<text x="606.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">BCLK</text>
+<text x="606.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">IO4</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="702.00" cy="135.00" r="8"/>
+<circle cx="702.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="702.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#3</text>
+<text x="702.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">DIN</text>
+<text x="702.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">IO6</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="798.00" cy="135.00" r="8"/>
+<circle cx="798.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="798.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#4</text>
+<text x="798.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">GAIN</text>
+<text x="798.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">NC</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="894.00" cy="135.00" r="8"/>
+<circle cx="894.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="894.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#5</text>
+<text x="894.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">SD</text>
+<text x="894.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">NC</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="990.00" cy="135.00" r="8"/>
+<circle cx="990.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="990.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#6</text>
+<text x="990.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">GND</text>
+<text x="990.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">GND</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="1086.00" cy="135.00" r="8"/>
+<circle cx="1086.00" cy="135.00" r="3.36" fill="#173832"/></g>
+<text x="1086.00" y="112.00" text-anchor="middle" font-size="13" fill="#163a32">#7</text>
+<text x="1086.00" y="170.00" text-anchor="middle" font-size="18" fill="#163a32">VIN</text>
+<text x="1086.00" y="199.00" text-anchor="middle" font-size="15" fill="#163a32">3V3</text>
+<rect x="465" y="248" width="316" height="300" rx="14" fill="white" stroke="#c1cec4"/>
+<text x="482.00" y="278.00" text-anchor="start" font-size="20" fill="#163a32">J4　V474 microSD</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="502.00" cy="307.00" r="7"/>
+<circle cx="502.00" cy="307.00" r="2.94" fill="#173832"/></g>
+<text x="525.00" y="312.00" text-anchor="start" font-size="14" fill="#163a32">#6</text>
+<text x="567.00" y="312.00" text-anchor="start" font-size="17" fill="#163a32">GND</text>
+<text x="691.00" y="312.00" text-anchor="start" font-size="15" fill="#163a32">GND</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="502.00" cy="346.00" r="7"/>
+<circle cx="502.00" cy="346.00" r="2.94" fill="#173832"/></g>
+<text x="525.00" y="351.00" text-anchor="start" font-size="14" fill="#163a32">#5</text>
+<text x="567.00" y="351.00" text-anchor="start" font-size="17" fill="#163a32">MISO</text>
+<text x="691.00" y="351.00" text-anchor="start" font-size="15" fill="#163a32">IO20</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="502.00" cy="385.00" r="7"/>
+<circle cx="502.00" cy="385.00" r="2.94" fill="#173832"/></g>
+<text x="525.00" y="390.00" text-anchor="start" font-size="14" fill="#163a32">#4</text>
+<text x="567.00" y="390.00" text-anchor="start" font-size="17" fill="#163a32">CLK</text>
+<text x="691.00" y="390.00" text-anchor="start" font-size="15" fill="#163a32">IO3</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="502.00" cy="424.00" r="7"/>
+<circle cx="502.00" cy="424.00" r="2.94" fill="#173832"/></g>
+<text x="525.00" y="429.00" text-anchor="start" font-size="14" fill="#163a32">#3</text>
+<text x="567.00" y="429.00" text-anchor="start" font-size="17" fill="#163a32">MOSI</text>
+<text x="691.00" y="429.00" text-anchor="start" font-size="15" fill="#163a32">IO21</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="502.00" cy="463.00" r="7"/>
+<circle cx="502.00" cy="463.00" r="2.94" fill="#173832"/></g>
+<text x="525.00" y="468.00" text-anchor="start" font-size="14" fill="#163a32">#2</text>
+<text x="567.00" y="468.00" text-anchor="start" font-size="17" fill="#163a32">CS</text>
+<text x="691.00" y="468.00" text-anchor="start" font-size="15" fill="#163a32">IO1</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="495.00" y="495.00" width="14" height="14"/>
+<circle cx="502.00" cy="502.00" r="2.94" fill="#173832"/></g>
+<text x="525.00" y="507.00" text-anchor="start" font-size="14" fill="#163a32">#1</text>
+<text x="567.00" y="507.00" text-anchor="start" font-size="17" fill="#163a32">3V3</text>
+<text x="691.00" y="507.00" text-anchor="start" font-size="15" fill="#163a32">3V3</text>
+<rect x="794" y="248" width="346" height="300" rx="14" fill="white" stroke="#c1cec4"/>
+<text x="811.00" y="278.00" text-anchor="start" font-size="20" fill="#163a32">INMP441　国产已焊排针款</text>
+<text x="843.00" y="318.00" text-anchor="start" font-size="18" fill="#163a32">J7</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="822.00" y="348.00" width="12" height="12"/>
+<circle cx="828.00" cy="354.00" r="2.52" fill="#173832"/></g>
+<text x="847.00" y="359.00" text-anchor="start" font-size="18" fill="#163a32">SD</text>
+<text x="847.00" y="379.00" text-anchor="start" font-size="14" fill="#53685f">IO7</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="828.00" cy="421.00" r="6"/>
+<circle cx="828.00" cy="421.00" r="2.52" fill="#173832"/></g>
+<text x="847.00" y="426.00" text-anchor="start" font-size="18" fill="#163a32">VDD</text>
+<text x="847.00" y="446.00" text-anchor="start" font-size="14" fill="#53685f">3V3</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="828.00" cy="488.00" r="6"/>
+<circle cx="828.00" cy="488.00" r="2.52" fill="#173832"/></g>
+<text x="847.00" y="493.00" text-anchor="start" font-size="18" fill="#163a32">GND</text>
+<text x="847.00" y="513.00" text-anchor="start" font-size="14" fill="#53685f">GND</text>
+<text x="1004.00" y="318.00" text-anchor="start" font-size="18" fill="#163a32">J6</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<rect x="983.00" y="348.00" width="12" height="12"/>
+<circle cx="989.00" cy="354.00" r="2.52" fill="#173832"/></g>
+<text x="1008.00" y="359.00" text-anchor="start" font-size="18" fill="#163a32">SCK</text>
+<text x="1008.00" y="379.00" text-anchor="start" font-size="14" fill="#53685f">IO4</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="989.00" cy="421.00" r="6"/>
+<circle cx="989.00" cy="421.00" r="2.52" fill="#173832"/></g>
+<text x="1008.00" y="426.00" text-anchor="start" font-size="18" fill="#163a32">WS</text>
+<text x="1008.00" y="446.00" text-anchor="start" font-size="14" fill="#53685f">IO5</text>
+<g fill="#e1c383" stroke="#674e2a" stroke-width="1">
+<circle cx="989.00" cy="488.00" r="6"/>
+<circle cx="989.00" cy="488.00" r="2.52" fill="#173832"/></g>
+<text x="1008.00" y="493.00" text-anchor="start" font-size="18" fill="#163a32">L/R</text>
+<text x="1008.00" y="513.00" text-anchor="start" font-size="14" fill="#53685f">GND</text>
+<rect x="20" y="568" width="1120" height="113" rx="14" fill="white" stroke="#c1cec4"/>
+<text x="37.00" y="598.00" text-anchor="start" font-size="20" fill="#163a32">J1 / J2　微雪 ESP32-C3-Zero-M（USB 在北端）</text>
+<text x="38.00" y="632.00" text-anchor="start" font-size="16" fill="#163a32">J1 左　北 → 南： 5V IN  /  GND  /  3V3 OUT (NC)  /  IO0 KEY  /  IO1 CS  /  IO2 (NC)  /  IO3 CLK  /  IO4 BCLK  /  IO5 WS</text>
+<text x="38.00" y="661.00" text-anchor="start" font-size="16" fill="#163a32">J2 右　北 → 南： IO21 MOSI  /  IO20 MISO  /  IO19 USB D+  /  IO18 USB D−  /  IO10 LED  /  IO9 BOOT  /  IO8 (NC)  /  IO7 MIC  /  IO6 DIN</text>
+</g></svg>

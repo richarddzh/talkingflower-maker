@@ -1,7 +1,12 @@
 File,Source
 amp-board.jpg,https://img.alicdn.com/imgextra/i1/4249922350/O1CN01cZ7ULhTyQPG1chua_!!4249922350.jpg
 ap63203.pdf,https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf
+tps2116.pdf,https://www.ti.com/lit/ds/symlink/tps2116.pdf
+sn74lvc2g66.pdf,https://www.ti.com/lit/ds/symlink/sn74lvc2g66.pdf
 battery-terminal-1770885.pdf,https://www.phoenixcontact.com/en-gb/products/printed-circuit-board-terminal-ptsm-05-2-25-h-thr-r24-1770885?type=pdf
+battery-screw-1715721.pdf,https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-2-508-1715721?type=pdf
+me6217.pdf,https://xonstorage.z8.web.core.windows.net/pdf/microone_me6217c33m5g_Lcs01_link.pdf
+samzo-switch.pdf,https://datasheet.lcsc.com/datasheet/pdf/a7a2d45af633943b43064610af6dc7f4.pdf
 battery.jpg,https://gw.alicdn.com/bao/uploaded/i4/2222354501760/O1CN01HH9QjHmBxeF1chua_!!2222354501760.jpg
 c3-inter.jpg,https://www.waveshare.com/img/devkit/ESP32-C3-Zero/ESP32-C3-Zero-details-inter.jpg
 c3-intro.jpg,https://www.waveshare.com/img/devkit/ESP32-C3-Zero/ESP32-C3-Zero-details-intro.jpg
@@ -9,11 +14,20 @@ c3-size.jpg,https://www.waveshare.com/img/devkit/ESP32-C3-Zero/ESP32-C3-Zero-det
 c3-schematic.pdf,https://files.waveshare.com/wiki/ESP32-C3-Zero/ESP32-C3-Zero-Sch.pdf
 max98357ab.pdf,https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf
 mic-reference.jpg,minibox/assets/inmp441_01.jpg (local reference checkout)
+mic-domestic-presoldered.jpg,https://gw.alicdn.com/bao/uploaded/i1/2207691322/O1CN01tbVKpq1LdWeIFAFGn_!!2207691322.jpg
+mic-rows-user.png,User-supplied microphone pin labels (local archive)
+mic-pin-assembly-user.png,User-supplied soldered microphone image (local archive)
 pololu-dims.pdf,https://www.pololu.com/file/0J1807/5v-step-up-step-down-voltage-regulator-s13v30f5-dimensions.pdf
 pololu-pinout.jpg,https://a.pololu-files.com/picture/0J11275.600x480.jpg
 tf-back.jpg,https://gw.alicdn.com/imgextra/O1CN01cZCVq11sGW8PSjfVa_!!2201475205739.jpg
 tf-board.jpg,https://gw.alicdn.com/imgextra/O1CN01wZZtab1sGW8OgosAg_!!2201475205739.jpg
 tf-sku.jpg,https://gw.alicdn.com/bao/uploaded/i1/2201475205739/O1CN01bKUBrm1sGW8OxxowI_!!2201475205739.jpg
+tf-v474-store-pinout.jpg,https://gw.alicdn.com/imgextra/O1CN01MbM3ht1sGW8Ommm13_!!2201475205739.jpg
+tf-v474-store-both.jpg,https://img.alicdn.com/imgextra/i3/2201475205739/O1CN01NB6Txu1sGW8h6NJoa_!!2201475205739.jpg
+tf-v474-store-specs.jpg,https://img.alicdn.com/imgextra/i2/2201475205739/O1CN017OtiRW1sGW8grPGzC_!!2201475205739.jpg
+tf-v474-store-size.jpg,https://img.alicdn.com/imgextra/i3/2201475205739/O1CN0164fazb1sGW8ber72m_!!2201475205739.jpg
+tf-v474-front.png,User-supplied V474 front screenshot (local archive)
+tf-v474-pinout.png,User-supplied V474 reverse screenshot (local archive)
 cherry-mx-drawing.pdf,https://datasheet.lcsc.com/datasheet/pdf/6fe87e26508e6bb7ff59d3f8d17fb613.pdf
 apv-anr-inductors.pdf,https://datasheet.lcsc.com/datasheet/pdf/936d71bb3eb2dd93d16032c155ee131d.pdf
 hctl-sockets.pdf,https://datasheet.lcsc.com/datasheet/pdf/87e2b5b113f4df247d2b8d5758217346.pdf

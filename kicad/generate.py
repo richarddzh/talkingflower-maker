@@ -1,12 +1,15 @@
 """Build the socket carrier with the Python interpreter bundled with KiCad 10."""
 from collections import defaultdict
+from functools import lru_cache
 from heapq import heappop, heappush
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 import pcbnew as k
+from mechanical import geometry
 
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\footprints"))
@@ -15,10 +18,23 @@ b = k.BOARD()
 b.SetCopperLayerCount(4)
 layers = [k.F_Cu, k.In1_Cu, k.In2_Cu, k.B_Cu]
 nets, footprints = {}, {}
-holes = [(-16, 24), (4, -24), (4, 25)]
-rf = (-13, -0.8, -1.8, 7.0)
+holes = [(-16, 24), (5.2, -21.85), (4, 25)]
+rf = (-13, -2.8, -1.8, 5.0)
 diameter = 68
 mm = k.FromMM
+usb_angle = 0  # board north = case rear, without rotating the carrier
+usb_s,usb_c = math.sin(math.radians(usb_angle)),math.cos(math.radians(usb_angle))
+usb_half_chord = 4.6
+usb_face = math.sqrt((diameter/2)**2-usb_half_chord**2)
+
+
+def usb_frame(side, radial):
+    return (usb_c*side-usb_s*radial, -usb_s*side-usb_c*radial)
+
+
+def usb_cluster(x,y):
+    # Transform the proven launch and ESD routing as a single local group.
+    return usb_frame(x+7.38,usb_face-3.675-(y+29))
 
 
 def pos(x, y):
@@ -33,7 +49,7 @@ def net(n):
 
 
 def part(ref, lib, name, val, x, y, pins, ang=0, back=False):
-    f = k.FootprintLoad(str(LIB/(lib+".pretty")), name)
+    f = k.FootprintLoad(str((HERE if lib=="Flower" else LIB)/(lib+".pretty")), name)
     if not f:
         raise ValueError(name)
     f.SetFPIDAsString(lib+":"+name)
@@ -47,25 +63,44 @@ def part(ref, lib, name, val, x, y, pins, ang=0, back=False):
     for field in (f.Reference(), f.Value()):
         field.SetVisible(False)
     for p in f.Pads():
-        if p.GetNumber() and pins[int(p.GetNumber())-1]:
-            p.SetNet(net(pins[int(p.GetNumber())-1]))
+        if p.GetNumber():
+            name = pins.get(p.GetNumber()) if isinstance(pins,dict) else pins[int(p.GetNumber())-1]
+            if name:
+                p.SetNet(net(name))
     footprints[ref] = f
 
 
 def socket(ref, x, y, pins, val, ang=0, back=False):
-    part(ref, "Connector_PinSocket_2.54mm", f"PinSocket_1x{len(pins):02d}_P2.54mm_Vertical",
-         val, x, y, pins, ang, back)
+    name=f"PinSocket_1x{len(pins):02d}_P2.54mm_Vertical"
+    lib="Connector_PinSocket_2.54mm"
+    if ref in ("J1","J2","J4"):
+        # THT-only close-fit variant: 2.54 mm nominal housing + 0.15 mm per side.
+        source=(LIB/(lib+".pretty")/(name+".kicad_mod")).read_text(encoding="utf-8")
+        def compact(m):
+            block=m.group(0)
+            if '(layer "F.CrtYd")' not in block: return block
+            def coord(c):
+                a,y0=map(float,c.groups()[1:])
+                return f"({c[1]} {math.copysign(1.42,a):g} {y0+(.35 if y0<0 else -.35):g})"
+            return re.sub(r"\((start|end) ([-.\d]+) ([-.\d]+)\)",coord,block)
+        name2=name+"_CloseFit"
+        source=re.sub(r'\(fp_line\b.*?\n\t\)',compact,source,flags=re.S).replace(f'"{name}"',f'"{name2}"')
+        (HERE/"Flower.pretty"/(name2+".kicad_mod")).write_text(source,encoding="utf-8")
+        name,lib=name2,"Flower"
+    part(ref,lib,name,val,x,y,pins,ang,back)
 
 
-def text(s, x, y, back=False, size=0.9):
+def text(s, x, y, back=False, size=0.9, angle=0):
     t = k.PCB_TEXT(b)
     t.SetText(s)
     t.SetTextSize(k.VECTOR2I(mm(size), mm(size)))
     t.SetTextThickness(mm(.15))
     t.SetPosition(pos(x, y))
+    t.SetTextAngle(k.EDA_ANGLE(angle,k.DEGREES_T))
     t.SetLayer(k.B_SilkS if back else k.F_SilkS)
     t.SetMirrored(back)
     b.Add(t)
+    return t
 
 
 def outline(points, layer, label=None):
@@ -92,14 +127,41 @@ def outline(points, layer, label=None):
 def circle(x, y, r, n=96):
     return [(x+r*math.cos(i*math.tau/n), y+r*math.sin(i*math.tau/n)) for i in range(n)]
 
+def envelope(ref, name, pieces):
+    """Original dimensional preview, not manufacturer CAD. VRML units are 0.1 in."""
+    modeldir=HERE/"Flower.3dshapes"
+    modeldir.mkdir(exist_ok=True)
+    lines=["#VRML V2.0 utf8", "# Simplified package envelope; dimensions taken from the part drawing."]
+    for outline,z0,z1,color,alpha in pieces:
+        points=[f"{x/2.54:.5f} {y/2.54:.5f} {z/2.54:.5f}" for z in (z0,z1) for x,y in outline]
+        n=len(outline)
+        faces=[list(range(n-1,-1,-1)),list(range(n,2*n))]
+        faces += [[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]
+        lines += [f"Shape {{ appearance Appearance {{ material Material {{ diffuseColor {color} transparency {alpha} }} }}",
+                  "geometry IndexedFaceSet { coord Coordinate { point ["+", ".join(points)+"] }",
+                  "coordIndex ["+", ".join(" ".join(map(str,f))+" -1" for f in faces)+"] } }"]
+    (modeldir/(name+".wrl")).write_text("\n".join(lines)+"\n",encoding="ascii")
+    f=footprints[ref]
+    f.Models().clear()
+    m=k.FP_3DMODEL()
+    m.m_Filename="${KIPRJMOD}/Flower.3dshapes/"+name+".wrl"
+    f.Add3DModel(m)
 
-edge = k.PCB_SHAPE(b)
-edge.SetShape(k.SHAPE_T_CIRCLE)
-edge.SetCenter(pos(0, 0))
-edge.SetEnd(pos(diameter/2, 0))
-edge.SetLayer(k.Edge_Cuts)
-edge.SetWidth(mm(.05))
-b.Add(edge)
+def rect_model(w,h,x=0,y=0):
+    return [(x-w/2,y-h/2),(x+w/2,y-h/2),(x+w/2,y+h/2),(x-w/2,y+h/2)]
+
+
+left,right=[pos(*usb_frame(side,usb_face)) for side in (-usb_half_chord,usb_half_chord)]
+for kind in (k.SHAPE_T_ARC,k.SHAPE_T_SEGMENT):
+    edge = k.PCB_SHAPE(b)
+    edge.SetShape(kind)
+    if kind==k.SHAPE_T_ARC:
+        edge.SetArcGeometry(left,pos(*usb_frame(0,-diameter/2)),right)
+    else:
+        edge.SetStart(right);edge.SetEnd(left)
+    edge.SetLayer(k.Edge_Cuts)
+    edge.SetWidth(mm(.05))
+    b.Add(edge)
 for i, (x,y) in enumerate(holes, 1):
     part(f"H{i}", "MountingHole", "MountingHole_3mm", "D3.0 NPTH", x, y, [])
     for layer in layers:
@@ -109,39 +171,144 @@ for layer in layers:
     outline([(x,y),(X,y),(X,Y),(x,Y)], layer, "C3 antenna")
 
 # Board top view: USB north. The module's right header is numbered here top to bottom.
-socket("J1", -15,-18, [None,"GND","3V3","KEY","TF_CS",None,"TF_CLK","BCLK","WS"], "C3 left (5V NC)")
-socket("J2", .24,-18, ["TF_MOSI","TF_MISO",None,None,None,None,None,"MIC_SD","AMP_DIN"], "C3 right")
+socket("J1", -15,-20, ["SYS","GND",None,"KEY","TF_CS",None,"TF_CLK","BCLK","WS"], "C3 left (5V input, 3V3 NC)")
+socket("J2", .24,-20, ["TF_MOSI","TF_MISO","C3_DP","C3_DM",None,None,None,"MIC_SD","AMP_DIN"], "C3 right")
 socket("J3", 6,0, ["WS","BCLK","AMP_DIN",None,None,"GND","3V3"], "MAX98357A 3V3", 90)
-# Module body extends toward +X; square pad at the top. No unverified supply pin is hard-wired.
-tfpins=[f"TF_PAD{i}" for i in range(1,7)]
-socket("J4", -10,10, tfpins, "TF module")
-part("J11","Connector_PinHeader_2.54mm","PinHeader_1x06_P2.54mm_Vertical","TF pad breakout", -28,-10,tfpins)
-socket("J5", -23,2.5, ["GND","3V3","TF_MISO","TF_MOSI","TF_CLK","TF_CS"], "TF assignment strip",180)
-socket("J6", 24.06,11.46, ["BCLK","WS","GND"], "MIC SCK WS L/R")
-socket("J7", 16.44,11.46, ["MIC_SD","3V3","GND"], "MIC SD VDD GND")
-part("SW1","Button_Switch_Keyboard","SW_Cherry_MX_1.00u_PCB","Single MX key", -16.96,6.92,["KEY","GND"])
-# Wire entry faces the USB-side rim, with ferrules parallel to the PCB.
-part("J10","TerminalBlock_Phoenix","TerminalBlock_Phoenix_PTSM-0,5-2-2.5-H-THR_1x02_P2.50mm_Horizontal",
-     "Phoenix 1770885 / BAT+ GND", -19.8,-20,["BAT+","GND"],180)
-part("JP1","Connector_PinHeader_2.54mm","PinHeader_1x02_P2.54mm_Vertical","3V3 RUN shunt", -8,-23,["BUCK_3V3","3V3"],90)
-part("F1","Fuse","Fuse_1812_4532Metric","1812L150/16 resettable 1.5A", -13,-26,["BAT+","VBAT_F"])
-part("C1","Capacitor_THT","CP_Radial_D6.3mm_P2.50mm","220uF 10V low ESR", 26.3,2,["3V3","GND"])
-part("C2","Capacitor_SMD","C_0805_2012Metric","100nF 16V X7R", 13,3.5,["3V3","GND"])
-part("C3","Capacitor_SMD","C_0805_2012Metric","10uF 10V X5R", -19,-1,["3V3","GND"],90)
-part("C4","Capacitor_SMD","C_0805_2012Metric","100nF X7R", 20.25,12,["3V3","GND"])
-part("Q1","Package_TO_SOT_SMD","SOT-23","AO3401A reverse polarity G/S/D", 7,-16,["GND","VIN","VBAT_F"])
-part("U1","Package_TO_SOT_SMD","TSOT-23-6","AP63203WU-7 FIXED 3.3V", 14,-15,["BUCK_3V3","VIN","VIN","GND","SW","BST"])
-part("C5","Capacitor_SMD","C_1206_3216Metric","10uF 16V X7R input", 14,-11.6,["VIN","GND"])
-part("C6","Capacitor_SMD","C_0603_1608Metric","100nF 16V X7R bootstrap", 17.1,-15.5,["SW","BST"],90)
-part("L1","Inductor_SMD","L_APV_ANR5040","ANR5040T3R9M 3.9uH", 21.5,-15,["SW","BUCK_3V3"])
-for ref,y in [("C7",-9.8),("C8",-6.4)]:
-    part(ref,"Capacitor_SMD","C_1210_3225Metric","22uF 10V X7R output", 24.7,y,["BUCK_3V3","GND"])
-part("R1","Resistor_SMD","R_0805_2012Metric","10k CS pullup", -19,-9,["TF_CS","3V3"])
-for s,x,y in [("USB",-7.4,-17),("C3-ZERO-M",-7.4,-12),("J3 MAX",14,-3),("LRC",6,2.4),
-              ("VIN",21.3,-2.8),("J5",-20.6,2.4),("TF",-7,23.8),("MIC",20.25,19.4),
-              ("SW1",-19,20.5),("BAT+",-19.8,-24.5),("RUN",-7,-25.5),("F1",-12,-29),
-              ("C1",27.5,6.6),("FLOWER B",0,19),("3V3 BUCK",13,-20)]:
+# V474 solder side up, body/mouth east; both square pin-1 pads are south.
+socket("J4",-8.2,22.7,["3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND"],"V474 microSD (square = 3V3)",180)
+# Purchased MK025336, solder/port side up; Minibox f2a5e5e J3 rotated 180°.
+socket("J6", 25.31,11.46, ["BCLK","WS","GND"], "MIC SCK WS L/R")
+socket("J7", 17.69,11.46, ["MIC_SD","3V3","GND"], "MIC SD VDD GND")
+part("SW1","Flower","SW_SAMZO_28115181DM","SAMZO single MX-style key", -19.5,12,["GND","KEY"])
+# Bare leads enter horizontally from the USB side; slotted screws face the lid.
+part("J10","TerminalBlock_Phoenix","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+     "Phoenix 1715721 screw clamp / BAT+ GND", -20,-13.6,["BAT+","GND"],180)
+usb_pins={**dict.fromkeys(("A1","A12","B1","B12","SH"),"GND"),
+          **dict.fromkeys(("A4","A9","B4","B9"),"HOST"),
+          "A5":"CC1","B5":"CC2","A6":"DP","B6":"DP","A7":"DM","B7":"DM"}
+part("J8","Connector_USB","USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+     "USB4105-GF-A / USB-C HOST DEVICE PORT",*usb_cluster(-7.38,-29),usb_pins,180+usb_angle)
+part("F1","Fuse","Fuse_1812_4532Metric","1812L150/16 resettable 1.5A", -17,-24.4,["BAT+","VBAT_F"])
+part("C1","Capacitor_THT","CP_Radial_D6.3mm_P2.50mm","220uF 16V low ESR", 27.3,2,["3V3","GND"])
+part("C2","Capacitor_SMD","C_0805_2012Metric","100nF 50V X7R", 23,3.95,["3V3","GND"])
+part("C3","Capacitor_SMD","C_0805_2012Metric","10uF 25V X5R", -19,-1,["3V3","GND"],90)
+part("C4","Capacitor_SMD","C_0805_2012Metric","100nF X7R", 21.5,12.5,["3V3","GND"])
+part("Q1","Package_TO_SOT_SMD","SOT-23","AO3401A reverse polarity G/S/D",-23,-3.3,["GND","BAT_SAFE","VBAT_F"])
+def rc(ref,size,value,x,y,pins,ang=0):
+    family,kind=("Resistor","R") if ref.startswith("R") else ("Capacitor","C")
+    metric={"0603":"1608","0805":"2012","1206":"3216","1210":"3225"}[size]
+    part(ref,family+"_SMD",f"{kind}_{size}_{metric}Metric",value,x,y,pins,ang)
+
+def buck(u,l,ci,cb,co1,co2,x,y,ind,value,vin,vout,fb):
+    sw,bst=f"SW_{u}",f"BST_{u}"
+    part(u,"Package_TO_SOT_SMD","TSOT-23-6",value,x,y,[fb,vin,vin,"GND",sw,bst])
+    rc(ci,"1206","10uF input",x,y+3.4,[vin,"GND"])
+    rc(cb,"0603","100nF bootstrap",x+3.1,y-.5,[sw,bst],90)
+    part(l,"Inductor_SMD","L_Bourns_SRP5030T",ind,x+7.5,y,[sw,vout])
+    for r,dy in [(co1,4.7),(co2,7.9)]:
+        rc(r,"1210","22uF 16V X7R",x+(9.4 if u=="U1" else 7.3),y+dy,[vout,"GND"])
+
+buck("U1","L1","C5","C6","C7","C8",14,-15,"SRP5030T-6R8M","AP63200WU-7 3V3 peripheral","SYS","3V3","FB")
+buck("U3","L2","C10","C11","C12","C13",3.9,7.8,"SRP5030T-4R7M","AP63205WU-7 battery conditioner","BAT_SAFE","BAT_5","BAT_5")
+rc("R2","0603","196k upper",9.1,-17.4,["3V3","FB"])
+rc("R3","0603","62k lower",12.9,-20.2,["FB","GND"])
+rc("C9","0603","100pF C0G feedforward",9.55,-19.05,["3V3","FB"])
+part("U2","Package_TO_SOT_SMD","SOT-583-8","TPS2116DRLR USB-priority MUX",6.3,-13,
+     ["GND","SYS","HOST","PR1","HOST","BAT_5","SYS","USB_SEL"])
+rc("R4","0603","30k USB valid upper",3.3,-8.7,["HOST","PR1"],90)
+rc("R5","0805","10k USB valid lower",5.5,-8.7,["PR1","GND"],90)
+rc("C14","0603","1uF host bypass",3,-16.2,["HOST","GND"],90)
+rc("C15","0603","1uF battery bypass",10.0,-11.8,["BAT_5","GND"],90)
+rc("C16","0805","10uF SYS bypass",5.9,-16.7,["SYS","GND"])
+rc("R6","0603","5.1k CC1 Rd",7.6,-26.1,["CC1","GND"])
+rc("R7","0603","5.1k CC2 Rd",*usb_cluster(-12,-22.3),["CC2","GND"],180+usb_angle)
+part("D1","Package_TO_SOT_SMD","SOT-23-6","USBLC6-2SC6",-.3,-23.25,
+     ["DP","GND","DM","DM","HOST","DP"])
+part("U4","Package_SO","VSSOP-8_2.3x2mm_P0.5mm","74LVC2G66DC-Q100H USB data isolation",-7.35,-15.1,
+     ["DP","C3_DP","USB_SEL","GND","DM","C3_DM","USB_SEL","SYS"])
+rc("R8","0805","10k ST pullup",10.8,-22.3,["USB_SEL","SYS"])
+rc("C17","0603","100nF data switch bypass",-6.38,-17.5,["GND","SYS"])
+part("C18","Capacitor_Tantalum_SMD","CP_EIA-7343-31_Kemet-D","TAJD107K016RNJ 100uF 16V SYS hold-up",
+     7.3,-4.45,["SYS","GND"])
+part("R1","Resistor_SMD","R_0805_2012Metric","10k CS pullup", 5.4,31,["TF_CS","3V3"])
+envelope("F1","1812L150-envelope",[
+    (rect_model(4.55,3.24),.03,1.20,"0.30 0.43 0.23",0),
+    *[(rect_model(.65,3.24,x),0,1.25,"0.72 0.73 0.72",0) for x in (-1.95,1.95)]])
+envelope("SW1","SAMZO-28115181DM-envelope",[
+    (rect_model(13.95,13.95),0,5,"0.68 0.74 0.75",.25),
+    (rect_model(15.6,15.6),5,6,"0.79 0.83 0.84",.18),
+    (rect_model(10.8,11.3),6,11,"0.72 0.78 0.80",.35),
+    (rect_model(1.1,4.0),11,15.1,"0.80 0.85 0.85",.13),
+    (rect_model(4.0,1.3),11,15.1,"0.80 0.85 0.85",.13),
+    *[(circle(x,0,r,16),-2.85,0,"0.63 0.69 0.71",.15) for x,r in [(0,1.925),(-5.08,.825),(5.08,.825)]],
+    *[(rect_model(.9,.35,x,y),-3.3,0,"0.77 0.69 0.45",0) for x,y in [(-3.8,2.54),(2.54,5.08)]]])
+for s,x,y in [("J1 C3 J2",-7.38,-6),("J3 MAX98357A",18,-4.5),
+              ("J4 V474 microSD",-3,27.2),("CARD >",-2.5,24.5),("INMP441",21.5,19.4),
+              ("J6",25.31,7.5),("J7",17.69,7.5),("F1",-17,-27.5),("Q1",-27,-3),
+              ("U1",14,-17.5),("U2",8.65,-14.9),("U3",3.9,5.25),
+              ("SW1 MX KEY",-18,21.4),("BAT+",-20,-20),("GND",-25.08,-20),
+              ("C1",28.5,6.6),("J8 USB-C",-10.2,-29.65),("POWER/DATA",-10.8,-27.9)]:
     text(s,x,y)
+text("J10 BATTERY",-21.5,-22,size=.85)
+# Pad-aligned back legends remain readable after the modules and wiring are fitted.
+def row_legend(ref, labels, dx=0, dy=0, angle=0, size=.8):
+    for i, label in enumerate(labels,1):
+        p=footprints[ref].FindPadByNumber(str(i)).GetPosition()
+        ox=dx[i-1] if isinstance(dx,list) else dx
+        oy=dy[i-1] if isinstance(dy,list) else dy
+        text(label,k.ToMM(p.x)-100+ox,k.ToMM(p.y)-100+oy,True,size,angle)
+
+row_legend("J1",["5V IN","GND","3V3 NC","IO0 KEY","IO1 CS","IO2 NC","IO3 CLK","IO4 BCLK","IO5 WS"],dx=4.2)
+row_legend("J2",["IO21 MOSI","IO20 MISO","IO19 USB+","IO18 USB-","IO10 LED","IO9 BOOT","IO8 NC","IO7 MIC","IO6 DIN"],dx=[-4.1]+[4.4]*4+[-4.2]*4)
+row_legend("J3",["LRC IO5","BCLK IO4","DIN IO6","GAIN","SD MODE","GND","VIN 3V3"],dy=-4.5,angle=90)
+row_legend("J4",["3V3","CS IO1","MOSI IO21","CLK IO3","MISO IO20","GND"],dx=4.2)
+row_legend("J6",["SCK IO4","WS IO5","LR=GND"],dx=[3.5,3.3,-3.4])
+row_legend("J7",["SD IO7","3V3","GND"],dx=-3.3)
+row_legend("J10",["BAT+","GND"],dy=-2.7)
+text("J8 USB-C",*usb_frame(0,31),True,.8,usb_angle)
+text("HOST 5V",*usb_frame(0,29.3),True,.8,usb_angle)
+text("CC1/2 Rd 5k1 | D+ IO19 | D- IO18",-10,-23,True,.8)
+text("IO = GPIO",2,10,True,.9)
+
+for ref in ("J1","J2","J3","J4","J6","J7"):
+    p,q=[footprints[ref].FindPadByNumber(str(i)).GetPosition() for i in (1,2)]
+    x,y=k.ToMM(p.x)-100,k.ToMM(p.y)-100
+    dx,dy=k.ToMM(p.x-q.x)/2.54,k.ToMM(p.y-q.y)/2.54
+    if ref=="J2": dx,dy=1,0  # centered USB protection sits directly above pin 1
+    tri=k.PCB_SHAPE(b);tri.SetShape(k.SHAPE_T_POLY)
+    tri.SetPolyPoints([pos(x+along*dx-side*dy,y+along*dy+side*dx)
+                       for along,side in ((1.72,0),(2.44,-.44),(2.44,.44))])
+    tri.SetFilled(True);tri.SetWidth(mm(.12));tri.SetLayer(k.F_SilkS);b.Add(tri)
+
+# Keep each front legend on its pad's row/column and outside assembled housings.
+obstacles=[f.GetBoundingBox(False,False) for f in footprints.values()]
+obstacles += [d.GetBoundingBox() for d in b.GetDrawings() if d.GetLayer()==k.F_SilkS]
+def front_pins(ref, labels, directions):
+    for i, label in enumerate(labels,1):
+        x,y=(k.ToMM(v)-100 for v in footprints[ref].FindPadByNumber(str(i)).GetPosition())
+        vertical=ref=="J3"
+        t=text(label,x,y,size=.8)
+        for angle,offset,gap,sign in ((a,o,g,s) for a in ((90,0) if vertical else (0,90))
+                                      for o in (0,-.55,.55,-.85,.85) for g in (1.85,2.1,2.4,2.8,3.2,3.7) for s in directions):
+            t.SetTextAngle(k.EDA_ANGLE(angle,k.DEGREES_T))
+            half=(t.GetBoundingBox().GetHeight() if vertical else t.GetBoundingBox().GetWidth())/2e6
+            delta=sign*(gap+half)
+            t.SetPosition(pos(x+offset if vertical else x+delta,y+delta if vertical else y+offset))
+            box=t.GetBoundingBox()
+            box.Inflate(mm(.14))
+            if not all(math.hypot(k.ToMM(px)-100,k.ToMM(py)-100)<33.55
+                       for px in (box.GetLeft(),box.GetRight()) for py in (box.GetTop(),box.GetBottom())) or any(
+                           box.Intersects(other) for other in obstacles): continue
+            obstacles.append(box)
+            break
+        else: raise ValueError(f"No front legend space for {ref}-{i} {label}")
+
+front_pins("J6",["SCK","WS","L/R"],[1,-1])
+front_pins("J7",["SD","VDD","GND"],[-1,1])
+front_pins("J3",["LRC","BCLK","DIN","GAIN","SD","GND","VIN"],[1,-1])
+front_pins("J4",["3V3","CS","MOSI","CLK","MISO","GND"],[1,-1])
+front_pins("J1",["5V","GND","NC","IO0","IO1","IO2","IO3","IO4","IO5"],[1,-1])
+front_pins("J2",["IO21","IO20","IO19","IO18","IO10","IO9","IO8","IO7","IO6"],[-1,1])
 
 # Single-layer paths between through pads; dedicate In1 to ground. SMT ground
 # pads get an adjacent via to this plane. The same clearance mask protects the
@@ -176,11 +343,11 @@ def trace(a,c,l,n,w):
     s.SetLayer(route_layers[l]); s.SetWidth(mm(w)); s.SetNet(net(n)); b.Add(s)
 
 
-def via(p,n):
+def via(p,n,small=False):
     v=k.PCB_VIA(b)
-    v.SetPosition(pos(*p)); v.SetWidth(mm(.8)); v.SetDrill(mm(.4)); v.SetNet(net(n)); b.Add(v)
+    v.SetPosition(pos(*p)); v.SetWidth(mm(.6 if small else .8)); v.SetDrill(mm(.3 if small else .4)); v.SetNet(net(n)); b.Add(v)
     for l in range(3):
-        mark(l,cells(*p,.65),n)
+        mark(l,cells(*p,.70 if small else .80),n)
 
 
 for f in footprints.values():
@@ -190,8 +357,10 @@ for f in footprints.values():
         bb=p.GetBoundingBox()
         xmin,ymin=xy(bb.GetOrigin()); xmax,ymax=xy(bb.GetEnd())
         for l in ls:
-            mark(l,((i,j) for i in range(math.floor((xmin-.25)/step),math.ceil((xmax+.25)/step)+1)
-                     for j in range(math.floor((ymin-.25)/step),math.ceil((ymax+.25)/step)+1)),n)
+            # Sample grid *centres* inside the inflated pad box; outward rounding twice
+            # falsely seals whole rows of 2.54 mm through pads.
+            mark(l,((i,j) for i in range(math.ceil((xmin-.38)/step),math.floor((xmax+.38)/step)+1)
+                     for j in range(math.ceil((ymin-.38)/step),math.floor((ymax+.38)/step)+1)),n)
         if n!="_":
             groups[n].append(((x,y),ls))
 
@@ -199,68 +368,157 @@ def padxy(ref,num):
     return xy(footprints[ref].FindPadByNumber(str(num)).GetPosition())
 
 
-def fixed(n,w,*pts):
+def fixed(n,w,*pts,layer=0):
     for a,c in zip(pts,pts[1:]):
-        trace(a,c,0,n,w)
+        trace(a,c,layer,n,w)
         steps=max(1,math.ceil(math.dist(a,c)/.15))
         for i in range(steps+1):
-            mark(0,cells(a[0]+(c[0]-a[0])*i/steps,a[1]+(c[1]-a[1])*i/steps,w/2+.30),n)
+            mark(layer,cells(a[0]+(c[0]-a[0])*i/steps,a[1]+(c[1]-a[1])*i/steps,w/2+.40),n)
 
 
 for ref,num,offset in [("C2",2,(0,1.4)),("C3",2,(-1.6,0)),("C4",2,(0,-1.35)),
-                       ("C5",2,(1,0)),("C7",2,(1.3,0)),("C8",2,(1.3,0)),("Q1",1,(-1,0))]:
+                       ("C5",2,(1,0)),("C7",2,(1.3,0)),("C8",2,(1.3,0)),("Q1",1,(-1,0)),
+                       ("C10",2,(1.1,0)),("C12",2,(0,-1.4)),("C13",2,(0,1.4)),
+                       ("R3",2,(1,0)),("R5",2,(0,-.8)),("R6",2,(0,-1.15)),("R7",2,(-.9,0)),
+                       ("C14",2,(0,-1)),("C15",2,(0,-1)),("C16",2,(.2,1.15)),("C17",1,(0,-.9)),("C18",2,(1.8,0))]:
     pad=footprints[ref].FindPadByNumber(str(num))
     p=xy(pad.GetPosition()); q=(p[0]+offset[0],p[1]+offset[1])
     fixed("GND",.45,p,q); via(q,"GND")
 
-# Datasheet Fig.21: hand-place and route the hot input loop, SW and bootstrap.
-fixed("VIN",.4,padxy("U1",2),padxy("U1",3))
-fixed("VIN",.65,padxy("U1",3),padxy("C5",1))
-fixed("GND",.65,padxy("U1",4),padxy("C5",2))
-fixed("SW",.5,padxy("U1",5),padxy("C6",1),padxy("L1",1))
-fixed("BST",.28,padxy("U1",6),padxy("C6",2))
-fixed("BUCK_3V3",.8,padxy("L1",2),padxy("C7",1),padxy("C8",1))
-# Keep the feedback sense trace separate from the switching node.
-sense=padxy("U1",1)
-fixed("BUCK_3V3",.25,sense,(sense[0]-1.3,sense[1]-.5))
-via((sense[0]-1.3,sense[1]-.5),"BUCK_3V3")
-out=padxy("C8",1); tap=(out[0]-.9,out[1]+.8)
-fixed("BUCK_3V3",.65,out,tap); via(tap,"BUCK_3V3")
-groups["BUCK_3V3"]=[(tap,[0,1,2]),((sense[0]-1.3,sense[1]-.5),[0,1,2]),(padxy("JP1",1),[0,1,2])]
-groups["VIN"]=[(padxy("Q1",2),[0]),(padxy("C5",1),[0])]
+all_layers=[0,1,2]
+def access(ref,num,tip=None,width=.25):
+    p=padxy(ref,num)
+    n=footprints[ref].FindPadByNumber(str(num)).GetNetname()
+    if tip is None: return next(v for v in groups[n] if v[0]==p)
+    fixed(n,width,p,tip); via(tip,n,small=width<.4)
+    return (tip,all_layers)
+
+# Hand-route both power stages' input loops, switch nodes and bootstrap.
+for u,l,ci,cb,co1,co2,vin,vout in [
+    ("U1","L1","C5","C6","C7","C8","SYS","3V3"),
+    ("U3","L2","C10","C11","C12","C13","BAT_SAFE","BAT_5")]:
+    fixed(vin,.4,padxy(u,2),padxy(u,3))
+    fixed(vin,.65,padxy(u,3),padxy(ci,1))
+    fixed("GND",.65,padxy(u,4),padxy(ci,2))
+    fixed("SW_"+u,.5,padxy(u,5),padxy(cb,1),padxy(l,1))
+    fixed("BST_"+u,.28,padxy(u,6),padxy(cb,2))
+    a,o=padxy(l,2),padxy(co1,1)
+    fixed(vout,.8,a,(a[0],a[1]+1.5),(o[0],o[1]-.9),o,padxy(co2,1))
+fixed("FB",.25,padxy("U1",1),padxy("R2",2),padxy("C9",2),padxy("R3",1))
+fixed("3V3",.3,padxy("R2",1),padxy("C9",1))
+fixed("3V3",.5,padxy("C2",1),padxy("J3",7))
+fixed("3V3",.5,padxy("C4",1),padxy("J7",2))
+
+# Symmetric Type-C contacts: join the two orientations on opposite ends of
+# the row. The plug shell and both grounds are returned locally to In1.
+for n,a,c,dy in [("DP","A6","B6",-.97),("DM","A7","B7",.97)]:
+    p,q=padxy("J8",a),padxy("J8",c)
+    fixed(n,.20,p,(p[0]+usb_s*dy,p[1]+usb_c*dy),(q[0]+usb_s*dy,q[1]+usb_c*dy),q)
+for n,a,r in [("CC1","A5","R6"),("CC2","B5","R7")]:
+    x,y=padxy("J8",a)
+    groups[n]=[access("J8",a,(x-usb_s*1.6,y-usb_c*1.6),.2),access(r,1)]
+for a,x in [("A1",-3.06),("A12",-11.70)]:
+    p=padxy("J8",a)
+    # Reach the adjacent grounded shell lug along the port's transverse axis.
+    side,radial=usb_c*p[0]-usb_s*p[1],-usb_s*p[0]-usb_c*p[1]
+    fixed("GND",.38,p,usb_frame(x+7.38,radial))
+host_contacts=[access("J8","A9",(-2.4,-24.98),.45)]
+fixed("HOST",.45,padxy("J8","A4"),(2.4,-25.68),(3.1,-24.98))
+via((3.1,-24.98),"HOST");host_contacts.append(((3.1,-24.98),all_layers))
+fixed("DP",.23,padxy("J8","B6"),(-.75,-24.59),padxy("D1",1))
+fixed("DM",.23,padxy("J8","B7"),(.75,-25.3),(1.2,-24.85),(2.00,-24.85),
+      (2.28,-24.57),(2.28,-23.07),(1.51,-22.3),padxy("D1",4))
+access("D1",2,(-2.7,-23.25))
+hp=access("D1",5,(-.15,-23.35))
+for a,c,n in [(1,6,"DP"),(3,4,"DM")]:
+    fixed(n,.23,padxy("D1",a),padxy("D1",c))
+
+# Fan out sub-millimetre-pitch pins before the coarse clearance-aware router.
+def fan(ref,num,tip,width=.20):
+    p=padxy(ref,num); n=footprints[ref].FindPadByNumber(str(num)).GetNetname()
+    bend=(p[0]+math.copysign(.65,tip[0]-p[0]),p[1])
+    fixed(n,width,p,bend,tip); via(tip,n,small=True)
+    return (tip,all_layers)
+
+mp1=fan("U2",2,(3.75,-13.5),.25)
+fixed("SYS",.30,padxy("U2",2),padxy("U2",7))
+mp2=fan("U2",7,(8.65,-13.5),.25)
+mh=[fan("U2",3,(3.75,-12.5),.25),fan("U2",5,(8.4,-11.5),.25)]
+mb=fan("U2",6,(8.65,-12.5),.25)
+ms=fan("U2",8,(8.4,-14.5))
+fan("U2",1,(4.0,-14.5))
+pr=fan("U2",4,(4.0,-11.5))
+ui={}
+for num,tip in [(1,(-10.25,-16.8)),(2,(-10.65,-15.65)),(3,(-10.65,-14.55)),
+                (4,(-10.25,-13.45)),(5,(-4.4,-13.45)),(6,(-4.0,-14.55)),
+                (7,(-4.0,-15.65)),(8,(-4.4,-16.8))]:
+    ui[num]=fan("U4",num,tip)
+fixed("SYS",.32,padxy("C17",2),ui[8][0])
+
+def nodes(*spec):
+    return [access(*s) for s in spec]
+
+groups["DP"]=[ui[1],access("D1",1,(-2.9,-24.03))]
+groups["DM"]=[ui[5],access("D1",3,(-2.3,-21.7))]
+groups["C3_DP"]=[ui[2],access("J2",3)]
+groups["C3_DM"]=[ui[6],access("J2",4)]
+groups["PR1"]=[pr,*nodes(("R4",2),("R5",1))]
+groups["HOST"]=[*host_contacts,*mh,hp,*nodes(("R4",1,(3.3,-7.0)),("C14",1,(3.0,-14.5),.40))]
+groups["SYS"]=[mp1,mp2,ui[8],*nodes(("J1",1),("C5",1,(11.4,-11.6),.65),("C16",1,(4.5,-15.65),.4),("R8",2,(12.6,-22.3)),("C18",1,(2.75,-4.45),.65))]
+groups["BAT_SAFE"]=nodes(("Q1",2),("C10",1,(1.6,11.2),.5))
+groups["BAT_5"]=[mb,*nodes(("U3",1,(1.65,6.25)),("C13",1,(8.8,16.3),.65),("C15",1))]
+groups["USB_SEL"]=[ms,ui[3],ui[7],access("R8",1)]
+groups["3V3"]=[*nodes(("C8",1,(20.9,-6.5),.65),
+                       ("J3",7),("J4",1),("J7",2),("C1",1),("C3",1),("R1",2))]
+access("C9",1,(8.7,-20.25))
+fixed("3V3",.25,(20.9,-6.5),(20.9,-8.65),(9.3,-20.25),(8.7,-20.25),layer=2)  # Kelvin pickoff from C8
 
 
-def route(start,end,l,n,w):
+def route(start,end,l,n,w,end_layers=None):
     a,c = [tuple(round(t/step) for t in p) for p in (start,end)]
+    a=(*a,l)
     queue=[(0,0,a)]
     best={a:0}; prev={}
-    widen=math.ceil((w/2)/step)
-    def free(i,j):
+    widen=max(0,math.ceil((w-.25)/(2*step)))
+    @lru_cache(maxsize=None)
+    def free(i,j,layer):
         x,y=i*step,j*step
-        if math.hypot(x,y)>diameter/2-.8 or any(math.hypot(x-X,y-Y)<3.2+w/2 for X,Y in holes):
+        if math.hypot(x,y)>diameter/2-.7-w/2 or any(math.hypot(x-X,y-Y)<3.2+w/2 for X,Y in holes):
             return False
         if rf[0]-.35<=x<=rf[2]+.35 and rf[1]-.35<=y<=rf[3]+.35:
             return False
-        return all(not occupied[l].get((i+dx,j+dy),set()).difference([n])
+        return all(not occupied[layer].get((i+dx,j+dy),set()).difference([n])
                    for dx,dy in [(0,0),(widen,0),(-widen,0),(0,widen),(0,-widen)])
+    if not any(free(c[0],c[1],layer) for layer in (end_layers if end_layers is not None else [l])):
+        return
     while queue:
         _,d,p=heappop(queue)
         if best[p]!=d: continue
-        if p==c:
+        if p[:2]==c and (p[2] in end_layers if end_layers is not None else p[2]==l):
             pts=[p]
             while p!=a:
                 p=prev[p]; pts.append(p)
             return pts[::-1]
         for dx,dy in [(1,0),(0,1),(-1,0),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)]:
-            q=(p[0]+dx,p[1]+dy); diagonal=dx!=0 and dy!=0; nd=d+(14 if diagonal else 10)
+            q=(p[0]+dx,p[1]+dy,p[2]); diagonal=dx!=0 and dy!=0; nd=d+(14 if diagonal else 10)
             if best.get(q,1e9)<=nd or not free(*q): continue
             best[q]=nd;prev[q]=p
             ax,ay=abs(c[0]-q[0]),abs(c[1]-q[1])
             heappush(queue,(nd+10*max(ax,ay)+4*min(ax,ay),nd,q))
+        if end_layers is not None and p[0]%3==0 and p[1]%3==0:
+            x,y=p[0]*step,p[1]*step
+            if (math.hypot(x,y)>diameter/2-1.2 or any(math.hypot(x-X,y-Y)<4 for X,Y in holes)
+                    or rf[0]-.75<x<rf[2]+.75 and rf[1]-.75<y<rf[3]+.75): continue
+            if any(pt in mask for pt in cells(x,y,.5) for mask in occupied): continue
+            for dest in range(3):
+                q=(*p[:2],dest);nd=d+210
+                if best.get(q,1e9)<=nd: continue
+                best[q]=nd;prev[q]=p
+                heappush(queue,(nd+10*max(abs(c[0]-p[0]),abs(c[1]-p[1])),nd,q))
 
 
 def draw(path,start,end,l,n,w):
-    coords=[(i*step,j*step) for i,j in path]
+    coords=[(i*step,j*step) for i,j,_ in path]
     corners=[start,coords[0]]
     for i in range(1,len(coords)-1):
         a,p,c=coords[i-1:i+2]
@@ -268,25 +526,49 @@ def draw(path,start,end,l,n,w):
             corners.append(p)
     corners += [coords[-1],end]
     for a,c in zip(corners,corners[1:]): trace(a,c,l,n,w)
-    for p in coords: mark(l,cells(*p,w/2+.33),n)
+    for p in coords: mark(l,cells(*p,w/2+.40),n)
+    for p,q in zip(coords,coords[1:]):
+        mark(l,cells((p[0]+q[0])/2,(p[1]+q[1])/2,w/2+.40),n)
 
 
-for n in ["BAT+","VBAT_F","VIN","TF_CS","BUCK_3V3","3V3","BCLK","WS","MIC_SD","AMP_DIN","TF_CLK","TF_MOSI","TF_MISO","KEY",*tfpins]:
+for n in ["DP","DM","C3_DP","C3_DM","TF_MISO","TF_MOSI","AMP_DIN","KEY","PR1","USB_SEL","CC1","CC2","BAT+","VBAT_F","BAT_SAFE","BAT_5","SYS","HOST","TF_CS","3V3","BCLK","WS","MIC_SD","TF_CLK"]:
+    print("Routing",n,flush=True)
     points=groups[n]
     connected=[points[0]]; todo=points[1:]
-    w=.75 if n in ["BAT+","VBAT_F","VIN","BUCK_3V3","3V3"] else .25
+    wide=n in ["BAT+","VBAT_F","BAT_SAFE","BAT_5","SYS","HOST","3V3"]
     while todo:
         candidates=sorted((math.dist(a,c),ia,ic) for ia,(a,_) in enumerate(connected) for ic,(c,_) in enumerate(todo))
-        for _,ia,ic in candidates:
+        for w,(_,ia,ic) in ((w0,c) for w0 in ([.65,.45,.32] if wide else [.25]) for c in candidates):
             (a,al),(c,cl)=connected[ia],todo[ic]
             for l in ([1,0,2] if w>.4 else [0,2,1]):
                 if l in al and l in cl:
                     path=route(a,c,l,n,w)
                     if path:
                         draw(path,a,c,l,n,w); break
-            else: continue
+            else:
+                path=next((r for s in al if (r:=route(a,c,s,n,w,end_layers=cl))),None)
+                if not path: continue
+                begin=0; origin=a
+                for j in range(1,len(path)):
+                    if path[j][2]==path[j-1][2]: continue
+                    p=(path[j][0]*step,path[j][1]*step)
+                    draw(path[begin:j],origin,p,path[begin][2],n,w)
+                    via(p,n);origin=p;begin=j
+                draw(path[begin:],origin,c,path[begin][2],n,w)
             connected.append(todo.pop(ic)); break
-        else: raise RuntimeError(f"Cannot route {n}: {todo}")
+        else: raise RuntimeError(f"Cannot route {n}: {connected} -> {todo}")
+# A fanout landing only needs a drilled via if routing actually used another layer.
+used=defaultdict(set)
+for t in b.GetTracks():
+    if not isinstance(t,k.PCB_VIA):
+        for p in (t.GetStart(),t.GetEnd()):
+            used[t.GetNetname(),p.x,p.y].add(t.GetLayer())
+for v in list(b.GetTracks()):
+    if isinstance(v,k.PCB_VIA) and v.GetNetname()!="GND":
+        p=v.GetPosition()
+        if len(used[v.GetNetname(),p.x,p.y])<2:
+            b.Remove(v)
+geometry(b,overlay=True)
 outline(circle(0,0,diameter/2,160),k.In1_Cu)
 k.ZONE_FILLER(b).Fill(b.Zones())
 k.SaveBoard(str(BOARD),b)
@@ -296,5 +578,5 @@ if not pro.exists():
     pro.write_text(json.dumps({"meta":{"filename":pro.name,"version":1}},indent=2)+"\n")
 libs = sorted({str(f.GetFPID().GetLibNickname()) for f in footprints.values()})
 (HERE/"fp-lib-table").write_text("(fp_lib_table (version 7)\n"+ "".join(
-    f'  (lib (name "{lib}") (type "KiCad") (uri "${{KICAD10_FOOTPRINT_DIR}}/{lib}.pretty") (options "") (descr ""))\n'
+    f'  (lib (name "{lib}") (type "KiCad") (uri "${{{"KIPRJMOD" if lib=="Flower" else "KICAD10_FOOTPRINT_DIR"}}}/{lib}.pretty") (options "") (descr ""))\n'
     for lib in libs)+")\n")

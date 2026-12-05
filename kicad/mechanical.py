@@ -2,7 +2,7 @@
 import math
 
 import pcbnew as k
-from profile_geometry import H2, H3, MODULE, POSTS, REAR, STEP_RADIUS, STEP_X, STEP_Y, SW1_Y, passive_profile
+from profile_geometry import BLEND, FRONT, H2, H3, MODULE, POSTS, REAR, SIDE, SW1_Y, passive_profile
 
 
 def point(v):
@@ -53,23 +53,25 @@ def geometry(board, overlay=False):
     assert board.GetBoardPolygonOutlines(profile,False) and profile.OutlineCount()==1 and profile.HoleCount(0)==0
     chain=profile.COutline(0)
     vertices=[point(chain.CPoint(i)) for i in range(chain.PointCount())]
+    width=max(p.real for p in vertices)-min(p.real for p in vertices)
+    height=max(p.imag for p in vertices)-min(p.imag for p in vertices)
     area=abs(sum((a.conjugate()*b).imag for a,b in zip(vertices,vertices[1:]+vertices[:1])))/2
-    assert area<2670 and abs(min(p.imag for p in vertices)-REAR)<.002, "Rear edge must be flat with no mounting tab"
+    rear_edges=[(a,b) for edge in edges if edge.GetShape()==k.SHAPE_T_SEGMENT
+                for a,b in [(point(edge.GetStart()),point(edge.GetEnd()))]
+                if max(abs(a.imag-REAR),abs(b.imag-REAR))<.002]
+    assert len(rear_edges)==1 and abs(abs(rear_edges[0][1]-rear_edges[0][0])-2*(SIDE-BLEND))<.002
+    assert area<2410 and abs(width-2*SIDE)<.002 and abs(height-(FRONT-REAR))<.002
     for ref,p in {"H1":-20+6j,"H2":complex(*H2),"H3":complex(*H3),"SW1":complex(2.2,SW1_Y),
                   "J6":27.5+15.46j,"J7":19.88+15.46j}.items():
         assert abs(at(ref)-p)<.002,ref
         if ref.startswith("H"):
             assert outline_clearance(p,vertices)>3.3, f"{ref} screw head support"
 
-    r=STEP_RADIUS
     x,y,X,Y=MODULE
-    assert (X-x,Y-y)==(13,17) and STEP_X<x and Y<STEP_Y
+    assert (X-x,Y-y)==(13,17) and Y<REAR
     for p in corners(MODULE):
         assert abs(p)<38.65-.3
         assert not profile.Contains(k.VECTOR2I(k.FromMM(100+p.real),k.FromMM(100+p.imag)),0)
-    center=complex(STEP_X+r,STEP_Y-r)
-    p=complex(x,Y)
-    assert p.imag<=center.imag or p.real>=center.real or abs(p-center)<r-.05
 
     mic=(pad("J6",2)+pad("J7",2))/2
     terminal=(pad("J10",1)+pad("J10",2))/2
@@ -117,10 +119,8 @@ def geometry(board, overlay=False):
             s.SetWidth(k.FromMM(.12))
             board.Add(s)
     else:
-        width=max(p.real for p in vertices)-min(p.real for p in vertices)
-        height=max(p.imag for p in vertices)-min(p.imag for p in vertices)
-        print(f"Centred on case, +Y down on board, +Y rear in case. Flat rear y={REAR:g} mm; no mounting tab.")
+        print(f"Centred on case, +Y down on board, +Y rear in case. One straight rear edge at y={REAR:g} mm; ends R{BLEND:g}.")
         print(f"Routed outline: {width:.2f} x {height:.2f} mm; area {area:.0f} mm² before drills.")
-        print(f"13 x 17 mm clear rectangle: x={x}..{X}, board y={y}..{Y}; open right; inside radius {r:g} mm.")
+        print(f"13 x 17 mm clear rectangle behind PCB: x={x}..{X}, board y={y}..{Y}.")
         print(f"H2 centre to routed edge: {outline_clearance(at('H2'),vertices):.2f} mm.")
         print("; ".join(f"{ref} ({at(ref).real:.2f},{at(ref).imag:.2f})" for ref in ("H1","H2","H3","SW1","J6","J7","J4","J10")))

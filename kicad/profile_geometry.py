@@ -6,14 +6,11 @@ RADIUS=38.0
 POSTS=(complex(35.1,5.1),complex(-35.1,5.1))
 SIDE=29.9
 FRONT=28.9
-REAR=-16.5
+REAR=-11.35
 SW1_Y=20
-H2=(5.2,-12)
+H2=(5.2,-6.85)
 H3=(14.4,11.5)
 BLEND=3.
-STEP_X=11.5
-STEP_Y=-11.35
-STEP_RADIUS=1.2
 MODULE=(12.5,-28.5,25.5,-11.5)
 
 
@@ -43,15 +40,12 @@ def fillet(prev,p,nxt,r):
 
 
 def passive_profile():
-    rear=[-SIDE+10j,complex(-SIDE,REAR),complex(STEP_X,REAR),
-          complex(STEP_X,STEP_Y),complex(SIDE,STEP_Y),SIDE+10j]
-    rounds=[fillet(a,b,c,r) for (a,b,c),r in zip(zip(rear,rear[1:],rear[2:]),
-                                                (BLEND,2.,STEP_RADIUS,BLEND))]
-    shapes=[rounds[0]]
-    for curve in rounds[1:]:
-        shapes += [(shapes[-1][-1],None,curve[0]),curve]
+    left,right=complex(-SIDE,REAR),complex(SIDE,REAR)
+    rear_left=fillet(-SIDE+10j,left,right,BLEND)
+    rear_right=fillet(left,right,SIDE+10j,BLEND)
+    shapes=[rear_left,(rear_left[-1],None,rear_right[0]),rear_right]
     _,(p,q,c)=chord(1,SIDE)
-    shapes += [(rounds[-1][-1],None,q),arc(q,p,c)]
+    shapes += [(rear_right[-1],None,q),arc(q,p,c)]
     tail=p
     (p,q,c),(P,Q,C)=chord(1j,FRONT)
     shapes += [arc(tail,p),arc(p,q,c),(q,None,Q),arc(Q,P,C)]
@@ -63,11 +57,5 @@ def passive_profile():
 def passive_routable(x,y,margin):
     if not (math.hypot(x,y)<=RADIUS-margin and abs(x)<=SIDE-margin and REAR+margin<=y<=FRONT-margin):
         return False
-    if x>STEP_X-margin and y<STEP_Y+margin:
-        return False
-    for X,Y,r,side in ((-SIDE+BLEND,REAR+BLEND,BLEND,-1),
-                       (STEP_X-2,REAR+2,2,1),
-                       (SIDE-BLEND,STEP_Y+BLEND,BLEND,1)):
-        if side*(x-X)>0 and y<Y and math.hypot(x-X,y-Y)>r-margin:
-            return False
-    return True
+    X,Y=SIDE-BLEND,REAR+BLEND
+    return abs(x)<=X or y>=Y or math.hypot(abs(x)-X,y-Y)<=BLEND-margin

@@ -704,6 +704,50 @@ def skirt_section(meshes):
     return s
 
 
+STACK_GROUPS = (
+    ("C3 substrate and pin solder","主控板与焊点"),
+    ("C3 mated USB plug","原生 USB 插头"),
+    ("TF+socket","读卡器与排母"),
+    ("amp board outside the plug allowance","功放板"),
+    ("local amp plug and routed lead envelope","功放插座及线尾"),
+    ("mic individual protruding solder/pin","麦克风焊针"),
+    ("short KF350 terminal","矮型电源端子"),
+    ("external module gauge","电源模块占位"),
+)
+
+
+def clearance_rows():
+    data=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())
+    board_file=MODELS.parent/"kicad/flower.kicad_pcb"
+    if data["board_sha256"]!=sha256(board_file.read_bytes()).hexdigest():
+        raise ValueError("Clearances do not match the saved board")
+    if data["lid_sha256"]!=sha256((MODELS/"lid.stl").read_bytes()).hexdigest():
+        raise ValueError("Clearances do not match the printed lid")
+    return [(label,min((stack for stack in data["stacks"] if stack["name"]==name),key=lambda p:p["clearance"]))
+            for name,label in STACK_GROUPS]
+
+
+def stack_sections(meshes):
+    s=Sheet("05","E—E　模块高度与合盖净空","实网格截面   /   各模块中心 Y",
+            "紫色为设计包络，底面标在电路板元件面；净空由整个包络范围内的盖板最低表面计算。")
+    outlines=board_outline()
+    for i,(label,row) in enumerate(clearance_rows()):
+        x,y=row["center"]
+        width=row["size"][0]
+        left,top=30+(i%4)*347,122+(i//4)*340
+        s.panel(left,top,332,310,label,f"Y = {y:+.2f}　最低净空 {row['clearance']:.2f} mm")
+        v=View(s,3.8,left+166,top+255+PCB*3.8)
+        s.begin_clip((left+5,top+92,322,171))
+        for part in ("body","lid"):
+            v.mesh(meshes[part].section(1,y),part)
+        draw_board(v,outlines,1,y)
+        v.box(x-width/2,PCB,x+width/2,row["top"],FIT,"#f7f0fa")
+        s.end_clip()
+        s.text(left+16,top+290,f"元件顶 Z{row['top']:.2f}　盖板最低 Z{row['roof']:.2f}",14,MUTED)
+    s.footer(tags({k:meshes[k] for k in ("body","lid")}))
+    return s
+
+
 def main():
     meshes = {name:Mesh(name,delta,HORN_YAW if name=="horn" else 0) for name,delta in (
         ("body",(0,0,0)),("lid",(0,0,RIM-PRINT_Z)),("horn",(*THROAT,MOUNT)))}
@@ -712,7 +756,7 @@ def main():
     close(min(v[2] for tri in meshes["lid"].tris for v in tri),RIM-PRINT_Z,.005)
     close(min(v[2] for tri in meshes["body"].tris for v in tri),0,.005)
     drawings = [("acoustic",acoustic(meshes)), ("key",key_section(meshes)),
-                ("service",service(meshes)), ("skirt",skirt_section(meshes))]
+                ("service",service(meshes)), ("skirt",skirt_section(meshes)),("stacks",stack_sections(meshes))]
     for name,sheet in drawings:
         sheet.save(name)
 

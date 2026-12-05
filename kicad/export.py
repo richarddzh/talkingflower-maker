@@ -48,9 +48,9 @@ def header(ref,x,y,dx,dy,*nets):
         assert abs(p-complex(x+i*dx,y+i*dy))<.002,(ref,i+1,p)
 
 
-header("J1",-28.22,-2.3,0,2.54,"5V","GND","3V3","KEY","TF_CS","","TF_CLK","BCLK","WS")
-header("J2",-12.98,-2.3,0,2.54,"TF_MOSI","TF_MISO","","","","","","MIC_SD","AMP_DIN")
-header("J3",26.3,6.12,0,-2.54,"WS","BCLK","AMP_DIN","5V","5V","GND","5V")
+header("J1",-28.22,-2.3,0,2.54,"5V","GND","3V3","KEY","AMP_SD","AMP_GAIN","TF_CLK","BCLK","WS")
+header("J2",-12.98,-2.3,0,2.54,"TF_MOSI","TF_MISO","","","","","TF_CS","MIC_SD","AMP_DIN")
+header("J3",26.3,6.12,0,-2.54,"WS","BCLK","AMP_DIN","AMP_GAIN","AMP_SD","GND","5V")
 header("J4",4.6,6.6,-2.54,0,"3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND")
 header("J6",27.5,15.46,0,2.54,"BCLK","WS","GND")
 header("J7",19.88,15.46,0,2.54,"MIC_SD","3V3","GND")
@@ -67,7 +67,7 @@ with redirect_stdout(mechanical_log):
     geometry(board)
     digest=sha256(pcb.read_bytes()).hexdigest()
     print(f"Prototype {revision}; saved Board SHA256:",digest)
-    print("Two copper layers; 0 SMT placements, 8 THT placements, 41 soldered through pads.")
+    print("Two copper layers; 0 SMT placements and 8 through-hole placements (41 soldered through pads).")
     for n in ("5V","3V3","BCLK","WS","AMP_DIN","MIC_SD","TF_CLK"):
         tracks=[t for t in board.GetTracks() if t.GetNetname()==n]
         lengths=[sum(k.ToMM(t.GetLength()) for t in tracks if not isinstance(t,k.PCB_VIA) and t.GetLayer()==l)

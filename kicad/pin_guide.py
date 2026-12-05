@@ -15,13 +15,13 @@ def write(board,parts,path):
         text(x+16,y+29,title,19)
     def proj(p): return 237+4.8*p.real,310+4.8*p.imag
     labels={
-        "J1":"5V GND 3V3/OUT IO0/KEY IO1/CS IO2/NC IO3/CLK IO4/BCLK IO5/WS".split(),
-        "J2":"IO21/MOSI IO20/MISO IO19/NC IO18/NC IO10/NC IO9/NC IO8/NC IO7/MIC IO6/DIN".split(),
-        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/5V SD/5V GND VIN/5V".split(),
-        "J4":"3V3 CS/IO1 MOSI/IO21 CLK/IO3 MISO/IO20 GND".split(),
+        "J1":"5V GND 3V3/OUT IO0/KEY IO1/AMP-SD IO2/GAIN IO3/CLK IO4/BCLK IO5/WS".split(),
+        "J2":"IO21/MOSI IO20/MISO IO19/USB IO18/USB IO10/LED IO9/BOOT IO8/CS IO7/MIC IO6/DIN".split(),
+        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/IO2 SD/IO1 GND VIN/5V".split(),
+        "J4":"3V3 CS/IO8 MOSI/IO21 CLK/IO3 MISO/IO20 GND".split(),
         "J6":"SCK/IO4 WS/IO5 L/R/GND".split(), "J7":"SD/IO7 VDD/3V3 GND".split()}
     text(24,40,"元件面俯视｜从 PCB 正面插接，不是背面镜像",26)
-    panel(20,62,436,490,"整板定位｜上右缺口容纳 13 × 17 mm")
+    panel(20,62,436,490,"整板定位｜上沿整条直切")
     outline=k.SHAPE_POLY_SET()
     assert board.GetBoardPolygonOutlines(outline,False) and outline.OutlineCount()==1
     c=outline.COutline(0)

@@ -1,6 +1,8 @@
 """Verify exported millimetre geometry, including the air path and printed fits."""
 from collections import Counter, defaultdict
 import argparse
+from hashlib import sha256
+import json
 from math import cos, sin, radians, pi, sqrt, hypot, fsum, isfinite
 from pathlib import Path
 import struct
@@ -11,7 +13,9 @@ from sync_carrier import interface
 root=Path(__file__).resolve().parent
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--case-only",action="store_true",help="Validate body, lid and board while comparing horn variants")
-case_only=parser.parse_args().case_only
+parser.add_argument("--report",action="store_true",help="Save measured clearance envelopes for the HTML guide")
+args=parser.parse_args()
+case_only=args.case_only
 
 
 def check_topology(name, triangles):
@@ -523,9 +527,9 @@ for solid,dz in ((body,0),(lid,lz(0))):
     clear_box(solid,(cx-5,plug_y,43.3+dz),(cx+5,plug_y+12,47.8+dz),"10 x 12 x 4.5 mm native USB plug")
 print("Mapped 3 mm cable and slim plug envelopes; actual plug and bend radius require trial fit.")
 check_lid_fasteners(body,lid)
-old_h2=(5.2,21.85)
-assert abs(anchors["H2"][1]-12)<.002
-assert not hits(body,(*old_h2,22.0),(*old_h2,30.0)), "Old PCB nut pillar still present"
+assert anchors["H2"]==[5.2,6.85]
+for old_y in (21.85,12):
+    assert not hits(body,(5.2,old_y,22),(5.2,old_y,30)), "Old PCB nut pillar still present"
 for x,y in (anchors[r] for r in ("H1","H2","H3")):
     assert not hits(body,(x,y,28),(x,y,47))
     assert hits(body,(x+3,y,28),(x+3,y,47))
@@ -567,13 +571,47 @@ for side in (-1,1):
 # Convert component stack heights,
 # measured from the carrier top, into this print's coordinates (never from deck).
 def lid_height(h):return lz(pcb_top+h)
+stack_report=[]
+
+
+def clipped_roof(mesh,x,y,X,Y):
+    """Minimum height of the actual lid surface inside the entire plan envelope."""
+    heights=[]
+    for tri in mesh:
+        if max(p[0] for p in tri)<x or min(p[0] for p in tri)>X or max(p[1] for p in tri)<y or min(p[1] for p in tri)>Y:
+            continue
+        polygon=list(tri)
+        for axis,limit,keep in ((0,x,1),(0,X,-1),(1,y,1),(1,Y,-1)):
+            clipped=[]
+            for a,b in zip(polygon,polygon[1:]+polygon[:1]):
+                inside=(a[axis]-limit)*keep>=0
+                if inside: clipped.append(a)
+                if inside!=((b[axis]-limit)*keep>=0):
+                    fraction=(limit-a[axis])/(b[axis]-a[axis])
+                    clipped.append(tuple(u+(v-u)*fraction for u,v in zip(a,b)))
+            polygon=clipped
+        heights.extend(p[2] for p in polygon)
+    if not heights:
+        raise ValueError(f"No lid surface over {(x,y,X,Y)}")
+    return assembled_lid_z(min(heights))
+
+
 def clear_stack(label,cx,cy,dx,dy,height,margin):
     clear_box(lid,(cx-dx,cy-dy,-1),(cx+dx,cy+dy,lid_height(height+margin)),label)
+    if args.report:
+        roof=clipped_roof(lid,cx-dx,cy-dy,cx+dx,cy+dy)
+        assert roof-(pcb_top+height)>=margin-.005,(label,roof)
+        stack_report.append({"name":label,"center":[cx,cy],"size":[2*dx,2*dy],"top":pcb_top+height,
+                             "roof":roof,"clearance":roof-(pcb_top+height)})
 # From PCB top: socket, plastic header shoulder and module laminate.
 # The photo identifies each part and XY, but does not specify Z dimensions.
 socket_max=8.8  # PM254 drawing: 8.5 with one-decimal ±0.30 mm tolerance.
 c3_board=socket_max+2.55+1.6
 clear_stack("C3 substrate and pin solder",cx,cy,9.1,11.85,c3_board+1,.75)
+clear_stack("C3 mated USB plug",cx,plug_y+6,5,6,47.8-pcb_top,.25)
+power_min,power_max=carrier["power_module_xy"]
+clear_stack("external module gauge",sum((power_min[0],power_max[0]))/2,
+            sum((power_min[1],power_max[1]))/2,6.5,8.5,13,0)
 for i in range(37):
     a,b=cx-9.1+i*.5,min(cx+9.1,cx-8.6+i*.5)
     d=max(0,cx-8.05-b,a-cx-8.05)
@@ -656,3 +694,8 @@ else:
     except AssertionError as error:
         blockers.append(str(error))
     if blockers: raise AssertionError("Full product release blocked: "+"; ".join(blockers))
+if args.report:
+    (root/"renders/assembly-clearance.json").write_text(json.dumps({
+        "board_sha256":carrier["board_sha256"],"lid_sha256":sha256((root/"lid.stl").read_bytes()).hexdigest(),
+        "pcb_top":pcb_top,"stacks":stack_report,
+    },indent=2,ensure_ascii=False)+"\n",encoding="utf-8")

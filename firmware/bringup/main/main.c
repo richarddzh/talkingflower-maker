@@ -58,7 +58,8 @@ static void info(void)
     else printf("FLASH size: %s\n", esp_err_to_name(err));
     printf("ESP32-C3 native USB Serial/JTAG; KEY GPIO0 now %s\n",
            gpio_get_level(PIN_KEY) ? "released/high" : "pressed/low");
-    puts("Carrier: amplifier VIN/GAIN/SD tied to 5V; TF and microphone run from module 3V3.");
+    printf("Carrier GPIO: amp SD=%d GAIN=%d DIN=%d, TF CS=%d MOSI=%d MISO=%d\n",
+           PIN_AMP_SD, PIN_AMP_GAIN, PIN_AMP_DIN, PIN_TF_CS, PIN_TF_MOSI, PIN_TF_MISO);
 }
 
 static void key_test(void)
@@ -89,7 +90,7 @@ static void key_test(void)
 
 static void help(void)
 {
-    puts("Commands: info | key | sdread | sdwrite | mic quiet | mic voice | tone | play | heard | notheard | help");
+    puts("Commands: info | key | sdread | sdwrite | mic quiet | mic voice | gain 9 | gain 12 | tone | play | heard | notheard | help");
     puts("Boot is quiet. Only 'sdwrite' writes a NEW temporary file. Only 'tone' and 'play' send sound.");
 }
 
@@ -109,6 +110,11 @@ static void dispatch(const char *cmd)
     else if (!strcmp(cmd, "sdwrite")) card_test(true);
     else if (!strcmp(cmd, "mic quiet")) audio_measure(false);
     else if (!strcmp(cmd, "mic voice")) audio_measure(true);
+    else if (!strcmp(cmd, "gain 9") || !strcmp(cmd, "gain 12")) {
+        bool high_gain = !strcmp(cmd, "gain 12");
+        audio_set_gain(high_gain);
+        puts(high_gain ? "GAIN: pulled low (12 dB)" : "GAIN: high impedance (9 dB)");
+    }
     else if (!strcmp(cmd, "play") || !strcmp(cmd, "tone")) {
         bool play = !strcmp(cmd, "play");
         awaiting_hearing = audio_play(play) ? (play ? "recorded words" : "500 Hz tone") : NULL;
@@ -120,6 +126,7 @@ void app_main(void)
     ESP_ERROR_CHECK(gpio_set_level(PIN_TF_CS, 1));
     ESP_ERROR_CHECK(gpio_set_direction(PIN_TF_CS, GPIO_MODE_OUTPUT));
     audio_idle();
+    audio_set_gain(false);
     const gpio_config_t key_cfg = {
         .pin_bit_mask = 1ULL << PIN_KEY, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE,
     };

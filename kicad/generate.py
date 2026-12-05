@@ -18,9 +18,9 @@ HOLES = [(-20, 6), H2, H3]
 RF = (-26.22, 14.9, -15.02, 40)
 LAYERS = (k.F_Cu, k.B_Cu)
 SOCKETS = {
-    "J1": (-28.22, -2.3, 0, "ESP32-C3 left", ("5V", "GND", "3V3", "KEY", "TF_CS", "", "TF_CLK", "BCLK", "WS")),
-    "J2": (-12.98, -2.3, 0, "ESP32-C3 right", ("TF_MOSI", "TF_MISO", "", "", "", "", "", "MIC_SD", "AMP_DIN")),
-    "J3": (26.3, 6.12, 180, "MAX98357A", ("WS", "BCLK", "AMP_DIN", "5V", "5V", "GND", "5V")),
+    "J1": (-28.22, -2.3, 0, "ESP32-C3 left", ("5V", "GND", "3V3", "KEY", "AMP_SD", "AMP_GAIN", "TF_CLK", "BCLK", "WS")),
+    "J2": (-12.98, -2.3, 0, "ESP32-C3 right", ("TF_MOSI", "TF_MISO", "", "", "", "", "TF_CS", "MIC_SD", "AMP_DIN")),
+    "J3": (26.3, 6.12, 180, "MAX98357A", ("WS", "BCLK", "AMP_DIN", "AMP_GAIN", "AMP_SD", "GND", "5V")),
     "J4": (4.6, 6.6, 270, "V474 microSD", ("3V3", "TF_CS", "TF_MOSI", "TF_CLK", "TF_MISO", "GND")),
     "J6": (27.5, 15.46, 0, "INMP441 SCK / WS / L/R", ("BCLK", "WS", "GND")),
     "J7": (19.88, 15.46, 0, "INMP441 SD / VDD / GND", ("MIC_SD", "3V3", "GND")),
@@ -28,10 +28,10 @@ SOCKETS = {
 LEGENDS = {
     "J1": (("5V IN","GND","3V3","IO0","IO1","IO2","IO3","IO4","IO5"), (1, -1)),
     "J2": (("IO21","IO20","IO19","IO18","IO10","IO9","IO8","IO7","IO6"), (-1, 1)),
-    "J3": (("LRC IO5","BCLK IO4","DIN IO6","GAIN 5V","SD 5V","GND","VIN 5V"), (-1, 1)),
-    "J4": (("3V3","CS IO1","MOSI IO21","CLK IO3","MISO IO20","GND"), (1, -1)),
-    "J6": (("IO4","IO5","GND"), (-1, 1)),
-    "J7": (("IO7","3V3","GND"), (-1, 1)),
+    "J3": (("LRC IO5","BCLK IO4","DIN IO6","GAIN IO2","SD IO1","GND","VIN 5V"), (-1, 1)),
+    "J4": (("3V3","CS IO8","MOSI IO21","CLK IO3","MISO IO20","GND"), (1, -1)),
+    "J6": (("SCK IO4","WS IO5","L/R"), (-1, 1)),
+    "J7": (("SD IO7","VDD 3V3","GND"), (-1, 1)),
 }
 mm = k.FromMM
 
@@ -143,7 +143,7 @@ def build():
     part("J10", "Flower", "KF350_3.5_2P", "KF350-3.5-2P / 5V GND", -13.3, 24.0, 0, ("5V", "GND"))
     for label, x, y in (("J3 MAX98357A",16.5,2.4),
                         ("TF CARD",-1.9,-5.7),
-                        ("INMP441",24.2,24),("J6",27.5,11.9),("J7",19.88,11.9),
+                        ("INMP441",24.2,24),("L/R=GND",22.6,26.2),("J6",27.5,11.9),("J7",19.88,11.9),
                         ("+5V",-13.3,19.65),("GND",-9.65,19.65),("J10",-11.55,28.25),("SW1 MX KEY",5,11.05)):
         add_text(b, label, x, y)
     obstacles = []
@@ -159,6 +159,10 @@ def build():
         for i, label in enumerate(labels, 1):
             x, y = xy(footprints[ref].FindPadByNumber(str(i)).GetPosition())
             t = add_text(b, label, x, y)
+            if ref in ("J6","J7") and " " in label:
+                t.SetTextSize(k.VECTOR2I(mm(.55),mm(.8)))
+            elif ref=="J3" and i in (4,5):
+                t.SetTextSize(k.VECTOR2I(mm(.7),mm(.8)))
             horizontal_row = ref == "J4"
             for angle, delta, gap, sign in ((a,d,g,s) for a in ((90,0) if horizontal_row else (0,90))
                                          for d in (0,-.55,.55,-.85,.85)
@@ -302,7 +306,7 @@ def route(board, footprints, nets):
                 for i in range(samples+1):
                     mark(layer,cells(x+(X-x)*i/samples,y+(Y-y)*i/samples,width/2+.42),name)
 
-    for name,width in (("5V",.9),("WS",.25),("BCLK",.25),("3V3",.55),("TF_MOSI",.25),
+    for name,width in (("5V",.9),("WS",.25),("BCLK",.25),("3V3",.55),("AMP_GAIN",.25),("AMP_SD",.25),("TF_MOSI",.25),
                        ("TF_MISO",.25),("TF_CLK",.25),("TF_CS",.25),("AMP_DIN",.25),("MIC_SD",.25),("KEY",.25)):
         remaining = pads[name][:]
         connected = [remaining.pop()]

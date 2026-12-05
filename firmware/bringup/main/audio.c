@@ -20,12 +20,23 @@ static int16_t recording[RATE];
 static bool playable;
 static levels_t baseline, saved_voice;
 
+void audio_set_gain(bool high_gain)
+{
+    const gpio_config_t gain = {
+        .pin_bit_mask = 1ULL << PIN_AMP_GAIN,
+        .mode = high_gain ? GPIO_MODE_OUTPUT_OD : GPIO_MODE_INPUT,
+    };
+    ESP_ERROR_CHECK(gpio_set_level(PIN_AMP_GAIN, 0));
+    ESP_ERROR_CHECK(gpio_config(&gain));
+}
+
 void audio_idle(void)
 {
     const gpio_config_t cfg = {
         .mode = GPIO_MODE_OUTPUT,
-        .pin_bit_mask = (1ULL << PIN_AMP_DIN) | (1ULL << PIN_BCLK) | (1ULL << PIN_WS),
+        .pin_bit_mask = (1ULL << PIN_AMP_DIN) | (1ULL << PIN_BCLK) | (1ULL << PIN_WS) | (1ULL << PIN_AMP_SD),
     };
+    ESP_ERROR_CHECK(gpio_set_level(PIN_AMP_SD, 0));
     ESP_ERROR_CHECK(gpio_set_level(PIN_AMP_DIN, 0));
     ESP_ERROR_CHECK(gpio_set_level(PIN_BCLK, 0));
     ESP_ERROR_CHECK(gpio_set_level(PIN_WS, 0));
@@ -34,6 +45,7 @@ void audio_idle(void)
 
 static void stop(audio_bus_t *b)
 {
+    ESP_ERROR_CHECK(gpio_set_level(PIN_AMP_SD, 0));
     if (b->rx_on) ESP_ERROR_CHECK(i2s_channel_disable(b->rx));
     if (b->tx_on) ESP_ERROR_CHECK(i2s_channel_disable(b->tx));
     if (b->rx) ESP_ERROR_CHECK(i2s_del_channel(b->rx));
@@ -153,6 +165,7 @@ bool audio_play(bool use_recording)
 
     audio_bus_t b = {0};
     esp_err_t err = start(&b, false); // RX remains stopped throughout playback.
+    if (err == ESP_OK) err = gpio_set_level(PIN_AMP_SD, 1);
     for (int i = 0; err == ESP_OK && i < total; i += BLOCK) {
         for (int j = 0; j < BLOCK; ++j) {
             int n = i + j;

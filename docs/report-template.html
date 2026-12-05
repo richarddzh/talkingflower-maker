@@ -21,16 +21,19 @@ footer,code{overflow-wrap:anywhere}
 <body><main>
 <nav><b>TALKING FLOWER</b><a href="#sections">剖面</a><a href="#power">供电</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#files">文件</a></nav>
 <section class="twocol"><div><h1>掌上留声机 · 低成本电路板</h1>
-<p>上沿切平，板宽不变，板框缩到 59.80 × 45.40 mm。后固定孔和下壳螺母柱同步移位；按钮、喇叭、麦克风和下面两个固定孔不动。</p>
+<p>上沿整条直切，仅两端做圆角，板框缩到 59.80 × 40.25 mm。只移动上方固定孔和底壳螺母柱，下面两个固定孔和所有元件不动。</p>
 <p>读卡器横放、卡口朝后；功放往右，矮端子横放于按钮左侧。ESP32 原生 USB 朝后，保留软线插头空间。盖板下面为连通空腔，喇叭仅保留 1.6 mm 浅胶槽。</p>
 <p>整机高 {{height}} mm · 双层 PCB · 零 SMT · 外接稳压 5 V</p>{{cam_status}}</div>{{hero}}</section>
 <section id="sections"><h2>剖面与尺寸</h2>
 <p>桌面 Z=0，载板元件面 Z=30.9，喇叭承肩 Z{{seat}}，花筒安装面 Z{{mount}}。塑料截面取自实际 STL，元件与导线为装配包络或示意。</p>
-<div class="grid">{{sections}}</div>{{footprint}}</section>
+<div class="grid">{{sections}}</div>
+<h3>合盖净空</h3><p>单位 mm。位置为壳坐标，X 向右、Y 向后。高度相对电路板元件面 Z30.90；包络不是实际到货件的测量。最低盖面高度在整个平面占位范围内计算。</p>
+<table><thead><tr><th>模块或包络</th><th>中心 X, Y</th><th>平面尺寸</th><th>占高</th><th>最低盖面</th><th>净空</th></tr></thead><tbody>{{stack_rows}}</tbody></table>
+{{footprint}}</section>
 <section id="power"><h2>供电与烧录</h2>
-<p>外部稳压 5 V 由 J10 直接送微雪和功放；微雪模块的 3.3 V 输出只给读卡器和麦克风。载板不稳压、不限流，也不做 USB 切换。<a href="../kicad/README.md#供电与烧录">各模块的规格、电源脚与来源</a>。</p>
+<p>J10 的 5 V 直接接微雪和功放；微雪的 3.3 V 输出接读卡器和麦克风。<a href="pcb-report.html">查看各模块供电脚、GPIO 用途与启动限制</a>。</p>
 <p class="alert"><b>接电脑前，从 J10 物理断开外部 5 V。</b>微雪原生 USB 的 VBUS 与模块的 5V 引脚同网。不要将原始电池接到 J10，也不要让两个电源并供。</p>
-<p>板图右上缺口保留完整 13 × 17 mm 平面给自备供电模块。用薄头软数据线直插微雪，从旧后孔引出；绕过孔内台阶，合盖前确认不夹线。</p>
+<p>上沿外的右后方仍保留完整 13 × 17 mm 平面给自备供电模块。用薄头软数据线直插微雪，从原后孔引出；绕过孔内台阶，合盖前确认不夹线。</p>
 <div class="twocol">{{usb}}{{battery_view}}</div></section>
 <section><h2>整机与装配预览</h2><div class="grid">{{gallery}}</div></section>
 <section><h2>新板配新版下壳与盖板</h2><p>花筒不变，方键朝后，先无胶试插；不要让支撑或胶堵住声道。</p>{{multiview}}</section>

@@ -7,7 +7,7 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 from make_footprint import footprint, mesh
-from make_sections import MOUNT, SEAT
+from make_sections import MOUNT, SEAT, clearance_rows
 
 root = Path(__file__).resolve().parents[1]
 here = root/"docs"
@@ -19,7 +19,7 @@ photos = [
     ("models/renders/exploded.png","05","装配顺序","从下到上是电池盒、基座、载板及单键、扬声器、前盖、号筒。商品模块为尺寸示意。"),
     ("models/renders/wiring.png","06","矮端子从前进线","左正右地。电池先接外部稳压模块，不得直接接 J10。"),
     ("models/renders/soundpath.png","07","打开的声道","深色为扬声器包络。硬边框胶粘，振膜朝 27 × 17 mm 开窗，经 Ø17 喉口通往中空花冠。剖切仅用于展示。"),
-    ("kicad/renders/top.png","08","载板元件面","只有排母、机械轴、J10 三类焊位，右后方为电源模块避让缺口。"),
+    ("kicad/renders/top.png","08","载板元件面","整条后边直切，两端圆角。外接电源模块位于板外。"),
     ("kicad/renders/bottom.png","09","载板焊点面","只有铜、丝印、过孔和通孔焊点，没有元件。引脚名称和 GPIO 按焊盘对位。"),
     ("kicad/renders/front-pin-guide.svg","10","正面逐孔核对 · 不用翻板","从最终 KiCad 文件的焊盘坐标和网络生成，用于放大看脚序；不是丝印层替代图。插模块前可直接对照正面实物。"),
 ]
@@ -107,7 +107,7 @@ files.append(("models/jlc-3d.md","嘉立创 3D 打印备料与试装"))
 cam="kicad/fabrication/flower-low-cost-pcb.zip"
 if (root/cam).exists():
     files.append((cam,"低成本电路板打板文件"))
-cam_status="<p class='alert'>双层裸板，零 SMT；八件插件可手焊。未下单，费用以实际板厂报价及用料为准。</p>"
+cam_status="<p class='alert'>双层裸板，只有八件直插件，无需普通贴片或钢网。费用以板厂正式报价为准。</p>"
 template=(here/"report-template.html").read_text(encoding="utf-8")
 board_sha=sha256((root/"kicad/flower.kicad_pcb").read_bytes()).hexdigest()
 if board_sha not in (root/"kicad/checks/mechanical.txt").read_text(encoding="utf-8"):
@@ -116,7 +116,7 @@ if f'board_sha="{board_sha}";' not in (root/"models/carrier-interface.scad").rea
     raise ValueError("Enclosure interface does not match the reviewed PCB")
 stamps={p:f"{p} {sha256((root/'models'/f'{p}.stl').read_bytes()).hexdigest()[:10]}" for p in ("body","lid","horn")}
 for view,parts in (("acoustic",("body","lid","horn")),("key",("body","lid")),("service",("body","lid")),
-                   ("skirt",("body","lid"))):
+                   ("skirt",("body","lid")),("stacks",("body","lid"))):
     svg=(root/f"models/renders/{view}-section.svg").read_text(encoding="utf-8")
     if not all(stamps[p] in svg for p in parts):
         raise ValueError(f"{view}-section.svg does not match the final print meshes; regenerate the sections")
@@ -124,13 +124,19 @@ subprocess.run([sys.executable,str(root/"models/check_fit.py")],check=True)
 bom_html,bom_summary=bom_table()
 margin, horn_offset = footprint()
 height=MOUNT+max(p[2] for t in mesh("horn") for p in t)
+stack_rows="".join(
+    f"<tr><th>{label}</th><td>{r['center'][0]:+.2f}, {r['center'][1]:+.2f}</td>"
+    f"<td>{r['size'][0]:.2f} × {r['size'][1]:.2f}</td><td>{r['top']-30.9:.2f}</td>"
+    f"<td>{r['roof']-30.9:.2f}</td><td>{r['clearance']:.2f}</td></tr>" for label,r in clearance_rows())
 for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{height:.2f}","seat":f"{SEAT:.2f}","mount":f"{MOUNT:.2f}","cam_status":cam_status,"gallery":"".join(map(photo,photos[1:])),
                   "footprint":photo(("models/renders/footprint.svg","俯视","号筒投影与真实支撑边界",f"相对桌面接触凸包的带符号余量 {margin:+.2f} mm；均匀材料号筒形心偏心 {horn_offset:.2f} mm。")),
                   "sections":"".join(photo((f"models/renders/{v}-section.svg",n,title,caption))
                              for v,n,title,caption in [("acoustic","A–A","声路截面：后方喇叭与偏心短喉",f"名义胶肩 Z{SEAT:.2f}、号筒安装面 Z{MOUNT:.2f}；喉口向右后微偏仍在声窗上方。塑料与花筒轮廓来自导出网格。"),
                                  ("key","B–B","按键截面：低键沿，常规可更换帽","尺寸按已装配的普通 1u 键帽估算；图示松手及按到底的最坏组合。"),
                                  ("service","C–C","服务截面：底部沉孔与后孔","下壳只移动一处内部螺母柱。后孔走软线，载板不装 USB 元件。"),
-                                 ("skirt","D–D","外包裙边：整段较细的底壳","裙边内径 Ø81.00，底壳整段 Ø80.40，上盖外径 Ø83.40。")]),
+                                 ("skirt","D–D","外包裙边：整段较细的底壳","裙边内径 Ø81.00，底壳整段 Ø80.40，上盖外径 Ø83.40。"),
+                                 ("stacks","E–E","模块高度与合盖净空","按实际盖板网格剖切，并检查整个模块包络而非只量中心。")]),
+                  "stack_rows":stack_rows,
                   "multiview":"".join(f'<h3>{part}</h3><div class="grid">'+
                           "".join(photo((f"models/renders/{v}.png",part,t,c)) for v,t,c in views)+"</div>"
                           for part,views in piece_views.items()),

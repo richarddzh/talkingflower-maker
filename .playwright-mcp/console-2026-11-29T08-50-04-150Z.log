@@ -1,0 +1,8 @@
+[     189ms] [INFO] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113 @ https://www.jlc.com/:170
+[     385ms] [WARNING] The PerformanceObserver does not support buffered flag with the entryTypes argument. @ https://www.jlc.com/:153
+[     407ms] [LOG] --------------获取的地址： https://www.jlc.com/?jspm=pcb.hm @ https://static.jlc.com/web/portal/prod/_next/static/chunks/9980-39d85c586a88c23f.js:1
+[     408ms] [LOG] --------------获取的地址： https://www.jlc.com/?jspm=pcb.hm @ https://static.jlc.com/web/portal/prod/_next/static/chunks/9980-39d85c586a88c23f.js:1
+[     415ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_CLOSED @ https://hm.baidu.com/hm.js?fd32df1c0976b3b5c48e7972938e570a:1
+[     765ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://www.jlc.com/api/portal/v1/homePage/getCustomerInfo:1
+[    1168ms] [LOG] Sun Nov 29 2026 16:50:05 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[   30921ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1

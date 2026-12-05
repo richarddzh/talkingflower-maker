@@ -5,6 +5,7 @@ import argparse
 import os
 import shutil
 import subprocess
+from pack_body_3mf import pack_body_3mf
 from sync_carrier import sync
 
 root = Path(__file__).resolve().parent
@@ -41,7 +42,10 @@ def render(view,part,camera):
            "--colorscheme=Tomorrow","--projection=o","--viewall","--autocenter","--camera=0,0,0,"+camera+",360")
 def print_piece(piece):
     export(piece,piece+".stl","--export-format","binstl")
-    export(piece,piece+".3mf")
+    if piece == "body":
+        (root/"body.3mf").write_bytes(pack_body_3mf((root/"body.stl").read_bytes()))
+    else:
+        export(piece,piece+".3mf")
 
 
 views=[("assembly","assembly","65,0,22"), ("front","assembly","79,0,0"),

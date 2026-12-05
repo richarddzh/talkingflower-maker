@@ -1,0 +1,12 @@
+[     182ms] [LOG] API_ENV prd @ https://member.jlc.com/center/smt/home/js/umi.d9d8c88f.js:1
+[     414ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtComponentOrder/smtAccessLimitWeb/v1/getBackendToFrontendAccessLimitConfig:1
+[     463ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtComponentOrder/smtAccessLimitWeb/v1/getAccessLimitData:1
+[     482ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/integrated/public/checkCustomerCenterNewVersion:1
+[     495ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtComponentOrder/creditStockOrderWebController/selectCustomerCreditLimitUseFlag:1
+[     508ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtOrder/smtPubConfigWeb/queryAiLiveChatPageSwitch:1
+[     512ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtPortal/common/queryLoginUser?queryUserExtInfoFlag=1:1
+[     524ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtComponentOrder/creditStockOrderWebController/selectNewCustomerGrantCreditLimit:1
+[     585ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://member.jlc.com/api/cgi/smtPortal/common/queryLoginUser?queryUserExtInfoFlag=1:1
+[     712ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[    1087ms] [LOG] MEMBER_DOMAIN https://member.jlc.com @ https://member.jlc.com/center/smt/home/js/p__order-mng__smt-mng__index.a429a9c8.chunk.js:1
+[   30589ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1

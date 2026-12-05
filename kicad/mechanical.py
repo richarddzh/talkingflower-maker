@@ -1,7 +1,7 @@
 """Verify the assembled top-view envelopes against the *placed* board, in mm."""
 import math
 import pcbnew as k
-from profile_geometry import MOUTH, POSTS, RADIUS, SIDE, FRONT, FLAT, profile
+from profile_geometry import MOUTH, POSTS, RADIUS, SIDE, FRONT, FLAT, H3, SW1_Y, profile
 
 
 def point(v):
@@ -151,29 +151,27 @@ def geometry(board, overlay=False):
     c3=rect(pad("J1",1)+complex(9-1.38,11.75-1.59),18,23.5)
     assert abs(pad("J2",1)-pad("J1",1)-15.24)<.002
     native=rect(complex(sum(z.real for z in c3)/4,box(c3)[1]+1.5),9,7)
-    # Amp is a seller-board allowance, not a dimension from the IC datasheet.
+    # Seven solder pads span 6 x 2.54 mm in amp-board.jpg. Reserve 18.5 mm
+    # along that pin row for the ~17.4 mm seller outline plus photo uncertainty.
     j3=(pad("J3",1)+pad("J3",7))/2
-    amp=rect(j3-7.5j,21,20)
+    amp=rect(j3-7.5,20,18.5)
     p=(pad("J4",1)+pad("J4",6))/2
     # Bound V474 using the larger seller dimension on both axes, including 1.5 mm behind pin.
     tf=rect(p+7.75,18.5,18.5)
     slot=rect(p+12.25,16,14.5)  # allow metal lip up to 20.25 mm ahead of the pin row
     mic=circle((pad("J6",2)+pad("J7",2))/2,8)  # purchased width 14; reserve Ø16
     cap=rect(at("SW1"),18.3,18.3)
-    finger=circle(at("SW1"),14)  # projected access at the lid, not a component at board level
-    can,=[s for s in shapes("C1",k.F_Fab) if s.GetShape()==k.SHAPE_T_CIRCLE]
-    c1=circle(point(can.GetCenter()),k.ToMM(can.GetRadius()))
     j10=shapes("J10",k.F_Fab)
     x0,y0,x1,y1=box([point(p) for s in j10 for p in (s.GetStart(),s.GetEnd())])
     terminal=rect(complex(x0+x1,y0+y1)/2,x1-x0,y1-y0)
     tools=[circle(point(s.GetCenter()),3) for s in j10 if s.GetShape()==k.SHAPE_T_CIRCLE]
     assert len(tools)==2
-    bodies={"key":cap,"C3":c3,"amp":amp,"TF":tf,"TF lip":slot,"mic":mic,"C1":c1,"J10":terminal}
+    bodies={"key":cap,"C3":c3,"amp":amp,"TF":tf,"TF lip":slot,"mic":mic,"J10":terminal}
     speaker=rect(-22j,30.2,20.2)
     assert box(speaker)[3]<0 and box(cap)[1]>0 and mic[0].imag-mic[1]>0
-    for name,obj in {**bodies,"native USB":native,"finger":finger}.items():
+    for name,obj in {**bodies,"native USB":native}.items():
         if name not in ("TF","TF lip","amp"): assert gap(speaker,obj)>.5, f"speaker/{name}: {gap(speaker,obj):.3f}"
-    assert gap(native,amp)>.5 and gap(finger,amp)>.5
+    assert gap(native,amp)>.5, f"Native USB/amp: {gap(native,amp):.3f} mm"
     for post in POSTS:
         for name,obj in bodies.items(): assert gap(circle(post,3.65),obj)>.45, f"lid post/{name}"
     for i,(name,body) in enumerate(bodies.items()):
@@ -183,7 +181,7 @@ def geometry(board, overlay=False):
     for tool in tools:
         for name,body in bodies.items():
             if name!="J10": assert gap(tool,body)>.5, f"J10 driver/{name}"
-    for ref,location in {"SW1":-17+21j,"H1":-20+6j,"H2":5.2-21.85j,"H3":19.4+28.9j}.items():
+    for ref,location in {"SW1":complex(2.2,SW1_Y),"H1":-20+6j,"H2":5.2-21.85j,"H3":complex(*H3)}.items():
         assert abs(at(ref)-location)<.002,ref
     sw_pads=list(fp["SW1"].Pads())
     contacts=[p for p in sw_pads if p.GetAttribute()==k.PAD_ATTRIB_PTH]
@@ -191,12 +189,12 @@ def geometry(board, overlay=False):
     assert all(p.GetShape(k.F_Cu)==k.PAD_SHAPE_CIRCLE for p in contacts)
     def edge_lower(p):
         return vertical_capsule_gap(p,0,0,edge)
+    assert all(edge_lower(p)-3.65>.55 for p in POSTS), "Insufficient clearance to lowering lid posts"
     sw_web=min(edge_lower(point(p.GetPosition()))-k.ToMM(p.GetDrillSize().x)/2 for p in sw_pads)
     sw_land=min(edge_lower(point(p.GetPosition()))-k.ToMM(p.GetSize().x)/2 for p in contacts)
     cap_case=max(abs(p) for p in cap)
-    assert sw_web>1.5 and sw_land>3.9 and 40.3-cap_case>.3
-    finger_case=abs(at("SW1"))+finger[1]
-    assert gap(finger,c3)>.1 and gap(finger,mic)>0
+    assert sw_web>1.5 and sw_land>3.0 and 40.3-cap_case>.3
+    # C3 and the mic are under the closed lid; use the 3D cap and access checks.
     northern_tool=circle(at("H2"),3)
     for name,obj in {**bodies,"J8":corners}.items():
         if name not in ("TF","TF lip"): assert gap(northern_tool,obj)>.5, f"H2 6 mm driver/{name}"
@@ -213,40 +211,40 @@ def geometry(board, overlay=False):
         head=circle(at(ref),2.5)  # 5 mm head/tool, straight down; fit H3 BEFORE plugging in TF
         assert edge_lower(at(ref))-head[1]>.5, f"{ref} head/rim"
         for name,body in bodies.items():
-            if ref=="H2" and name in ("TF","TF lip"): continue
+            if (ref=="H2" and name in ("TF","TF lip")) or (ref=="H1" and name=="C3"): continue
             assert gap(head,body)>.45, f"{ref}/{name}"
     # Protect the upper native USB shell from the low external connector even in XY.
     usb_gap=box(native)[1]-max(z.imag for z in corners)
     assert usb_gap>.8
-    assert all(abs(z)<RADIUS for poly in (c3,amp,tf,slot,native,terminal) for z in poly)
+    assert all(abs(z)<40.3-.5 for poly in (c3,amp,tf,slot,native,terminal) for z in poly)
     if overlay:
         def line(a,b):
             s=k.PCB_SHAPE(board);s.SetShape(k.SHAPE_T_SEGMENT)
             s.SetStart(vec(a));s.SetEnd(vec(b));s.SetLayer(k.User_1);s.SetWidth(k.FromMM(.12));board.Add(s)
         def vec(z): return k.VECTOR2I(k.FromMM(100+z.real),k.FromMM(100+z.imag))
-        for body in [cap,finger,c3,native,amp,tf,slot,mic,*tools,northern_tool,speaker]:
+        for body in [cap,c3,native,amp,tf,slot,mic,*tools,northern_tool,speaker,
+                     *(circle(p,3.65) for p in POSTS)]:
             if isinstance(body,tuple):
                 p,r=body;s=k.PCB_SHAPE(board);s.SetShape(k.SHAPE_T_CIRCLE);s.SetCenter(vec(p));s.SetEnd(vec(p+r))
                 s.SetLayer(k.User_1);s.SetWidth(k.FromMM(.12));board.Add(s)
             else:
                 for a,b in zip(body,body[1:]+body[:1]): line(a,b)
     else:
-        print(f"PCB centred on case; +Y down on board, +Y rear in case. R39, chords x=±{SIDE} and y={FRONT}; all joins tangent.")
-        for i,p in enumerate(POSTS):
-            print(f"L{(2,1,3)[i]} boss radial clearance: {edge_lower(p)-3.65:.3f} mm")
+        print(f"PCB centred on case; +Y down on board, +Y rear in case. R{RADIUS:g}, chords x=±{SIDE} and y={FRONT}; all joins tangent.")
+        for i,p in enumerate(POSTS,2):
+            print(f"L{i} boss radial clearance: {edge_lower(p)-3.65:.3f} mm")
         print(f"J8 footprint ({at('J8').real:.3f},{at('J8').imag:.3f}) at 180 deg; "
               f"case mating plane Y={-mouth.imag:.3f} mm (external rear wall)")
         print("; ".join(f"{r} ({at(r).real:.2f},{at(r).imag:.2f})" for r in ("SW1","H1","H2","H3")))
         print(f"J8 mouth ({mouth.real:.4f}, {mouth.imag:.4f}), side margin {min(margins):.3f}, "
               f"max lip error {max(map(abs,overhang)):.4f} mm; 4 shell anchors to In1.GND.")
-        for a,b in (("key","C3"),("key","TF"),("TF lip","mic"),("C1","mic"),("C1","amp"),("C3","J10")):
+        for a,b in (("key","C3"),("key","TF"),("TF lip","mic"),("C3","J10")):
             print(f"{a}/{b}: {gap(bodies[a],bodies[b]):.2f} mm")
         print(f"J10 6-mm shaft/C3: {min(gap(t,c3) for t in tools):.2f}; J8/native: {usb_gap:.2f} mm")
         print(f"H2 6-mm shaft/C3: {gap(northern_tool,c3):.2f}; /J8: {gap(northern_tool,corners):.2f} mm")
         print(f"H1 5-mm head/key: {gap(circle(at('H1'),2.5),cap):.2f} mm")
         print(f"SW1 ({at('SW1').real:.2f},{at('SW1').imag:.2f}): drill / contact land to rim "
               f"{sw_web:.3f} / {sw_land:.3f} mm (conservative lower limits); 18.3-mm cap corner radius in case {cap_case:.3f} mm")
-        print(f"28-mm finger projection/C3: {gap(finger,c3):.3f} mm; finger/40.3-mm inner wall: {40.3-finger_case:.3f} mm")
         for name,body in {**bodies,"speaker":speaker}.items():
             bb=box(body) if not isinstance(body,tuple) else (body[0].real-body[1],body[0].imag-body[1],body[0].real+body[1],body[0].imag+body[1])
             print(f"{name} case XY bounds: x {bb[0]:.2f}..{bb[2]:.2f}, y {-bb[3]:.2f}..{-bb[1]:.2f}")

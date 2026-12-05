@@ -1,0 +1,239 @@
+- main [ref=e6]:
+  - generic [ref=e7]:
+    - generic [ref=e8]:
+      - img [ref=e9] [cursor=pointer]
+      - generic [ref=e11]: 股票代码：001232
+      - generic [ref=e13]:
+        - generic [ref=e18]:
+          - img [ref=e19] [cursor=pointer]
+          - generic [ref=e20]: 嘉立创产业服务站群
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - generic [ref=e25]: 发热片
+            - generic [ref=e26]: 铝合金壳体
+          - textbox [ref=e29]
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]:
+            - generic [ref=e34] [cursor=pointer]: ZXHPCB
+            - generic [ref=e36] [cursor=pointer]: 立创商城
+          - generic [ref=e38]: 更多
+        - generic [ref=e39] [cursor=pointer]: 专属客服
+        - generic [ref=e43]: 客编 12143559A
+    - generic [ref=e45]:
+      - generic [ref=e46]:
+        - paragraph [ref=e47]: 平台消息
+        - img [ref=e48] [cursor=pointer]
+      - generic [ref=e50]:
+        - generic [ref=e52]:
+          - text: "1"
+          - generic [ref=e53] [cursor=pointer]: 纸盒包装设计模板开源计划，上传设计作品即得100金豆！新
+        - generic [ref=e55]:
+          - text: "2"
+          - generic [ref=e56] [cursor=pointer]: 嘉立创3D打印-AI一键造万物！一张图片，竟然真的能变成3D实物？新
+        - generic [ref=e57]: 3嘉立创20周年金豆狂欢！好礼低至1折，金豆双倍返，还可抽华为电脑！
+        - generic [ref=e59]: 4嘉立创上市！与千万用户共赴硬件创新新时代
+        - generic [ref=e62]:
+          - text: "5"
+          - generic [ref=e63] [cursor=pointer]: 活动再升级！嘉立创铝合金壳体免费打样活动返场！热
+        - generic [ref=e64]: 6嘉立创FA铝型材DIY设计神器上线！新手也能轻松做铝型材DIY项目
+        - generic [ref=e66]: 7嘉立创FA-2025最新版本机械/电气零部件选型手册震撼发布
+        - generic [ref=e68]: 更多企业动态
+    - generic [ref=e73]:
+      - generic [ref=e74]:
+        - generic [ref=e75] [cursor=pointer]: 客户中心首页
+        - menu [ref=e80]:
+          - menuitem "机械产业" [ref=e81] [cursor=pointer]
+          - menuitem "电子产业" [expanded] [ref=e85] [cursor=pointer]
+          - menu [ref=e89]:
+            - menuitem "SMT订单" [expanded] [ref=e90] [cursor=pointer]
+            - menu [ref=e96]:
+              - menuitem [ref=e97] [cursor=pointer]:
+                - link "进入SMT首页" [ref=e101]:
+                  - /url: https://www.jlc-smt.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e102] [cursor=pointer]:
+                - link "SMT元器件" [ref=e106]:
+                  - /url: https://www.jlc-smt.com/lcsc/index?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e107] [cursor=pointer]:
+                - link "邮寄元器件" [ref=e111]:
+                  - /url: https://member.jlc.com/center/smt/home/component/mail/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e112] [cursor=pointer]:
+                - link "私有库管理" [ref=e116]:
+                  - /url: https://member.jlc.com/center/smt/home/component/survey/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e117] [cursor=pointer]:
+                - link "SMT下单" [ref=e121]:
+                  - /url: https://www.jlc-smt.com/order?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e123] [cursor=pointer]:
+                - link "BOM备料" [ref=e127]:
+                  - /url: https://www.jlc-smt.com/bom?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e128] [cursor=pointer]:
+                - link "SMT订单列表" [ref=e132]:
+                  - /url: https://member.jlc.com/center/smt/home/order/smt_list/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - menuitem [ref=e133] [cursor=pointer]:
+                - link "SMT更多服务" [ref=e137]:
+                  - /url: https://member.jlc.com/center/smt/home/personal/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - menuitem "PCB / FPC 订单" [ref=e138] [cursor=pointer]
+            - menuitem "激光/纳米钢网" [ref=e144] [cursor=pointer]
+            - menuitem "发热片（PI/硅胶）" [ref=e150] [cursor=pointer]
+            - menuitem "Layout服务" [ref=e158] [cursor=pointer]
+            - menuitem "纸盒包装定制" [ref=e164] [cursor=pointer]
+            - menuitem "嘉立创优选商城" [ref=e172] [cursor=pointer]
+          - menuitem "工业软件" [ref=e178] [cursor=pointer]
+          - menuitem "工程师社区" [ref=e182] [cursor=pointer]
+          - menuitem "用户中心" [ref=e186] [cursor=pointer]
+      - generic [ref=e192]:
+        - generic [ref=e193]: SMT订单
+        - generic [ref=e194]:
+          - generic [ref=e195]:
+            - tablist [ref=e196]:
+              - generic [ref=e198]:
+                - tab "所有订单" [ref=e200] [cursor=pointer]
+                - tab "待审核" [ref=e203] [cursor=pointer]
+                - tab "待付款" [ref=e206] [cursor=pointer]
+                - tab "待确认DFM" [ref=e209] [cursor=pointer]
+                - tab "待发货" [ref=e212] [cursor=pointer]
+                - tab "近期已发货" [active] [selected] [ref=e215] [cursor=pointer]
+                - tab "已取消" [ref=e218] [cursor=pointer]
+            - generic:
+              - generic:
+                - tabpanel "近期已发货"
+          - generic [ref=e220]:
+            - generic [ref=e221]:
+              - generic [ref=e229]:
+                - generic [ref=e230]: 
+                - textbox "文件名/SMT/PCB订单/备忘" [ref=e232]
+              - generic [ref=e235]:
+                - generic [ref=e236]: 下单日期
+                - generic [ref=e237]: 
+                - generic [ref=e243]:
+                  - textbox "开始日期" [ref=e245]
+                  - generic [ref=e246]: 至
+                  - textbox "结束日期" [ref=e248]
+              - generic [ref=e250]:
+                - generic [ref=e251]: 产品类型
+                - generic [ref=e257] [cursor=pointer]:
+                  - generic [ref=e258]:
+                    - combobox [ref=e260]
+                    - generic: 请选择产品类型
+                  - generic [aria-hidden]:
+                    - generic: 
+              - generic [ref=e262]:
+                - generic [ref=e263]: 合同类型
+                - generic [ref=e269] [cursor=pointer]:
+                  - generic [ref=e270]:
+                    - combobox [ref=e272]
+                    - generic: 请选择合同类型
+                  - generic [aria-hidden]:
+                    - generic: 
+              - button "查 询" [ref=e273] [cursor=pointer]
+              - button "重 置" [ref=e275] [cursor=pointer]
+            - generic [ref=e278]:
+              - generic [ref=e279]:
+                - generic [ref=e281]: "下单帮助:"
+                - text: 易佳玉
+              - text: "13530773369"
+              - generic [ref=e284]: "|"
+              - generic [ref=e285]: 微信咨询
+            - generic [ref=e290]:
+              - button "合并支付" [ref=e291] [cursor=pointer]
+              - button "打印合同" [ref=e293] [cursor=pointer]
+              - button "导出对账单" [ref=e295] [cursor=pointer]
+              - button "去邮寄" [ref=e297] [cursor=pointer]
+              - button "一键对比bom结果" [ref=e299] [cursor=pointer]
+              - button "查看存储的PCB" [ref=e302] [cursor=pointer]
+              - button "分享订单" [ref=e304] [cursor=pointer]
+          - generic [ref=e306]:
+            - generic [ref=e307]:
+              - generic [ref=e308]:
+                - generic [ref=e309]:
+                  - generic [ref=e310] [cursor=pointer]:
+                    - checkbox "全选" [ref=e312]
+                    - generic [ref=e314]: 全选
+                  - text: 订单信息
+                - generic [ref=e315]: 价格
+                - generic [ref=e316]: 订单确认
+                - generic [ref=e317]: 订单状态
+                - generic [ref=e318]: 订单操作
+              - generic [ref=e321]:
+                - generic [ref=e322]:
+                  - checkbox [ref=e326] [cursor=pointer]
+                  - generic [ref=e328]:
+                    - generic [ref=e329]: 
+                    - text: 经济型
+                  - generic [ref=e330]: 下单时间：2026-10-10 13:42:56
+                  - generic [ref=e331]: 订单编号：SMT2610102023 （PCB：Y4）
+                  - generic [ref=e332]: (合并合同)
+                - generic [ref=e333]:
+                  - generic [ref=e335]:
+                    - generic "点击查看贴片图" [ref=e336] [cursor=pointer]:
+                      - img "元器件图片" [ref=e338]
+                    - generic [ref=e339]:
+                      - paragraph [ref=e340]: minibox-gerber-review
+                      - generic [ref=e341]:
+                        - generic [ref=e342]: 2片
+                        - generic [ref=e343]: 顶层
+                        - generic [ref=e344]: 样板(1*1)
+                      - button " 订单详情" [ref=e347] [cursor=pointer]:
+                        - generic [ref=e348]: 
+                        - generic [ref=e349]: 订单详情
+                  - generic [ref=e350]:
+                    - button "￥ 135.8" [ref=e351] [cursor=pointer]:
+                      - generic [ref=e352]: ￥
+                      - generic [ref=e353]: "135.8"
+                    - paragraph [ref=e354]: 在线支付价
+                  - generic [ref=e355]:
+                    - button "返 单" [ref=e358] [cursor=pointer]
+                    - button "一键锁定库存（免付款）" [ref=e362] [cursor=pointer]
+                  - generic [ref=e364]:
+                    - paragraph [ref=e365]:
+                      - generic [ref=e366]: "\"已发货\""
+                      - paragraph [ref=e367]:
+                        - button " 审核结果" [ref=e368] [cursor=pointer]:
+                          - generic [ref=e369]: 
+                          - generic [ref=e370]: 审核结果
+                    - paragraph [ref=e371]:
+                      - button " DFM检查结果" [ref=e372] [cursor=pointer]:
+                        - generic [ref=e373]: 
+                        - generic [ref=e374]: DFM检查结果
+                    - paragraph [ref=e375]:
+                      - button " 进度跟踪" [ref=e376] [cursor=pointer]:
+                        - generic [ref=e377]: 
+                        - generic [ref=e378]: 进度跟踪
+                    - paragraph [ref=e381]:
+                      - button "PCBA模型下载" [ref=e382] [cursor=pointer]
+                  - generic [ref=e384]:
+                    - paragraph [ref=e385]:
+                      - button " 对比结果" [ref=e386] [cursor=pointer]:
+                        - generic [ref=e387]: 
+                        - generic [ref=e388]: 对比结果
+                    - paragraph [ref=e389]:
+                      - button " 下载相关文件" [ref=e390] [cursor=pointer]:
+                        - generic [ref=e391]: 
+                        - generic [ref=e392]: 下载相关文件
+                    - paragraph [ref=e393]:
+                      - button "提前BOM备料" [ref=e394] [cursor=pointer]
+                    - paragraph [ref=e398]:
+                      - button " 更多操作" [ref=e399] [cursor=pointer]:
+                        - generic [ref=e400]: 
+                        - generic [ref=e401]: 更多操作
+            - generic [ref=e472]:
+              - list [ref=e473]:
+                - listitem [ref=e474]:
+                  - generic [ref=e475]: 共 1 条
+                - listitem "上一页" [ref=e476]:
+                  - button [disabled] [ref=e477]:
+                    - img "left" [ref=e478]
+                - listitem "1" [ref=e481] [cursor=pointer]
+                - listitem "下一页" [ref=e483]:
+                  - button [disabled] [ref=e484]:
+                    - img "right" [ref=e485]
+                - listitem [ref=e488]:
+                  - generic "页码" [ref=e489] [cursor=pointer]:
+                    - generic [ref=e490]:
+                      - combobox "页码" [ref=e492]
+                      - generic "20 条/页" [ref=e493]
+              - generic [ref=e494]:
+                - generic [ref=e495]: 前往页
+                - generic [ref=e496]:
+                  - spinbutton [ref=e499]: "1"
+                  - generic [ref=e500] [cursor=pointer]: 跳转

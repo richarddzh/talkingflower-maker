@@ -1,0 +1,86 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e6]:
+    - generic [ref=f3e7]:
+      - generic [ref=f3e8]:
+        - generic [ref=f3e9]:
+          - generic [ref=f3e11]: SMT下单
+          - generic [ref=f3e12]: 12143559A Y5
+        - generic "flower-revI-prototype" [ref=f3e13]
+      - generic [ref=f3e14]:
+        - generic [ref=f3e15]:
+          - generic [ref=f3e16]: 网络支付总费用
+          - generic [ref=f3e17]: (仅供参考)
+          - text: ：
+        - generic [ref=f3e18]:
+          - generic [ref=f3e19]: ￥554.67
+          - generic [ref=f3e20]: "[明细]"
+      - generic [ref=f3e22]:
+        - button "更多操作" [ref=f3e24] [cursor=pointer]
+        - generic [ref=f3e27]:
+          - generic [ref=f3e28]:
+            - generic [ref=f3e29]: 下单帮助：
+            - generic [ref=f3e31]: 易佳玉
+          - generic [ref=f3e33]: "13530773369"
+          - generic [ref=f3e37] [cursor=pointer]:
+            - generic [ref=f3e39]: 微信咨询
+            - paragraph [ref=f3e42]: 添加企业微信，一对一专属服务
+        - generic [ref=f3e43] [cursor=pointer]: 切到简易模式
+    - generic [ref=f3e44]:
+      - generic "打开左侧栏" [ref=f3e1808] [cursor=pointer]
+      - generic [ref=f3e1809]:
+        - generic [ref=f3e1811]:
+          - list [ref=f3e1813]:
+            - listitem "撤销(Ctrl+Z)"
+            - listitem "重做(Ctrl+Y)"
+            - listitem [ref=f3e1754] [cursor=pointer]
+            - listitem "放大(A)" [ref=f3e1755] [cursor=pointer]
+            - listitem "缩小(Z)" [ref=f3e1757] [cursor=pointer]
+            - listitem "适应选中"
+            - listitem "自适应窗口(K)" [ref=f3e1759] [cursor=pointer]
+            - listitem [ref=f3e1761] [cursor=pointer]
+            - listitem "自动对齐" [ref=f3e1762] [cursor=pointer]
+            - listitem "板子翻转" [ref=f3e1764] [cursor=pointer]
+            - listitem "整体逆时针旋转"
+            - listitem "整体顺时针旋转"
+            - listitem "独立逆时针旋转"
+            - listitem "独立顺时针旋转"
+            - listitem "旋转角度" [ref=f3e1766] [cursor=pointer]:
+              - textbox [ref=f3e1768]: "90"
+            - listitem [ref=f3e1769] [cursor=pointer]
+            - listitem "导出图片" [ref=f3e1770] [cursor=pointer]
+            - listitem "修复板框" [ref=f3e1772] [cursor=pointer]
+            - listitem "设置" [ref=f3e1774] [cursor=pointer]
+          - generic [ref=f3e1776]:
+            - button "预览不正常？" [ref=f3e1777] [cursor=pointer]
+            - generic [ref=f3e1778]:
+              - generic [ref=f3e1779]: 顶层
+              - generic [ref=f3e1780]: 底层
+        - generic [ref=f3e1816]:
+          - generic [ref=f3e1817]:
+            - generic [ref=f3e1781]:
+              - generic [ref=f3e1782]:
+                - checkbox "选中顶层器件" [ref=f3e1784]
+                - generic [ref=f3e1785]: 选中顶层器件
+              - generic [ref=f3e1786]:
+                - text: 切换单位：
+                - generic [ref=f3e1787]:
+                  - radio [checked] [ref=f3e1788]
+                  - text: mm
+                - generic [ref=f3e1789]:
+                  - radio [ref=f3e1790]
+                  - text: mil
+            - generic [ref=f3e1791]:
+              - generic "2D(2)" [ref=f3e1792]: 2D
+              - generic "3D(3)" [ref=f3e1793] [cursor=pointer]: 3D
+            - generic:
+              - generic "上(Up)" [ref=f3e1794] [cursor=pointer]
+              - generic "下(Down)" [ref=f3e1796] [cursor=pointer]
+              - generic "左(Left)" [ref=f3e1798] [cursor=pointer]
+              - generic "右(Right)" [ref=f3e1800] [cursor=pointer]
+          - generic [ref=f3e1819]:
+            - generic [ref=f3e1820]: 没有选中任何器件。
+            - generic [ref=f3e1802]:
+              - generic [ref=f3e1803] [cursor=pointer]: 下载结果(PDF)
+              - generic "存档当前操作(Ctrl+S)" [ref=f3e1805]: 存档当前操作
+              - generic [ref=f3e1806]: 备料完成，下一步
+  - alert [ref=f3e1807]

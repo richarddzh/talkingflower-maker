@@ -1,4 +1,4 @@
-"""Export D-rear CAM, placement and previews with KiCad 10's bundled Python."""
+"""Export J-terminal CAM, placement and previews with KiCad 10's bundled Python."""
 import csv
 from contextlib import redirect_stdout
 from hashlib import sha256
@@ -17,7 +17,8 @@ from pin_guide import write as write_pin_guide
 root = Path(__file__).resolve().parent
 pcb = root / "flower.kicad_pcb"
 board = k.LoadBoard(str(pcb))
-assert board.GetTitleBlock().GetRevision()=="D-rear", "Use the rear-speaker release"
+revision = board.GetTitleBlock().GetRevision()
+assert revision == "J-terminal", "Use the board with the C8465 terminal"
 cli = os.environ.get("KICAD_CLI", str(Path(sys.executable).with_name("kicad-cli.exe")))
 
 
@@ -43,12 +44,12 @@ def header(ref,x,y,dx,dy,*nets):
         assert abs(p-complex(x+i*dx,y+i*dy))<.002,(ref,i+1,p)
 
 
-header("J1",-1.42,12.44,0,2.54,"SYS","GND","","KEY","TF_CS","","TF_CLK","BCLK","WS")
-header("J2",13.82,12.44,0,2.54,"TF_MOSI","TF_MISO","C3_DP","C3_DM","","","","MIC_SD","AMP_DIN")
-header("J3",28.9,7.12,0,-2.54,"WS","BCLK","AMP_DIN","","","GND","3V3")
+header("J1",-28.12,2.20,0,2.54,"SYS","GND","","KEY","TF_CS","","TF_CLK","BCLK","WS")
+header("J2",-12.88,2.20,0,2.54,"TF_MOSI","TF_MISO","C3_DP","C3_DM","","","","MIC_SD","AMP_DIN")
+header("J3",25.5,6.12,0,-2.54,"WS","BCLK","AMP_DIN","","","GND","3V3")
 header("J4",-13,-11.65,0,-2.54,"3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND")
-header("J6",28.41,16.46,0,2.54,"BCLK","WS","GND")
-header("J7",20.79,16.46,0,2.54,"MIC_SD","3V3","GND")
+header("J6",27.5,15.46,0,2.54,"BCLK","WS","GND")
+header("J7",19.88,15.46,0,2.54,"MIC_SD","3V3","GND")
 top=[t for t in board.GetDrawings() if isinstance(t,k.PCB_TEXT) and t.GetLayer()==k.F_SilkS]
 for ref,legend in [("J1","5V GND NC IO0 IO1 IO2 IO3 IO4 IO5"),("J2","IO21 IO20 IO19 IO18 IO10 IO9 IO8 IO7 IO6"),
                    ("J3","LRC BCLK DIN GAIN SD GND VIN"),("J4","3V3 CS MOSI CLK MISO GND"),
@@ -82,7 +83,7 @@ mechanical_log=StringIO()
 with redirect_stdout(mechanical_log):
     geometry(board)
     digest=sha256(pcb.read_bytes()).hexdigest()
-    print("Release D-rear; saved Board SHA256:",digest)
+    print(f"Prototype {revision}; saved Board SHA256:",digest)
     for n in ("DP","DM","C3_DP","C3_DM","BCLK","WS","AMP_DIN","MIC_SD","TF_CLK"):
         tracks=[t for t in board.GetTracks() if t.GetNetname()==n]
         lengths=[sum(k.ToMM(t.GetLength()) for t in tracks if not isinstance(t,k.PCB_VIA) and t.GetLayer()==l)
@@ -90,8 +91,10 @@ with redirect_stdout(mechanical_log):
         print(f"{n}: trace copper sum {sum(lengths):.2f} mm (F/In2/B {lengths[0]:.2f}/{lengths[1]:.2f}/{lengths[2]:.2f}); "
               f"vias {sum(isinstance(t,k.PCB_VIA) for t in tracks)}; excludes pad/via barrels and module PCB.")
 print(mechanical_log.getvalue(),end="")
-assert pins("J10") == {"1":"BAT+","2":"GND"}
-assert len(list(parts["J10"].Pads())) == 2 and "MKDS" in parts["J10"].GetFPIDAsString()
+header("J10",-23.8,-18.3,0,5.08,"BAT+","GND")
+assert parts["J10"].GetFPIDAsString() == "Flower:WJ500V_5.08_2P"
+assert all(p.GetDrillSize() == k.VECTOR2I(k.FromMM(1.5),k.FromMM(1.5))
+           for p in parts["J10"].Pads())
 assert all("PinSocket" in f.GetFPIDAsString() for r,f in parts.items() if r.startswith("J") and r not in ("J8","J10"))
 for ref in ("H1","H2","H3"):
     assert next(iter(parts[ref].Pads())).GetDrillSize().x == k.FromMM(3)
@@ -119,7 +122,7 @@ assert board.GetBoardPolygonOutlines(polys,False) and polys.OutlineCount()==1 an
 chain=polys.COutline(0)
 vertices=[world(chain.CPoint(i)) for i in range(chain.PointCount())]
 if vertices[-1]==vertices[0]: vertices.pop()
-interface={"revision":"D-rear","board_sha256":digest,"mm":"case XY; +Y rear",
+interface={"revision":revision,"board_sha256":digest,"mm":"case XY; +Y rear",
            "outline":vertices,
            "edge":[[world(e.GetStart()),world(e.GetArcMid()) if e.GetShape()==k.SHAPE_T_ARC else None,world(e.GetEnd())]
                    for e in sorted(edges,key=lambda e:(e.GetStartX(),e.GetStartY()))],
@@ -133,13 +136,18 @@ with tempfile.TemporaryDirectory(prefix="cam-",dir=root/"fabrication") as temp:
     run("export","gerbers","--check-zones","--layers",
         "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,F.Paste,Edge.Cuts","-o",temp)
     run("export","drill","--excellon-separate-th","-o",temp)
-    with ZipFile(root/"fabrication/flower-revD-prototype.zip","w",ZIP_DEFLATED) as z:
+    with ZipFile(root/"fabrication/flower-revJ-prototype.zip","w",ZIP_DEFLATED) as z:
         for path in sorted(Path(temp).iterdir()):
             z.write(path,path.name)
 
-with (root/"assembly/positions.csv").open("w",newline="",encoding="utf-8-sig") as file:
-    writer=csv.writer(file)
-    writer.writerow(["Designator","Mid X","Mid Y","Layer","Rotation"])
+rotation_offsets={r:-90 for r in ("J1","J2","J3","J4","J6","J7")}
+rotation_offsets["C18"]=180
+with (root/"assembly/positions.csv").open("w",newline="",encoding="utf-8-sig") as file, \
+     (root/"assembly/positions-jlc-review.csv").open("w",newline="",encoding="utf-8") as factory:
+    writer, review=csv.writer(file),csv.writer(factory)
+    columns=["Designator","Mid X","Mid Y","Layer","Rotation"]
+    writer.writerow(columns)
+    review.writerow(columns)
     for ref,f in sorted(parts.items()):
         if ref in ("H1","H2","H3"): continue
         # Match the Gerber absolute origin. Header origins often sit on pad 1;
@@ -149,7 +157,22 @@ with (root/"assembly/positions.csv").open("w",newline="",encoding="utf-8-sig") a
         if not shapes: raise ValueError(f"{ref} lacks a body outline")
         x=(min(s.GetLeft() for s in shapes)+max(s.GetRight() for s in shapes))/2e6
         y=-(min(s.GetTop() for s in shapes)+max(s.GetBottom() for s in shapes))/2e6
-        writer.writerow([ref,f"{x:.4f}",f"{y:.4f}","Top",f"{f.GetOrientationDegrees()%360:g}"])
+        rotation=f.GetOrientationDegrees()
+        writer.writerow([ref,f"{x:.4f}",f"{y:.4f}","Top",f"{rotation%360:g}"])
+        if ref=="J10":
+            a,b=(f.FindPadByNumber(i).GetPosition() for i in ("1","2"))
+            x,y=k.ToMM(a.x+b.x)/2,-k.ToMM(a.y+b.y)/2
+        elif ref=="SW1":
+            # The manufacturer's numbered pads reference a different origin from the stem.
+            a=f.FindPadByNumber("1").GetPosition()
+            x,y=k.ToMM(a.x)+3.170,-k.ToMM(a.y)+1.270
+        elif ref=="J8":
+            # C3020560's factory datum is 2.372 mm outward from the signal row at 180°.
+            a,b=(f.FindPadByNumber(i).GetPosition() for i in ("A6","A7"))
+            x,y=k.ToMM(a.x+b.x)/2,-k.ToMM(a.y+b.y)/2+2.372
+        precision=3 if ref in ("J8","J10","SW1") else 4
+        review.writerow([ref,f"{x:.{precision}f}",f"{y:.{precision}f}","Top",
+                         f"{(rotation+rotation_offsets.get(ref,0))%360:g}"])
 for side in ("top","bottom"):
     run("render","--side",side,"--width","1050","--height","950","--background","opaque",
         "-o",root/f"renders/{side}.png")

@@ -1,0 +1,870 @@
+- generic [ref=f1e1]:
+  - generic [ref=f1e12]:
+    - generic [ref=f1e13]:
+      - generic [ref=f1e14]:
+        - generic [ref=f1e15]: 嘉立创产业服务站群
+        - generic [ref=f1e22]:
+          - link [ref=f1e23] [cursor=pointer]:
+            - /url: https://www.jlc-smt.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+          - list [ref=f1e26]:
+            - listitem [ref=f1e27]:
+              - link "在线下单" [ref=f1e28] [cursor=pointer]:
+                - /url: https://www.jlc-smt.com/order?spm=SMT.Homepage.functionbar.1002&jspm=smt.ord.od&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - listitem [ref=f1e29]:
+              - link "BOM备料" [ref=f1e30] [cursor=pointer]:
+                - /url: https://www.jlc-smt.com/bom?spm=SMT.Homepage.functionbar.1003&jspm=smt.ord.bm&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - listitem [ref=f1e31]:
+              - link "SMT元器件" [ref=f1e32] [cursor=pointer]:
+                - /url: https://www.jlc-smt.com/lcsc/index?spm=SMT.Homepage.functionbar.1004&jspm=smt.ord.lc&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - listitem [ref=f1e35]:
+              - link "邮寄元器件" [ref=f1e36] [cursor=pointer]:
+                - /url: https://www.jlc-smt.com/mail?spm=SMT.Homepage.functionbar.1005&jspm=smt.ord.ml&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - listitem [ref=f1e37]:
+              - generic [ref=f1e38] [cursor=pointer]: 私有库管理
+            - text:  
+            - listitem [ref=f1e39]:
+              - text: 更多
+              - generic [ref=f1e40]: 
+            - listitem [ref=f1e42]:
+              - generic [ref=f1e43] [cursor=pointer]: 嘉立创Layout
+          - generic [ref=f1e44]:
+            - button "12143559A " [ref=f1e931] [cursor=pointer]:
+              - generic [ref=f1e932]: 12143559A
+              - generic [ref=f1e933]: 
+            - button [ref=f1e48] [cursor=pointer]:
+              - link "我的SMT订单" [active] [ref=f1e49]:
+                - /url: https://member.jlc.com/center/smt/home/order/smt_list/?spm=SMT.Homepage.functionbar.1014&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+      - generic [ref=f1e51]:
+        - generic [ref=f1e52]:
+          - generic [ref=f1e54]:
+            - generic [ref=f1e55]: SMT在线下单
+            - link "下单教程" [ref=f1e56] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/server_guide_19.html?jspm=smt.ord.hdr.t1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - generic [ref=f1e57]:
+                - text: 下单教程
+                - generic [ref=f1e58]: 
+            - link "BOM和坐标规范解读" [ref=f1e59] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/server_guide_19337.html?jspm=smt.ord.hdr.t2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - generic [ref=f1e60]:
+                - text: BOM和坐标规范解读
+                - generic [ref=f1e61]: 
+            - link "常见问题" [ref=f1e62] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/server_guide_19327.html?jspm=smt.ord.hdr.t3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - generic [ref=f1e63]:
+                - text: 常见问题
+                - generic [ref=f1e64]: 
+            - link "BOM与坐标模板下载" [ref=f1e65] [cursor=pointer]:
+              - /url: javascript:;
+              - generic [ref=f1e66]:
+                - text: BOM与坐标模板下载
+                - generic [ref=f1e67]: 
+          - generic [ref=f1e68]:
+            - generic [ref=f1e69]:
+              - text: "1"
+              - generic [ref=f1e70]:
+                - button "选择未发货PCB" [ref=f1e71] [cursor=pointer]
+                - button "选择已发货PCB" [ref=f1e72] [cursor=pointer]
+              - generic [ref=f1e73]: 没有PCB?立即前往PCB下单>>
+            - generic [ref=f1e74]:
+              - textbox "可输入PCB文件名或PCB编号查询" [ref=f1e79]
+              - button "查 询" [ref=f1e81] [cursor=pointer]
+            - table [ref=f1e936]:
+              - rowgroup [ref=f1e937]:
+                - row [ref=f1e938]:
+                  - columnheader "文件名"
+                  - columnheader "PCB订单号" [ref=f1e939]
+                  - columnheader "订单日期" [ref=f1e940]
+                  - columnheader "PCB订单状态" [ref=f1e941]
+                  - columnheader "订单数量" [ref=f1e942]
+                  - columnheader "PCB尺寸" [ref=f1e943]
+                  - columnheader "操作" [ref=f1e944]
+              - rowgroup [ref=f1e945]:
+                - row "1. 嘉立创SMT流程演示订单 Y1 2026-11-29... 我方已确认 5片 10CM*10CM 选择此单" [ref=f1e946]:
+                  - cell "1. 嘉立创SMT流程演示订单"
+                  - cell "Y1" [ref=f1e949]
+                  - cell "2026-11-29..." [ref=f1e951]:
+                    - generic "点击查看订单信息" [ref=f1e952]: 2026-11-29...
+                  - cell "我方已确认" [ref=f1e953]
+                  - cell "5片" [ref=f1e955]
+                  - cell "10CM*10CM" [ref=f1e957]
+                  - cell [ref=f1e959]:
+                    - button "选择此单" [ref=f1e961] [cursor=pointer]
+          - generic [ref=f1e89]:
+            - generic [ref=f1e90]:
+              - generic [ref=f1e91] [cursor=pointer]:
+                - text: 2 BOM与坐标清单
+                - generic [ref=f1e92]: 
+              - generic [ref=f1e93]:
+                - generic [ref=f1e95]:
+                  - button "使用PCB源文件中的BOM和坐标" [ref=f1e96] [cursor=pointer]
+                  - button "上传BOM和坐标" [ref=f1e97] [cursor=pointer]
+                  - button "选择历史订单记录" [ref=f1e98] [cursor=pointer]
+                - generic [ref=f1e99]:
+                  - generic [ref=f1e100]: 从您的“”PCB源文件中未找到BOM和坐标，您可继续上传PCB源文件以获取BOM或坐标
+                  - generic [ref=f1e102]:
+                    - generic [ref=f1e103]: PCB源文件
+                    - generic [ref=f1e104]:
+                      - generic [ref=f1e105] [cursor=pointer]: 请上传PCB源文件
+                      - generic [ref=f1e106]: 仅支持AD、99SE、PADS格式，使用压缩包上传
+                    - button "上传文件" [ref=f1e107] [cursor=pointer]
+            - generic [ref=f1e108]:
+              - generic [ref=f1e109]:
+                - text: 3 元器件备货方式
+                - generic [ref=f1e110]: 嘉立创代采代购·整单备料·信用购
+              - generic [ref=f1e112]:
+                - generic [ref=f1e113]:
+                  - generic [ref=f1e114]: 嘉立创代采代购
+                  - generic [ref=f1e115]: 70万+SKU
+                - generic [ref=f1e116]:
+                  - generic [ref=f1e117]: 整单备料
+                  - generic [ref=f1e118]: 提前采购
+                  - generic [ref=f1e119]: 交期更短
+                - generic [ref=f1e120]:
+                  - generic [ref=f1e121]: 信用购
+                  - generic [ref=f1e122]: 先锁货后付款
+                  - generic [ref=f1e123]: 不占现金流
+            - generic [ref=f1e124]:
+              - generic [ref=f1e125] [cursor=pointer]:
+                - text: 4 基本信息
+                - generic [ref=f1e126]: 下一步BOM匹配选型，可以再修改
+                - button "使用下单模板" [ref=f1e128]
+                - generic [ref=f1e129]: 
+              - generic [ref=f1e130]: 通过模板快速带入参数下单，请仔细核对工艺参数
+              - generic [ref=f1e132]:
+                - generic [ref=f1e134]:
+                  - generic [ref=f1e135]: 贴片数量
+                  - button "请先选择贴片订单" [ref=f1e138] [cursor=pointer]
+                - generic [ref=f1e140]:
+                  - generic [ref=f1e141]: 焊接层
+                  - generic [ref=f1e144]:
+                    - generic [ref=f1e146] [cursor=pointer]:
+                      - generic [ref=f1e147]:
+                        - radio "顶层、底层全贴"
+                      - text: 顶层、底层全贴
+                    - generic [ref=f1e149] [cursor=pointer]:
+                      - generic [ref=f1e150]:
+                        - radio "只贴顶层"
+                      - text: 只贴顶层
+                    - generic [ref=f1e152] [cursor=pointer]:
+                      - generic [ref=f1e153]:
+                        - radio "只贴底层"
+                      - text: 只贴底层
+                - generic [ref=f1e154]:
+                  - generic [ref=f1e155]: 应用行业
+                  - generic [ref=f1e157] [cursor=pointer]: 
+                  - generic [ref=f1e964]:
+                    - generic [ref=f1e966] [cursor=pointer]:
+                      - generic [ref=f1e967]:
+                        - radio "消费电子" [checked]
+                      - text: 消费电子
+                    - generic [ref=f1e969] [cursor=pointer]:
+                      - generic [ref=f1e970]:
+                        - radio "工业控制"
+                      - text: 工业控制
+                    - generic [ref=f1e972] [cursor=pointer]:
+                      - generic [ref=f1e973]:
+                        - radio "汽车/医疗"
+                      - text: 汽车/医疗
+                    - generic [ref=f1e975] [cursor=pointer]:
+                      - generic [ref=f1e976]:
+                        - radio "航空航天"
+                      - text: 航空航天
+                - generic [ref=f1e159]:
+                  - generic [ref=f1e160]: 产品类型
+                  - generic "产品类型说明" [ref=f1e161]: 
+                  - generic [ref=f1e164]:
+                    - generic [ref=f1e166] [cursor=pointer]:
+                      - generic [ref=f1e167]:
+                        - radio "经济型（更便宜）"
+                      - text: 经济型（更便宜）
+                    - generic [ref=f1e169] [cursor=pointer]:
+                      - generic [ref=f1e170]:
+                        - radio "标准型"
+                      - text: 标准型
+                - generic [ref=f1e172]:
+                  - generic [ref=f1e173]: 确认DFM
+                  - generic [ref=f1e175] [cursor=pointer]: 
+                  - generic [ref=f1e179]:
+                    - generic [ref=f1e181] [cursor=pointer]:
+                      - generic [ref=f1e182]:
+                        - radio "需要（收费3元）"
+                      - text: 需要（收费3元）
+                    - generic [ref=f1e977] [cursor=pointer]:
+                      - generic [ref=f1e978]:
+                        - radio "不需要"
+                      - text: 不需要
+                - generic [ref=f1e187]:
+                  - generic [ref=f1e188]:
+                    - generic [ref=f1e189]: 确认钢网
+                    - generic [ref=f1e190] [cursor=pointer]: 
+                  - generic [ref=f1e195]:
+                    - generic [ref=f1e981] [cursor=pointer]:
+                      - generic [ref=f1e982]:
+                        - radio "需要（收费20元）"
+                      - text: 需要（收费20元）
+                    - generic [ref=f1e202] [cursor=pointer]:
+                      - generic [ref=f1e203]:
+                        - radio "不需要" [checked]
+                      - text: 不需要
+            - generic [ref=f1e204]:
+              - generic [ref=f1e205] [cursor=pointer]:
+                - text: 5 个性化服务
+                - generic [ref=f1e206]: 
+              - generic [ref=f1e210]:
+                - generic [ref=f1e211]:
+                  - generic [ref=f1e212]: 特殊工艺
+                  - generic [ref=f1e213]:
+                    - generic [ref=f1e215]:
+                      - generic [ref=f1e216]:
+                        - generic [ref=f1e217]: 器件焊料
+                        - generic [ref=f1e218] [cursor=pointer]: 
+                      - generic [ref=f1e223]:
+                        - generic [ref=f1e226] [cursor=pointer]:
+                          - generic [ref=f1e227]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e230] [cursor=pointer]:
+                          - generic [ref=f1e231]:
+                            - radio "中温焊接"
+                          - text: 中温焊接
+                        - generic [ref=f1e234] [cursor=pointer]:
+                          - generic [ref=f1e235]:
+                            - radio "红胶--不上锡"
+                          - text: 红胶--不上锡
+                        - generic [ref=f1e238] [cursor=pointer]:
+                          - generic [ref=f1e239]:
+                            - radio "低温锡膏"
+                          - text: 低温锡膏
+                    - generic [ref=f1e241]:
+                      - generic [ref=f1e242]:
+                        - generic [ref=f1e243]: 钢网服务
+                        - generic [ref=f1e244] [cursor=pointer]: 
+                      - generic [ref=f1e249]:
+                        - generic [ref=f1e252] [cursor=pointer]:
+                          - generic [ref=f1e253]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e256] [cursor=pointer]:
+                          - generic [ref=f1e257]:
+                            - radio "阶梯钢网"
+                          - text: 阶梯钢网
+                        - generic [ref=f1e260] [cursor=pointer]:
+                          - generic [ref=f1e261]:
+                            - radio "指定开孔"
+                          - text: 指定开孔
+                        - generic [ref=f1e264] [cursor=pointer]:
+                          - generic [ref=f1e265]:
+                            - radio "纳米钢网"
+                          - text: 纳米钢网
+                        - generic [ref=f1e268] [cursor=pointer]:
+                          - generic [ref=f1e269]:
+                            - radio "按钢网切割文件"
+                          - text: 按钢网切割文件
+                    - generic [ref=f1e271]:
+                      - generic [ref=f1e272]:
+                        - generic [ref=f1e273]:
+                          - text: 氮气焊接
+                          - generic [ref=f1e274]: 新
+                        - generic [ref=f1e275] [cursor=pointer]: 
+                      - generic [ref=f1e280]:
+                        - generic [ref=f1e283] [cursor=pointer]:
+                          - generic [ref=f1e284]:
+                            - radio "不需要" [checked]
+                          - text: 不需要
+                        - generic [ref=f1e287] [cursor=pointer]:
+                          - generic [ref=f1e288]:
+                            - radio "需要--标准订单"
+                          - text: 需要--标准订单
+                        - generic [ref=f1e291] [cursor=pointer]:
+                          - generic [ref=f1e292]:
+                            - radio "需要--经济订单"
+                          - text: 需要--经济订单
+                    - generic [ref=f1e294]:
+                      - generic [ref=f1e295]:
+                        - generic [ref=f1e296]: 贴插焊点
+                        - generic [ref=f1e297] [cursor=pointer]: 
+                      - generic [ref=f1e302]:
+                        - generic [ref=f1e305] [cursor=pointer]:
+                          - generic [ref=f1e306]:
+                            - radio "间距≥3mm"
+                          - text: 间距≥3mm
+                        - generic [ref=f1e309] [cursor=pointer]:
+                          - generic [ref=f1e310]:
+                            - radio "间距＜3 mm"
+                          - text: 间距＜3 mm
+                        - generic [ref=f1e313] [cursor=pointer]:
+                          - generic [ref=f1e314]:
+                            - radio "不知道" [checked]
+                          - text: 不知道
+                    - generic [ref=f1e316]:
+                      - generic [ref=f1e317]:
+                        - generic [ref=f1e318]: X-Ray服务
+                        - generic [ref=f1e319] [cursor=pointer]: 
+                      - generic [ref=f1e324]:
+                        - generic [ref=f1e327] [cursor=pointer]:
+                          - generic [ref=f1e328]:
+                            - radio "按嘉立创规则" [checked]
+                          - text: 按嘉立创规则
+                        - generic [ref=f1e331] [cursor=pointer]:
+                          - generic [ref=f1e332]:
+                            - radio "指定检测片数"
+                          - text: 指定检测片数
+                    - generic [ref=f1e334]:
+                      - generic [ref=f1e335]:
+                        - generic [ref=f1e336]: 烘烤器件
+                        - generic [ref=f1e337] [cursor=pointer]: 
+                      - generic [ref=f1e342]:
+                        - generic [ref=f1e345] [cursor=pointer]:
+                          - generic [ref=f1e346]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e349] [cursor=pointer]:
+                          - generic [ref=f1e350]:
+                            - radio "客户指定烘烤"
+                          - text: 客户指定烘烤
+                    - generic [ref=f1e352]:
+                      - generic [ref=f1e353]:
+                        - generic [ref=f1e354]: 首件拍照
+                        - generic [ref=f1e355] [cursor=pointer]: 
+                      - generic [ref=f1e360]:
+                        - generic [ref=f1e363] [cursor=pointer]:
+                          - generic [ref=f1e364]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e367] [cursor=pointer]:
+                          - generic [ref=f1e368]:
+                            - radio "首件白天确认"
+                          - text: 首件白天确认
+                        - generic [ref=f1e371] [cursor=pointer]:
+                          - generic [ref=f1e372]:
+                            - radio "首件全天确认"
+                          - text: 首件全天确认
+                    - generic [ref=f1e374]:
+                      - generic [ref=f1e375]:
+                        - generic [ref=f1e376]: 三防喷涂
+                        - generic [ref=f1e377] [cursor=pointer]: 
+                      - generic [ref=f1e382]:
+                        - generic [ref=f1e385] [cursor=pointer]:
+                          - generic [ref=f1e386]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e389] [cursor=pointer]:
+                          - generic [ref=f1e390]:
+                            - radio "单面喷涂"
+                          - text: 单面喷涂
+                        - generic [ref=f1e393] [cursor=pointer]:
+                          - generic [ref=f1e394]:
+                            - radio "双面喷涂"
+                          - text: 双面喷涂
+                        - generic [ref=f1e397] [cursor=pointer]:
+                          - generic [ref=f1e398]:
+                            - radio "指定厚度"
+                          - text: 指定厚度
+                    - generic [ref=f1e400]:
+                      - generic [ref=f1e401]:
+                        - generic [ref=f1e402]: 板面清洁
+                        - generic [ref=f1e403] [cursor=pointer]: 
+                      - generic [ref=f1e408]:
+                        - generic [ref=f1e411] [cursor=pointer]:
+                          - generic [ref=f1e412]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e415] [cursor=pointer]:
+                          - generic [ref=f1e416]:
+                            - radio "干冰清洗"
+                          - text: 干冰清洗
+                        - generic [ref=f1e419] [cursor=pointer]:
+                          - generic [ref=f1e420]:
+                            - radio "洗板水清洗"
+                          - text: 洗板水清洗
+                        - generic [ref=f1e423] [cursor=pointer]:
+                          - generic [ref=f1e424]:
+                            - radio "有特殊器件（需备注）"
+                          - text: 有特殊器件（需备注）
+                    - generic [ref=f1e426]:
+                      - generic [ref=f1e427]:
+                        - generic [ref=f1e428]: 程序烧录
+                        - generic [ref=f1e429] [cursor=pointer]: 
+                      - generic [ref=f1e434]:
+                        - generic [ref=f1e437] [cursor=pointer]:
+                          - generic [ref=f1e438]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e441] [cursor=pointer]:
+                          - generic [ref=f1e442]:
+                            - radio "贴装后烧录"
+                          - text: 贴装后烧录
+                        - generic [ref=f1e445] [cursor=pointer]:
+                          - generic [ref=f1e446]:
+                            - radio "用户远程烧录"
+                          - text: 用户远程烧录
+                        - generic [ref=f1e449] [cursor=pointer]:
+                          - generic [ref=f1e450]:
+                            - radio "贴装前烧录"
+                          - text: 贴装前烧录
+                    - generic [ref=f1e452]:
+                      - generic [ref=f1e453]:
+                        - generic [ref=f1e454]: 发货确认
+                        - generic [ref=f1e455] [cursor=pointer]: 
+                      - generic [ref=f1e460]:
+                        - generic [ref=f1e463] [cursor=pointer]:
+                          - generic [ref=f1e464]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e467] [cursor=pointer]:
+                          - generic [ref=f1e468]:
+                            - radio "发货拍照"
+                          - text: 发货拍照
+                    - generic [ref=f1e470]:
+                      - generic [ref=f1e471]:
+                        - generic [ref=f1e472]: 包装服务
+                        - generic [ref=f1e473] [cursor=pointer]: 
+                      - generic [ref=f1e478]:
+                        - generic [ref=f1e481] [cursor=pointer]:
+                          - generic [ref=f1e482]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e485] [cursor=pointer]:
+                          - generic [ref=f1e486]:
+                            - radio "隔板包装"
+                          - text: 隔板包装
+                        - generic [ref=f1e489] [cursor=pointer]:
+                          - generic [ref=f1e490]:
+                            - radio "静电袋+隔板"
+                          - text: 静电袋+隔板
+                        - generic [ref=f1e492]:
+                          - generic [ref=f1e493] [cursor=pointer]:
+                            - generic [ref=f1e494]:
+                              - radio "定制纸盒"
+                            - text: 定制纸盒
+                          - generic [ref=f1e495]: NEW
+                    - generic [ref=f1e497]:
+                      - generic [ref=f1e498]:
+                        - generic [ref=f1e499]: 产品售后
+                        - generic [ref=f1e500] [cursor=pointer]: 
+                      - generic [ref=f1e505]:
+                        - generic [ref=f1e508] [cursor=pointer]:
+                          - generic [ref=f1e509]:
+                            - radio "返厂维修" [checked]
+                          - text: 返厂维修
+                        - generic [ref=f1e512] [cursor=pointer]:
+                          - generic [ref=f1e513]:
+                            - radio "返厂报废"
+                          - text: 返厂报废
+                    - generic [ref=f1e515]:
+                      - generic [ref=f1e516]:
+                        - generic [ref=f1e517]: QC缺数处理
+                        - generic [ref=f1e518] [cursor=pointer]: 
+                      - generic [ref=f1e523]:
+                        - generic [ref=f1e526] [cursor=pointer]:
+                          - generic [ref=f1e527]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e530] [cursor=pointer]:
+                          - generic [ref=f1e531]:
+                            - radio "分批发"
+                          - text: 分批发
+                        - generic [ref=f1e534] [cursor=pointer]:
+                          - generic [ref=f1e535]:
+                            - radio "维修后一起发"
+                          - text: 维修后一起发
+                        - generic [ref=f1e538] [cursor=pointer]:
+                          - generic [ref=f1e539]:
+                            - radio "接受部分异常"
+                          - text: 接受部分异常
+                - generic [ref=f1e540]:
+                  - generic [ref=f1e541]: 其他服务
+                  - generic [ref=f1e542]:
+                    - generic [ref=f1e544]:
+                      - generic [ref=f1e545]:
+                        - generic [ref=f1e546]: 器件组装
+                        - generic [ref=f1e547] [cursor=pointer]: 
+                      - generic [ref=f1e552]:
+                        - generic [ref=f1e555] [cursor=pointer]:
+                          - generic [ref=f1e556]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e559] [cursor=pointer]:
+                          - generic [ref=f1e560]:
+                            - radio "组装说明"
+                          - text: 组装说明
+                    - generic [ref=f1e562]:
+                      - generic [ref=f1e563]:
+                        - generic [ref=f1e564]: 器件磨标
+                        - generic [ref=f1e565] [cursor=pointer]: 
+                      - generic [ref=f1e570]:
+                        - generic [ref=f1e573] [cursor=pointer]:
+                          - generic [ref=f1e574]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e577] [cursor=pointer]:
+                          - generic [ref=f1e578]:
+                            - radio "激光磨标"
+                          - text: 激光磨标
+                    - generic [ref=f1e580]:
+                      - generic [ref=f1e581]:
+                        - generic [ref=f1e582]: 分板出货
+                        - generic [ref=f1e583] [cursor=pointer]: 
+                      - generic [ref=f1e588]:
+                        - generic [ref=f1e591] [cursor=pointer]:
+                          - generic [ref=f1e592]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e595] [cursor=pointer]:
+                          - generic [ref=f1e596]:
+                            - radio "分板出货"
+                          - text: 分板出货
+                    - generic [ref=f1e598]:
+                      - generic [ref=f1e599]:
+                        - generic [ref=f1e600]: 其它服务
+                        - generic [ref=f1e601] [cursor=pointer]: 
+                      - generic [ref=f1e606]:
+                        - generic [ref=f1e609] [cursor=pointer]:
+                          - generic [ref=f1e610]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e613] [cursor=pointer]:
+                          - generic [ref=f1e614]:
+                            - radio "其它服务"
+                          - text: 其它服务
+                    - generic [ref=f1e616]:
+                      - generic [ref=f1e617]:
+                        - generic [ref=f1e618]: 产品灌胶
+                        - generic [ref=f1e619] [cursor=pointer]: 
+                      - generic [ref=f1e624]:
+                        - generic [ref=f1e627] [cursor=pointer]:
+                          - generic [ref=f1e628]:
+                            - radio "无要求" [checked]
+                          - text: 无要求
+                        - generic [ref=f1e631] [cursor=pointer]:
+                          - generic [ref=f1e632]:
+                            - radio "芯片灌胶"
+                          - text: 芯片灌胶
+                        - generic [ref=f1e635] [cursor=pointer]:
+                          - generic [ref=f1e636]:
+                            - radio "整板灌胶"
+                          - text: 整板灌胶
+                - generic [ref=f1e637]:
+                  - generic [ref=f1e638]: 其他服务（可勾选多项）
+                  - generic [ref=f1e641]:
+                    - generic [ref=f1e642]: 测试项目
+                    - generic [ref=f1e644]:
+                      - generic [ref=f1e645]:
+                        - generic [ref=f1e646] [cursor=pointer]:
+                          - checkbox [ref=f1e649]
+                          - generic [ref=f1e651]: 测试首件
+                        - generic [ref=f1e652] [cursor=pointer]: 
+                      - generic [ref=f1e653]:
+                        - generic [ref=f1e654] [cursor=pointer]:
+                          - checkbox [ref=f1e657]
+                          - generic [ref=f1e659]: 贴片飞针
+                        - generic [ref=f1e660] [cursor=pointer]: 
+                      - generic [ref=f1e661]:
+                        - generic [ref=f1e662] [cursor=pointer]:
+                          - checkbox [ref=f1e665]
+                          - generic [ref=f1e667]: FCT测试
+                        - generic [ref=f1e668] [cursor=pointer]: 
+                      - generic [ref=f1e669]:
+                        - generic [ref=f1e670] [cursor=pointer]:
+                          - checkbox [ref=f1e673]
+                          - generic [ref=f1e675]: 高低温测
+                        - generic [ref=f1e676] [cursor=pointer]: 
+            - generic [ref=f1e983]:
+              - generic [ref=f1e984] [cursor=pointer]:
+                - text: 6 返单服务
+                - generic [ref=f1e985]: 
+              - generic [ref=f1e987]:
+                - generic [ref=f1e988]:
+                  - generic [ref=f1e989]: 钢网返单服务
+                  - generic [ref=f1e991] [cursor=pointer]: 
+                  - generic [ref=f1e995]:
+                    - generic [ref=f1e997] [cursor=pointer]:
+                      - generic [ref=f1e998]:
+                        - radio "不需要" [checked]
+                      - text: 不需要
+                    - generic [ref=f1e1000] [cursor=pointer]:
+                      - generic [ref=f1e1001]:
+                        - radio "需要"
+                      - text: 需要
+                - generic [ref=f1e1002]:
+                  - generic [ref=f1e1003]: 治具返单服务
+                  - generic [ref=f1e1005] [cursor=pointer]: 
+                  - generic [ref=f1e1009]:
+                    - generic [ref=f1e1011] [cursor=pointer]:
+                      - generic [ref=f1e1012]:
+                        - radio "不需要" [checked]
+                      - text: 不需要
+                    - generic [ref=f1e1014] [cursor=pointer]:
+                      - generic [ref=f1e1015]:
+                        - radio "需要"
+                      - text: 需要
+                - generic [ref=f1e1016]:
+                  - generic [ref=f1e1018]:
+                    - generic [ref=f1e1019]: 新
+                    - text: 返单可制造性检测
+                  - generic [ref=f1e1020] [cursor=pointer]: 
+                  - generic [ref=f1e1024]:
+                    - generic [ref=f1e1026] [cursor=pointer]:
+                      - generic [ref=f1e1027]:
+                        - radio "不需要" [checked]
+                      - text: 不需要
+                    - generic [ref=f1e1029] [cursor=pointer]:
+                      - generic [ref=f1e1030]:
+                        - radio "需要(提供可批量生产报告)"
+                      - text: 需要(提供可批量生产报告)
+            - generic [ref=f1e677]:
+              - generic [ref=f1e678] [cursor=pointer]:
+                - text: 7 匹配选型方式
+                - generic [ref=f1e679]: 
+              - generic [ref=f1e681]:
+                - generic [ref=f1e685] [cursor=pointer]:
+                  - generic [ref=f1e686]: 自助匹配选型
+                  - generic [ref=f1e687]:
+                    - text: 适合工程师等专业用户，立即下单无需等待
+                    - generic [ref=f1e688]: 
+                - generic [ref=f1e1034] [cursor=pointer]:
+                  - generic [ref=f1e1035]: 嘉立创帮我选型
+                  - generic [ref=f1e1036]:
+                    - text: 适合采购、新手以及不愿意花时间匹配的客户，工作日一般 2个小时左右出结果
+                    - generic [ref=f1e1037]: 
+        - generic [ref=f1e697]:
+          - generic [ref=f1e698]:
+            - generic [ref=f1e699]: 信息详情
+            - table [ref=f1e703]:
+              - rowgroup [ref=f1e704]:
+                - row [ref=f1e705]:
+                  - columnheader "PCB文件" [ref=f1e706]
+                  - cell [ref=f1e707]
+                - row [ref=f1e708]:
+                  - rowheader "尺寸" [ref=f1e709]
+                  - cell "-- -- --" [ref=f1e710]
+                  - rowheader "拼版" [ref=f1e711]
+                  - cell "-- -- --" [ref=f1e712]
+                - row [ref=f1e713]:
+                  - rowheader "PCB片数" [ref=f1e714]
+                  - cell "-- -- --" [ref=f1e715]
+                  - rowheader "贴片数量" [ref=f1e716]
+                  - cell "-- -- --" [ref=f1e717]
+                - row [ref=f1e718]:
+                  - rowheader "焊接层" [ref=f1e719]
+                  - cell "-- -- --" [ref=f1e720]
+                  - rowheader "产品类型" [ref=f1e721]
+                  - cell "-- -- --" [ref=f1e722]
+            - generic [ref=f1e723]:
+              - generic [ref=f1e724]: 交期预估
+              - text: 匹配选型时计算
+            - generic [ref=f1e725]:
+              - generic [ref=f1e726]: 价格
+              - text: 匹配选型时计算
+            - generic [ref=f1e728]:
+              - generic [ref=f1e729]:
+                - text: "满足以下条件,非邮寄器件贴片焊点费降至:"
+                - generic [ref=f1e730]: "0.005"
+                - text: 元/焊点
+              - table [ref=f1e733]:
+                - rowgroup [ref=f1e734]:
+                  - row [ref=f1e735]:
+                    - columnheader "嘉立创EDA设计" [ref=f1e736]
+                    - columnheader "PCB面积超1平方米" [ref=f1e737]
+                  - row [ref=f1e738]:
+                    - cell "未选择订单" [ref=f1e739]
+                    - cell "未选择订单" [ref=f1e742]
+              - generic [ref=f1e745]:
+                - text: 焊点超低价说明
+                - link "" [ref=f1e746] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/server_guide_42886.html?jspm=smt.ord.sub.wp&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - generic "焊点超低价说明" [ref=f1e747]: 
+          - button "下一步" [ref=f1e750] [cursor=pointer]
+      - contentinfo [ref=f1e751]:
+        - generic [ref=f1e752]:
+          - generic [ref=f1e753]:
+            - navigation [ref=f1e754]:
+              - generic [ref=f1e755]:
+                - heading "SMT服务" [level=3] [ref=f1e756]
+                - list [ref=f1e757]:
+                  - listitem [ref=f1e758]:
+                    - link "在线下单" [ref=f1e759] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/order?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - listitem [ref=f1e760]:
+                    - link "SMT元器件" [ref=f1e761] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/lcsc/index?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - listitem [ref=f1e762]:
+                    - link "BOM备料" [ref=f1e763] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/bom?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - listitem [ref=f1e764]:
+                    - link "工艺能力" [ref=f1e765] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/vtechnology?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - generic [ref=f1e766]:
+                - heading "关于我们" [level=3] [ref=f1e767]
+                - list [ref=f1e768]:
+                  - listitem [ref=f1e769]:
+                    - link "企业动态" [ref=f1e770] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/company-dynamic/1.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - listitem [ref=f1e771]:
+                    - link "下单帮助" [ref=f1e772] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/help_document/service_smt/service_type_smt?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - listitem [ref=f1e773]:
+                    - link "技术专栏" [ref=f1e774] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/technology/1.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                  - listitem [ref=f1e775]:
+                    - link "联系我们" [ref=f1e776] [cursor=pointer]:
+                      - /url: https://www.jlc-smt.com/vcontact?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - generic [ref=f1e777]:
+                - heading "联系我们" [level=3] [ref=f1e778]
+                - list [ref=f1e779]:
+                  - listitem [ref=f1e780]: 业务咨询：13670261824 朱冬莲
+                  - listitem [ref=f1e781]: 服务投诉：18676749535 熊先生
+                  - listitem [ref=f1e782]: 服务热线：0755-82048205（周一至周六 9:00-18:00）
+            - generic [ref=f1e783]:
+              - generic [ref=f1e786]:
+                - img "抖音号" [ref=f1e791]
+                - generic [ref=f1e792]: 抖音号
+              - generic [ref=f1e795]:
+                - img "微信公众号" [ref=f1e800]
+                - generic [ref=f1e801]: 微信公众号
+          - separator [ref=f1e802]
+          - navigation [ref=f1e803]:
+            - generic [ref=f1e804]:
+              - heading "电子产业" [level=3] [ref=f1e805]
+              - list [ref=f1e806]:
+                - listitem [ref=f1e807]:
+                  - link "嘉立创PCB" [ref=f1e808] [cursor=pointer]:
+                    - /url: https://www.jlc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e809]:
+                  - link "嘉立创FPC" [ref=f1e810] [cursor=pointer]:
+                    - /url: https://www.jlc-fpc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e811]:
+                  - link "嘉立创SMT" [ref=f1e812] [cursor=pointer]:
+                    - /url: https://www.jlc-smt.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e813]:
+                  - link "嘉立创钢网" [ref=f1e814] [cursor=pointer]:
+                    - /url: https://www.jlc-gw.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e815]:
+                  - link "嘉立创发热片" [ref=f1e816] [cursor=pointer]:
+                    - /url: https://www.jlc-drm.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e817]:
+                  - link "纸盒包装定制" [ref=f1e818] [cursor=pointer]:
+                    - /url: https://www.jlc-zh.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e819]:
+                  - link "立创商城" [ref=f1e820] [cursor=pointer]:
+                    - /url: https://www.szlcsc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e821]:
+                  - link "ZXHPCB" [ref=f1e822] [cursor=pointer]:
+                    - /url: https://www.zxhgroup.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - generic [ref=f1e823]:
+              - heading "机械产业" [level=3] [ref=f1e824]
+              - list [ref=f1e825]:
+                - listitem [ref=f1e826]:
+                  - link "嘉立创FA" [ref=f1e827] [cursor=pointer]:
+                    - /url: https://www.jlcfa.com/?i=G3&jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e828]:
+                  - link "嘉立创3D" [ref=f1e829] [cursor=pointer]:
+                    - /url: https://www.jlc-3dp.cn/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e830]:
+                  - link "嘉立创CNC" [ref=f1e831] [cursor=pointer]:
+                    - /url: https://www.jlc-cnc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e832]:
+                  - link "MRO商城" [ref=f1e833] [cursor=pointer]:
+                    - /url: https://mro.szlcsc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e834]:
+                  - link "面板定制" [ref=f1e835] [cursor=pointer]:
+                    - /url: https://www.szlcmb.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e836]:
+                  - link "铝合金壳体" [ref=f1e837] [cursor=pointer]:
+                    - /url: https://ke.jlcfa.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - generic [ref=f1e838]:
+              - heading "工业软件" [level=3] [ref=f1e839]
+              - list [ref=f1e840]:
+                - listitem [ref=f1e841]:
+                  - link "嘉立创EDA" [ref=f1e842] [cursor=pointer]:
+                    - /url: https://lceda.cn/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e843]:
+                  - link "嘉立创Ican" [ref=f1e844] [cursor=pointer]:
+                    - /url: https://ican.jlc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e845]:
+                  - link "嘉立创CAM" [ref=f1e846] [cursor=pointer]:
+                    - /url: https://www.jlc-cam.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e847]:
+                  - link "嘉立创DFM" [ref=f1e848] [cursor=pointer]:
+                    - /url: https://www.jlc-dfm.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e849]:
+                  - link "3D模型查看器" [ref=f1e850] [cursor=pointer]:
+                    - /url: https://3d-viewer.jlc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e851]:
+                  - link "嘉立创云ERP" [ref=f1e852] [cursor=pointer]:
+                    - /url: https://www.jlc-erp.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e853]:
+                  - link "嘉立创ECAD" [ref=f1e854] [cursor=pointer]:
+                    - /url: https://www.jlc-ecad.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - generic [ref=f1e855]:
+              - heading "其他服务" [level=3] [ref=f1e856]
+              - list [ref=f1e857]:
+                - listitem [ref=f1e858]:
+                  - link "嘉立创社区" [ref=f1e859] [cursor=pointer]:
+                    - /url: https://www.jlc-bbs.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e860]:
+                  - link "硬创社" [ref=f1e861] [cursor=pointer]:
+                    - /url: https://www.jlc-ycs.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e862]:
+                  - link "开源硬件平台" [ref=f1e863] [cursor=pointer]:
+                    - /url: https://oshwhub.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e864]:
+                  - link "嘉立创Layout" [ref=f1e865] [cursor=pointer]:
+                    - /url: https://www.jlc-layout.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e866]:
+                  - link "第三方服务" [ref=f1e867] [cursor=pointer]:
+                    - /url: https://fuwu.jlc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e868]:
+                  - link "Forface 3D" [ref=f1e869] [cursor=pointer]:
+                    - /url: https://www.forface3d.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - listitem [ref=f1e870]:
+                  - link "嘉立创开放平台" [ref=f1e871] [cursor=pointer]:
+                    - /url: https://open.jlc.com/?jlcGroup_source=jlc_smt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+          - separator [ref=f1e872]
+          - generic [ref=f1e873]:
+            - generic [ref=f1e874]:
+              - img "嘉立创" [ref=f1e875]
+              - heading "关于嘉立创" [level=3] [ref=f1e876]
+              - link "集团介绍" [ref=f1e877] [cursor=pointer]:
+                - /url: https://www.jlcgroup.cn/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+              - text: 丨
+              - generic [ref=f1e878]: CEO邮箱
+            - generic [ref=f1e879]:
+              - heading "投资者关系联络方式" [level=3] [ref=f1e880]
+              - generic [ref=f1e881]: IR电话 0755-83456516
+              - generic [ref=f1e882]: IR邮箱securities@sz-jlc.com
+              - generic [ref=f1e883]: 媒体沟通：pr@jlc.com
+          - generic [ref=f1e884]:
+            - generic [ref=f1e885]: 版权所有 - 深圳嘉立创科技集团股份有限公司
+            - link "粤ICP备11084592号" [ref=f1e887] [cursor=pointer]:
+              - /url: https://beian.miit.gov.cn/#/Integrated/recordQuery
+            - link "粤公网安备 44030002006092号" [ref=f1e892] [cursor=pointer]:
+              - /url: http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030002006092
+            - link "增值电信业务经营许可证粤B2-20201198" [ref=f1e894] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/pdf/030613462843_1.pdf?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - link "ISO/IEC" [ref=f1e899] [cursor=pointer]:
+              - /url: https://static.jlc.com/doc/isoiec/last/jlc-iso-iec-27001-27701-certificate.pdf?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - link "营业执照" [ref=f1e901] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/businessLicence.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - generic [ref=f1e902]: "|"
+            - link "隐私政策" [ref=f1e904] [cursor=pointer]:
+              - /url: https://passport.jlc.com/privacy?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - link "用户协议" [ref=f1e906] [cursor=pointer]:
+              - /url: https://passport.jlc.com/agreement?type=0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+            - link "站点地图" [ref=f1e908] [cursor=pointer]:
+              - /url: https://www.jlc-smt.com/sitemap.xml?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+    - generic:
+      - generic [ref=f1e909]:
+        - generic [ref=f1e910] [cursor=pointer]:
+          - generic [ref=f1e911]: 
+          - generic [ref=f1e912]: 微信
+        - generic [ref=f1e913] [cursor=pointer]:
+          - generic [ref=f1e914]: 
+          - generic [ref=f1e915]: 电话
+        - generic [ref=f1e916] [cursor=pointer]: AI客服
+        - generic [ref=f1e921] [cursor=pointer]:
+          - generic [ref=f1e922]: 
+          - generic [ref=f1e923]: 顶部
+      - generic: 元器件购物车
+  - alert [ref=f1e929]
+  - text:     

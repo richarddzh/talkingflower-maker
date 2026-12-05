@@ -116,6 +116,8 @@ static void dispatch(const char *cmd)
 
 void app_main(void)
 {
+    ESP_ERROR_CHECK(gpio_set_level(PIN_TF_CS, 1));
+    ESP_ERROR_CHECK(gpio_set_direction(PIN_TF_CS, GPIO_MODE_OUTPUT));
     audio_idle();
     const gpio_config_t key_cfg = {
         .pin_bit_mask = 1ULL << PIN_KEY, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE,

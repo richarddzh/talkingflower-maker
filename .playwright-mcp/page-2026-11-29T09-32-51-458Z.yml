@@ -1,0 +1,341 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e3]:
+    - heading "嘉立创3D打印 嘉立创3D打印一站式制造业务官网" [level=1] [ref=f5e4]:
+      - link [ref=f5e5] [cursor=pointer]:
+        - /url: /?spm=3D.Homepage.functionbar.1027&jspm=3d.po.hd2.lg&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - img "嘉立创3D打印" [ref=f5e6]
+      - generic [ref=f5e7]: 嘉立创3D打印一站式制造业务官网
+    - list [ref=f5e89]:
+      - listitem [ref=f5e90]:
+        - generic "嘉立创3D打印关于3D打印" [ref=f5e91] [cursor=pointer]: 关于3D打印
+      - listitem [ref=f5e93]:
+        - generic "嘉立创3D打印服务支持" [ref=f5e94] [cursor=pointer]: 服务支持
+      - listitem [ref=f5e96]:
+        - generic "嘉立创3D打印热门活动" [ref=f5e97] [cursor=pointer]: 热门活动
+      - listitem [ref=f5e100]:
+        - link "模型库" [ref=f5e101] [cursor=pointer]:
+          - /url: https://model.jlc-3dp.cn/?jspm=3d.po.hd2.htb.ti4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+      - listitem [ref=f5e103]:
+        - generic [ref=f5e104] [cursor=pointer]: 更多
+    - generic [ref=f5e105]:
+      - generic [ref=f5e106]:
+        - button "购物车" [ref=f5e107] [cursor=pointer]
+        - superscript [ref=f5e108]:
+          - generic [ref=f5e109]: "3"
+      - button [ref=f5e110] [cursor=pointer]:
+        - img "用户中心" [ref=f5e111]
+  - generic [ref=f5e113]:
+    - generic [ref=f5e114]:
+      - heading "选择工艺" [level=2] [ref=f5e115]
+      - generic [ref=f5e116]:
+        - generic [ref=f5e117] [cursor=pointer]:
+          - generic [ref=f5e118]: 多零件/多工艺下单
+          - paragraph [ref=f5e121]: 支持整机图纸及BOM下单
+        - generic [ref=f5e122] [cursor=pointer]:
+          - generic [ref=f5e123]: 3D打印
+          - paragraph [ref=f5e125]: 每月都可免费打样
+        - generic [ref=f5e126] [cursor=pointer]:
+          - generic [ref=f5e127]: 机械/自动化零部件选购
+          - paragraph [ref=f5e129]: 同步轮直降30%
+        - generic [ref=f5e130] [cursor=pointer]:
+          - generic [ref=f5e131]: CNC加工
+          - paragraph [ref=f5e133]: 铝件/钢件/塑胶件，快速打样
+        - generic [ref=f5e134] [cursor=pointer]:
+          - generic [ref=f5e135]: 钣金加工
+          - paragraph [ref=f5e137]: 激光切割/折弯压铆/焊接喷涂
+        - generic [ref=f5e138] [cursor=pointer]:
+          - generic [ref=f5e139]: 手板复模
+          - paragraph [ref=f5e141]: 手板件塑料外壳，小批量打样
+        - generic [ref=f5e142] [cursor=pointer]:
+          - generic [ref=f5e143]: 开模注塑
+          - paragraph [ref=f5e145]: 快速注塑成型・内测开放
+    - generic [ref=f5e147]:
+      - generic [ref=f5e341]:
+        - generic [ref=f5e342]:
+          - heading "文件列表" [level=2] [ref=f5e343]
+          - generic [ref=f5e344]:
+            - generic [ref=f5e345]: 已选中 0 款零件
+            - generic [ref=f5e346] [cursor=pointer]: 批量删除
+            - generic [ref=f5e347] [cursor=pointer]: 批量编辑
+        - generic [ref=f5e348]:
+          - generic [ref=f5e350] [cursor=pointer]:
+            - checkbox "全选" [checked] [ref=f5e352]
+            - generic [ref=f5e354]: 全选
+          - generic [ref=f5e355]: 文件信息
+          - generic [ref=f5e356]: 选择材料
+          - generic [ref=f5e357]: 表面处理
+          - generic [ref=f5e358]: 数量
+          - generic [ref=f5e359]: 单价
+          - generic [ref=f5e360]: 总价
+          - generic [ref=f5e361]: 操作
+        - generic [ref=f5e362]:
+          - generic [ref=f5e364]:
+            - generic [ref=f5e365]:
+              - generic [ref=f5e367]:
+                - checkbox [disabled]
+              - generic [ref=f5e369]: "1"
+            - generic [ref=f5e371]:
+              - img "预览图" [ref=f5e373] [cursor=pointer]
+              - generic [ref=f5e374]:
+                - paragraph [ref=f5e375]: body.stl
+                - paragraph [ref=f5e376]: 尺寸：-
+                - paragraph [ref=f5e377]: 体积：-
+                - paragraph [ref=f5e378]: 表面积：-
+            - generic [ref=f5e379]: 文件上传中...
+          - generic [ref=f5e384]:
+            - generic [ref=f5e385]:
+              - generic [ref=f5e387]:
+                - checkbox [disabled]
+              - generic [ref=f5e389]: "2"
+            - generic [ref=f5e391]:
+              - img "预览图" [ref=f5e393] [cursor=pointer]
+              - generic [ref=f5e394]:
+                - paragraph [ref=f5e395]: body.3mf
+                - paragraph [ref=f5e396]: 尺寸：-
+                - paragraph [ref=f5e397]: 体积：-
+                - paragraph [ref=f5e398]: 表面积：-
+            - generic [ref=f5e399]: 100%
+      - generic [ref=f5e148]:
+        - generic [ref=f5e149]:
+          - heading "上传图纸" [level=2] [ref=f5e150]
+          - generic [ref=f5e151]:
+            - button "定制化服务" [ref=f5e152] [cursor=pointer]
+            - generic [ref=f5e153] [cursor=pointer]: 需求调研
+            - generic [ref=f5e155] [cursor=pointer]: 打印须知
+            - generic [ref=f5e157] [cursor=pointer]: 3D模型设计规范
+            - generic [ref=f5e159] [cursor=pointer]: 售后说明
+        - generic [ref=f5e162] [cursor=pointer]:
+          - generic [ref=f5e164]: 拖拽文件到此处，或 点击上传
+          - generic [ref=f5e165]:
+            - paragraph [ref=f5e166]:
+              - text: 支持3D格式：
+              - generic [ref=f5e167]: stl/stp/step/obj/3mf
+              - text: ， 单次上传文件数量
+              - generic [ref=f5e168]: ≤20
+              - text: 个，单个文件大小 <200M ，全彩打印可上传压缩文件 rar/zip
+            - paragraph [ref=f5e169]: 注：为了更准确打印以及避免不必要的纠纷，强烈建议上传 STL 格式文件！
+            - paragraph [ref=f5e170]: 特别提醒：壁厚需大于 1.2mm ，薄处不低于 0.8mm
+          - paragraph [ref=f5e171]: 嘉立创3D打印将对您的文件绝对保密，保护您的知识产权
+        - generic [ref=f5e172]: 尊敬的客户，严禁利用嘉立创CNC、3D打印平台下单生产违禁产品，如管制刀具、枪支弹药等。一经发现，立即封号并上报公安局。感谢您的支持与合作！
+      - generic [ref=f5e174]:
+        - generic [ref=f5e176]:
+          - text: 历史上传记录
+          - generic [ref=f5e177] [cursor=pointer]: 批量上传
+          - generic [ref=f5e178] [cursor=pointer]: 批量删除
+        - table [ref=f5e180]:
+          - rowgroup [ref=f5e188]:
+            - row [ref=f5e189]:
+              - columnheader [ref=f5e190]:
+                - checkbox [ref=f5e193] [cursor=pointer]
+              - columnheader "序号" [ref=f5e195]
+              - columnheader "预览图" [ref=f5e196]
+              - columnheader "文件名" [ref=f5e197]
+              - columnheader "最近上传时间" [ref=f5e198]
+              - columnheader "操作" [ref=f5e199]
+          - rowgroup [ref=f5e200]:
+            - row [ref=f5e201]:
+              - cell [ref=f5e202]:
+                - checkbox [ref=f5e205] [cursor=pointer]
+              - cell "1" [ref=f5e207]
+              - cell [ref=f5e208]:
+                - img "略缩图" [ref=f5e210] [cursor=pointer]
+              - cell "lid.3mf" [ref=f5e211]
+              - cell "2026-11-29 17:25:35" [ref=f5e213]
+              - cell "立即下单 删除" [ref=f5e214]:
+                - generic [ref=f5e215]:
+                  - generic [ref=f5e216] [cursor=pointer]: 立即下单
+                  - generic [ref=f5e217] [cursor=pointer]: 删除
+            - row [ref=f5e218]:
+              - cell [ref=f5e219]:
+                - checkbox [ref=f5e222] [cursor=pointer]
+              - cell "2" [ref=f5e224]
+              - cell [ref=f5e225]:
+                - img "略缩图" [ref=f5e227] [cursor=pointer]
+              - cell "horn.3mf" [ref=f5e228]
+              - cell "2026-11-29 17:25:35" [ref=f5e230]
+              - cell "立即下单 删除" [ref=f5e231]:
+                - generic [ref=f5e232]:
+                  - generic [ref=f5e233] [cursor=pointer]: 立即下单
+                  - generic [ref=f5e234] [cursor=pointer]: 删除
+            - row [ref=f5e235]:
+              - cell [ref=f5e236]:
+                - checkbox [ref=f5e239] [cursor=pointer]
+              - cell "3" [ref=f5e241]
+              - cell [ref=f5e242]:
+                - img "略缩图" [ref=f5e244] [cursor=pointer]
+              - cell "body.3mf" [ref=f5e245]
+              - cell "2026-11-29 17:25:35" [ref=f5e247]
+              - cell "立即下单 删除" [ref=f5e248]:
+                - generic [ref=f5e249]:
+                  - generic [ref=f5e250] [cursor=pointer]: 立即下单
+                  - generic [ref=f5e251] [cursor=pointer]: 删除
+            - row [ref=f5e252]:
+              - cell [ref=f5e253]:
+                - checkbox [ref=f5e256] [cursor=pointer]
+              - cell "4" [ref=f5e258]
+              - cell [ref=f5e259]:
+                - img "略缩图" [ref=f5e261] [cursor=pointer]
+              - cell "body.stl" [ref=f5e262]
+              - cell "2026-11-29 16:37:11" [ref=f5e264]
+              - cell "立即下单 删除" [ref=f5e265]:
+                - generic [ref=f5e266]:
+                  - generic [ref=f5e267] [cursor=pointer]: 立即下单
+                  - generic [ref=f5e268] [cursor=pointer]: 删除
+            - row [ref=f5e269]:
+              - cell [ref=f5e270]:
+                - checkbox [ref=f5e273] [cursor=pointer]
+              - cell "5" [ref=f5e275]
+              - cell [ref=f5e276]:
+                - img "略缩图" [ref=f5e278] [cursor=pointer]
+              - cell "lid.stl" [ref=f5e279]
+              - cell "2026-10-26 11:12:57" [ref=f5e281]
+              - cell "立即下单 删除" [ref=f5e282]:
+                - generic [ref=f5e283]:
+                  - generic [ref=f5e284] [cursor=pointer]: 立即下单
+                  - generic [ref=f5e285] [cursor=pointer]: 删除
+        - paragraph [ref=f5e286] [cursor=pointer]: 加载更多
+  - contentinfo [ref=f5e11]:
+    - generic [ref=f5e12]:
+      - generic [ref=f5e14]:
+        - generic [ref=f5e15]:
+          - generic [ref=f5e16]:
+            - heading "服务支持" [level=4] [ref=f5e17]
+            - generic [ref=f5e18]:
+              - link "模型商城" [ref=f5e19] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/model?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+              - link "材料介绍" [ref=f5e20] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/material/_1.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+              - link "技术专栏" [ref=f5e21] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/news/_1_1.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+          - generic [ref=f5e22]:
+            - heading "关于我们" [level=4] [ref=f5e23]
+            - generic [ref=f5e24]:
+              - link "服务指引" [ref=f5e25] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/serviceGuidance.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+              - link "客户评价" [ref=f5e26] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/userEvaluation/_1.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+              - link "公司动态" [ref=f5e27] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/news/_2_1.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+          - generic [ref=f5e28]:
+            - heading "咨询" [level=4] [ref=f5e29]
+            - list [ref=f5e30]:
+              - listitem [ref=f5e31]: 3D业务咨询联系人：于奇巧 13243841857
+              - listitem [ref=f5e32]: 3D客户服务投诉：罗先生 18682123760
+              - listitem [ref=f5e33]: 服务时间：周一至周六 9:00-18:00
+              - listitem [ref=f5e34]: 联系地址：中国·深圳(福田区商报路奥林匹克大厦27楼)
+        - generic [ref=f5e35]:
+          - generic [ref=f5e36]:
+            - img "扫码添加3D业务人员" [ref=f5e38]
+            - generic [ref=f5e39]: 扫码添加3D业务人员
+          - generic [ref=f5e40]:
+            - img "嘉立创3D公众号" [ref=f5e42]
+            - generic [ref=f5e43]: 嘉立创3D公众号
+      - generic [ref=f5e287]:
+        - generic [ref=f5e288]:
+          - heading "电子产业" [level=4] [ref=f5e289]
+          - generic [ref=f5e290]:
+            - link "嘉立创PCB" [ref=f5e291] [cursor=pointer]:
+              - /url: https://www.jlc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创优选" [ref=f5e292] [cursor=pointer]:
+              - /url: https://www.jlc-yx.com/
+            - link "嘉立创SMT" [ref=f5e293] [cursor=pointer]:
+              - /url: https://www.jlc-smt.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创FPC" [ref=f5e294] [cursor=pointer]:
+              - /url: https://www.jlc-fpc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创钢网" [ref=f5e295] [cursor=pointer]:
+              - /url: https://www.jlc-gw.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创发热片" [ref=f5e296] [cursor=pointer]:
+              - /url: https://www.jlc-drm.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "纸盒包装定制" [ref=f5e297] [cursor=pointer]:
+              - /url: https://www.jlc-zh.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "立创商城" [ref=f5e298] [cursor=pointer]:
+              - /url: https://www.szlcsc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "ZXHPCB" [ref=f5e299] [cursor=pointer]:
+              - /url: https://www.zxhgroup.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - generic [ref=f5e300]:
+          - heading "机械产业" [level=4] [ref=f5e301]
+          - generic [ref=f5e302]:
+            - link "嘉立创FA" [ref=f5e303] [cursor=pointer]:
+              - /url: https://www.jlcfa.com/?i=G3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创3D" [ref=f5e304] [cursor=pointer]:
+              - /url: https://www.jlc-3dp.cn/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创CNC" [ref=f5e305] [cursor=pointer]:
+              - /url: https://www.jlc-cnc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创钣金" [ref=f5e306] [cursor=pointer]:
+              - /url: https://www.jlc-bj.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "MRO商城" [ref=f5e307] [cursor=pointer]:
+              - /url: https://mro.szlcsc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "铝合金壳体" [ref=f5e308] [cursor=pointer]:
+              - /url: https://ke.jlcfa.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "面板定制" [ref=f5e309] [cursor=pointer]:
+              - /url: https://www.szlcmb.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "手板复模" [ref=f5e310] [cursor=pointer]:
+              - /url: https://www.jlc-fm.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - generic [ref=f5e311]:
+          - heading "工业软件" [level=4] [ref=f5e312]
+          - generic [ref=f5e313]:
+            - link "嘉立创EDA" [ref=f5e314] [cursor=pointer]:
+              - /url: https://lceda.cn/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创Ican" [ref=f5e315] [cursor=pointer]:
+              - /url: https://ican.jlc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创CAM" [ref=f5e316] [cursor=pointer]:
+              - /url: https://www.jlc-cam.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创DFM" [ref=f5e317] [cursor=pointer]:
+              - /url: https://www.jlc-dfm.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "3D模型查看器" [ref=f5e318] [cursor=pointer]:
+              - /url: https://3d-viewer.jlc.com/?chn_id=A5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创云ERP" [ref=f5e319] [cursor=pointer]:
+              - /url: https://www.jlc-erp.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创ECAD" [ref=f5e320] [cursor=pointer]:
+              - /url: https://www.jlc-ecad.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创云CAD" [ref=f5e321] [cursor=pointer]:
+              - /url: https://www.jlc-cad.com/home?spm=CloudCAD.Data.page.enter&promotion=Jlc_ecology&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - generic [ref=f5e322]:
+          - heading "其他服务" [level=4] [ref=f5e323]
+          - generic [ref=f5e324]:
+            - link "嘉立创社区" [ref=f5e325] [cursor=pointer]:
+              - /url: https://www.jlc-bbs.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "硬创社" [ref=f5e326] [cursor=pointer]:
+              - /url: https://www.jlc-ycs.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "开源硬件平台" [ref=f5e327] [cursor=pointer]:
+              - /url: https://oshwhub.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "嘉立创Layout" [ref=f5e328] [cursor=pointer]:
+              - /url: https://www.jlc-layout.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "第三方服务" [ref=f5e329] [cursor=pointer]:
+              - /url: https://fuwu.jlc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "Forface 3D" [ref=f5e330] [cursor=pointer]:
+              - /url: https://www.forface3d.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+            - link "开放平台" [ref=f5e331] [cursor=pointer]:
+              - /url: https://open.jlc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+      - generic [ref=f5e46]:
+        - img "logo" [ref=f5e47]
+        - generic [ref=f5e332]:
+          - heading "关于嘉立创" [level=4] [ref=f5e333]
+          - link "集团介绍" [ref=f5e334] [cursor=pointer]:
+            - /url: https://www.jlcgroup.cn/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+          - generic [ref=f5e335]: 丨
+          - generic [ref=f5e336] [cursor=pointer]: CEO邮箱
+        - generic [ref=f5e48]:
+          - heading "投资者关系联络方式" [level=4] [ref=f5e49]
+          - generic [ref=f5e50]: IR电话 0755-83456516
+          - generic [ref=f5e51]: IR邮箱securities@sz-jlc.com
+          - generic [ref=f5e52]: 媒体沟通：pr@jlc.com
+      - generic [ref=f5e53]:
+        - generic [ref=f5e54]: © 2026 深圳嘉立创科技集团股份有限公司 - 版权所有
+        - link "粤ICP备11084592号" [ref=f5e56] [cursor=pointer]:
+          - /url: https://beian.miit.gov.cn/
+        - link "粤公网安备44030002013690号" [ref=f5e58] [cursor=pointer]:
+          - /url: http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030002013690
+        - link "增值电信业务经营许可证粤B2-20201198" [ref=f5e60] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/pdf/030613462843_1.pdf?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - link "ISO/IEC" [ref=f5e62] [cursor=pointer]:
+          - /url: https://static.jlc.com/doc/isoiec/last/ISOIEC%E6%B7%B1%E5%9C%B3%E5%98%89%E7%AB%8B%E5%88%9B%E7%A7%91%E6%8A%80%E9%9B%86%E5%9B%A2%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8.pdf?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - link "营业执照" [ref=f5e64] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/businessLicence.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - generic [ref=f5e65]: "|"
+        - link "隐私政策" [ref=f5e67] [cursor=pointer]:
+          - /url: https://passport.jlc.com/privacy?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+        - link "服务条款" [ref=f5e69] [cursor=pointer]:
+          - /url: https://passport.jlc.com/agreement-group?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JTR1ZZUDtWKAkaExQVTU5BEBMRWQsCBElVExFABApZHQxTVABIBw4%3D
+  - img "展开侧边栏" [ref=f5e339] [cursor=pointer]
+  - alert [ref=f5e88]

@@ -1,0 +1,413 @@
+- generic [active] [ref=f7e1]:
+  - generic [ref=f7e2]:
+    - generic [ref=f7e6]:
+      - link " Coupons" [ref=f7e7] [cursor=pointer]:
+        - /url: /coupon-center
+        - generic [ref=f7e8]: 
+        - generic [ref=f7e9]: Coupons
+      - link " APP Download" [ref=f7e10] [cursor=pointer]:
+        - /url: https://jlcone.com/download
+        - generic [ref=f7e11]: 
+        - generic [ref=f7e12]: APP Download
+      - generic [ref=f7e14] [cursor=pointer]
+    - navigation "Parts navigation" [ref=f7e19]:
+      - generic [ref=f7e20]:
+        - button "Open navigation menu" [ref=f7e21] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e22]: 
+        - text:   
+        - generic [ref=f7e23]:
+          - link "Assembly Parts Lib" [ref=f7e24] [cursor=pointer]:
+            - /url: /
+            - generic [aria-hidden] [ref=f7e25]: 
+          - link "Assembly Parts Lib" [ref=f7e27] [cursor=pointer]:
+            - /url: /parts
+            - generic [ref=f7e29]: For PCBA Only
+      - text:  
+      - generic [ref=f7e30]:
+        - text: 
+        - link "Parts Cart" [ref=f7e31] [cursor=pointer]:
+          - /url: https://jlcpcb.com/user-center/smtPrivateLibrary/partsCart/
+          - generic [ref=f7e32]:
+            - generic [aria-hidden] [ref=f7e33]: 
+            - generic: "0"
+        - button "Sign In" [ref=f7e37] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e39]: 
+      - generic [ref=f7e41]:
+        - generic [ref=f7e42]:
+          - 'combobox "Search by keyword or part #" [ref=f7e43]'
+          - button "Upload BOM" [ref=f7e45] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f7e46]: 
+        - button "Search" [ref=f7e48] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f7e49]: 
+    - text:  
+    - main [ref=f7e50]:
+      - generic [ref=f7e52]:
+        - text:               
+        - generic [ref=f7e53]:
+          - navigation "Breadcrumb" [ref=f7e54]:
+            - list [ref=f7e55]:
+              - listitem [ref=f7e56]:
+                - link "JLCPCB" [ref=f7e57] [cursor=pointer]:
+                  - /url: https://jlcpcb.com
+              - listitem [ref=f7e58]:
+                - link "Parts Library" [ref=f7e61] [cursor=pointer]:
+                  - /url: https://jlcpcb.com/parts
+              - listitem [ref=f7e62]:
+                - link "All Components" [ref=f7e65] [cursor=pointer]:
+                  - /url: https://jlcpcb.com/parts/all-electronic-components
+              - listitem [ref=f7e66]:
+                - link "Connectors" [ref=f7e69] [cursor=pointer]:
+                  - /url: https://jlcpcb.com/parts/1st/Connectors_8
+              - listitem [ref=f7e70]:
+                - link "Pluggable System Terminal Block" [ref=f7e73] [cursor=pointer]:
+                  - /url: https://jlcpcb.com/parts/2nd/Connectors/Pluggable_System_Terminal_Block_2135
+              - listitem [ref=f7e74]:
+                - generic [ref=f7e77]: MKDS 1,5/ 2-5,08
+          - generic [ref=f7e78]:
+            - generic [ref=f7e79]:
+              - text:          
+              - generic [ref=f7e80]:
+                - generic [ref=f7e81]:
+                  - generic [ref=f7e82]:
+                    - img "MKDS 1,5/ 2-5,08" [ref=f7e86]
+                    - generic [ref=f7e87]:
+                      - button [ref=f7e88] [cursor=pointer]:
+                        - img "MKDS 1,5/ 2-5,08 thumbnail 1" [ref=f7e91]
+                      - button [ref=f7e92] [cursor=pointer]:
+                        - img "MKDS 1,5/ 2-5,08 thumbnail 2" [ref=f7e95]
+                      - button [ref=f7e96] [cursor=pointer]:
+                        - img "MKDS 1,5/ 2-5,08 thumbnail 3" [ref=f7e99]
+                    - paragraph [ref=f7e100]: "* Images are for reference only"
+                    - generic [ref=f7e101]:
+                      - button "" [ref=f7e102] [cursor=pointer]
+                      - button "" [ref=f7e104] [cursor=pointer]
+                      - button "" [ref=f7e106] [cursor=pointer]
+                  - generic [ref=f7e108]:
+                    - generic [ref=f7e109]:
+                      - generic [ref=f7e110]: MKDS 1,5/ 2-5,08
+                      - button "" [ref=f7e111] [cursor=pointer]
+                      - generic [ref=f7e113]: Extended
+                    - generic [ref=f7e114]:
+                      - generic [ref=f7e115]:
+                        - term [ref=f7e116]: Manufacturer
+                        - definition [ref=f7e117]:
+                          - generic [ref=f7e118]:
+                            - heading [level=2] [ref=f7e119]:
+                              - link "Phoenix Contact" [ref=f7e120] [cursor=pointer]:
+                                - /url: https://jlcpcb.com/parts/manufacturers/Phoenix_Contact?brand=385285311515594753
+                            - button "" [ref=f7e121] [cursor=pointer]
+                      - generic [ref=f7e123]:
+                        - term [ref=f7e124]: "MFR.Part #"
+                        - definition [ref=f7e125]:
+                          - generic [ref=f7e126]:
+                            - generic [ref=f7e127]: MKDS 1,5/ 2-5,08
+                            - button "" [ref=f7e128] [cursor=pointer]
+                      - generic [ref=f7e130]:
+                        - term [ref=f7e131]: "JLCPCB Part #"
+                        - definition [ref=f7e132]:
+                          - generic [ref=f7e133]:
+                            - generic [ref=f7e134]: C5183929
+                            - button "" [ref=f7e135] [cursor=pointer]
+                      - generic [ref=f7e137]:
+                        - term [ref=f7e138]: Package
+                        - definition [ref=f7e139]:
+                          - generic [ref=f7e140]:
+                            - generic [ref=f7e141]: Plugin,P=5.08mm
+                            - button "" [ref=f7e142] [cursor=pointer]
+                      - generic [ref=f7e144]:
+                        - term [ref=f7e145]: Description
+                        - definition [ref=f7e146]:
+                          - generic [ref=f7e147]:
+                            - generic [ref=f7e148]: 1 17.5A 1x2P 2 2P 400V 5.08mm Board Side/Plug Green 插件,P=5.08mm Pluggable System Terminal Block ROHS
+                            - button "" [ref=f7e149] [cursor=pointer]
+                      - generic [ref=f7e151]:
+                        - term [ref=f7e152]: EasyEDA Libraries
+                        - definition [ref=f7e153]:
+                          - button "PCB Footprint or Symbol" [ref=f7e154] [cursor=pointer]
+                      - generic [ref=f7e155]:
+                        - term [ref=f7e156]: ECCN
+                        - definition [ref=f7e157]: EAR99
+                      - generic [ref=f7e158]:
+                        - term [ref=f7e159]: Datasheet
+                        - definition [ref=f7e160]:
+                          - generic [ref=f7e161]:
+                            - img [aria-hidden] [ref=f7e162] [cursor=pointer]
+                            - link "Download" [ref=f7e164] [cursor=pointer]:
+                              - /url: https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8589836777591496704-C5183929.pdf?response-content-disposition=attachment%3B%20filename%3DC5183929.pdf%3B%20filename%2A%3DUTF-8%27%27C5183929.pdf&x-oss-date=20261129T103141Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIr5vRHNSCqOp4hYmbQ3TAokM8VeFBpIndkTz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qYY1nlgL557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWopmT%2BM20JSgc5lCkRRYwGs1287ugXlSQzo890KPDAEovaKCnZ2ZSfh7Y4sNknI6i%2Bfc2Se2MIkIT9TvH6KWD5sagAGIkswBdtUnjLLPPHE1mC49YFxoMKpjsOVzngtAdczzJknuUhDRI0062KjX0pEEh3SmNl2YaKuzGKipTb593nKNAKY%2FSJTwP9gchpjsiDkfw6Oz47aSaQYTQ%2F36UFL3kRtD%2BKsGZiGc0zEzNuGoHi2pC%2Bu8LV96V5LzGjxUObRecCAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.NXdWn6E5Y2KpARqFCiYnmKLvs%2F20261129%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=b50ecb77ca7c41004d306fa482fb8b34b52a55ccf42612405c990cddcede28fd
+                      - generic [ref=f7e165]:
+                        - term [ref=f7e166]: Source
+                        - definition [ref=f7e167]: JLCPCB
+                      - generic [ref=f7e168]:
+                        - term [ref=f7e169]: Assembly Type
+                        - definition [ref=f7e170]:
+                          - generic [ref=f7e171]: Wave Soldering
+                      - generic [ref=f7e173]:
+                        - term [ref=f7e174]: PCBA Type
+                        - definition [ref=f7e175]:
+                          - generic [ref=f7e176]: Economic and Standard
+                    - generic [ref=f7e178]:
+                      - generic [aria-hidden] [ref=f7e179]: 
+                      - paragraph [ref=f7e180]: "Note: The purchased components are stored in your JLCPCB parts library for future PCBA orders only, and cannot be shipped separately."
+                - generic [ref=f7e182]:
+                  - generic [ref=f7e183]:
+                    - paragraph [ref=f7e184]: "In Stock: 2,708"
+                    - generic [ref=f7e185]:
+                      - generic [ref=f7e186]: "Minimum: 1"
+                      - generic [ref=f7e188]: "Full Reel: 250"
+                  - generic [ref=f7e189]:
+                    - textbox "Quantity" [ref=f7e190]: "1"
+                    - generic [ref=f7e191]:
+                      - generic [ref=f7e192]: $0.50
+                      - button "" [ref=f7e194] [cursor=pointer]
+                  - button " Add to My Part Lib for Assembly" [ref=f7e196] [cursor=pointer]:
+                    - generic [ref=f7e197]: 
+                    - generic [ref=f7e198]: Add to My Part Lib for Assembly
+                  - paragraph [ref=f7e199]: "Available Order Qty: 2,187"
+                  - generic [ref=f7e200]:
+                    - generic [ref=f7e201]:
+                      - generic [ref=f7e202]: Qty
+                      - generic [ref=f7e203]: Unit Price
+                    - generic [ref=f7e204] [cursor=pointer]:
+                      - generic [ref=f7e205]: 1+
+                      - generic [ref=f7e206]: $0.5020
+                    - generic [ref=f7e207] [cursor=pointer]:
+                      - generic [ref=f7e208]: 10+
+                      - generic [ref=f7e209]: $0.4085
+                    - generic [ref=f7e210] [cursor=pointer]:
+                      - generic [ref=f7e211]: 30+
+                      - generic [ref=f7e212]: $0.3675
+                    - generic [ref=f7e213] [cursor=pointer]:
+                      - generic [ref=f7e214]: 250+
+                      - generic [ref=f7e215]: $0.3068
+                    - generic [ref=f7e216] [cursor=pointer]:
+                      - generic [ref=f7e217]: 500+
+                      - generic [ref=f7e218]: $0.2838
+                    - generic [ref=f7e219] [cursor=pointer]:
+                      - generic [ref=f7e220]: 1000+
+                      - generic [ref=f7e221]: $0.2707
+              - generic [ref=f7e222]:
+                - navigation "Detail sections" [ref=f7e223]:
+                  - tablist [ref=f7e226]:
+                    - tab "Specifications" [selected] [ref=f7e227] [cursor=pointer]
+                    - tab "PCB Assembly Tips" [ref=f7e229] [cursor=pointer]
+                    - tab "Documents" [ref=f7e231] [cursor=pointer]
+                    - tab "PCB Footprint/Symbol" [ref=f7e233] [cursor=pointer]
+                - generic [ref=f7e238]:
+                  - region [ref=f7e239]:
+                    - generic [ref=f7e240]:
+                      - generic [ref=f7e241]:
+                        - heading "MKDS 1,5/ 2-5,08 Specifications" [level=2] [ref=f7e244]
+                        - generic [ref=f7e245]:
+                          - paragraph [ref=f7e246]: MKDS 1,5/ 2-5,08 technical specifications, attributes, and parameters.
+                          - button "Report an Error?" [ref=f7e247] [cursor=pointer]
+                      - table [ref=f7e250]:
+                        - rowgroup [ref=f7e251]:
+                          - row [ref=f7e252]:
+                            - columnheader [ref=f7e253]
+                            - columnheader "Attributes" [ref=f7e254]
+                            - columnheader "Value" [ref=f7e255]
+                        - rowgroup [ref=f7e256]:
+                          - row [ref=f7e257]:
+                            - cell [ref=f7e258]:
+                              - checkbox "Select Category" [checked] [disabled] [ref=f7e260]
+                            - cell "Category" [ref=f7e261]
+                            - cell "Connectors/Pluggable System Terminal Block" [ref=f7e262]
+                          - row [ref=f7e263]:
+                            - cell [ref=f7e264]:
+                              - checkbox "Select Manufacturer" [ref=f7e266] [cursor=pointer]
+                            - cell "Manufacturer" [ref=f7e267]
+                            - cell [ref=f7e268]:
+                              - link "Phoenix Contact" [ref=f7e269] [cursor=pointer]:
+                                - /url: /parts/manufacturers/Phoenix_Contact?brand=385285311515594753
+                          - row [ref=f7e270]:
+                            - cell [ref=f7e271]:
+                              - checkbox "Select Package" [ref=f7e273] [cursor=pointer]
+                            - cell "Package" [ref=f7e274]
+                            - cell "Plugin,P=5.08mm" [ref=f7e275]
+                          - row [ref=f7e276]:
+                            - cell [ref=f7e277]:
+                              - checkbox "Select Number of Positions or Pins" [ref=f7e279] [cursor=pointer]
+                            - cell "Number of Positions or Pins" [ref=f7e280]
+                            - cell "1x2P" [ref=f7e281]
+                          - row [ref=f7e282]:
+                            - cell [ref=f7e283]:
+                              - checkbox "Select Voltage Rating (Max)" [ref=f7e285] [cursor=pointer]
+                            - cell "Voltage Rating (Max)" [ref=f7e286]
+                            - cell "400V" [ref=f7e287]
+                          - row [ref=f7e288]:
+                            - cell [ref=f7e289]:
+                              - checkbox "Select Number of Rows" [ref=f7e291] [cursor=pointer]
+                            - cell "Number of Rows" [ref=f7e292]
+                            - cell "1" [ref=f7e293]
+                          - row [ref=f7e294]:
+                            - cell [ref=f7e295]:
+                              - checkbox "Select Color" [ref=f7e297] [cursor=pointer]
+                            - cell "Color" [ref=f7e298]
+                            - cell "Green" [ref=f7e299]
+                          - row [ref=f7e300]:
+                            - cell [ref=f7e301]:
+                              - checkbox "Select Connector Type" [ref=f7e303] [cursor=pointer]
+                            - cell "Connector Type" [ref=f7e304]
+                            - cell "Board Side/Plug" [ref=f7e305]
+                          - row [ref=f7e306]:
+                            - cell [ref=f7e307]:
+                              - checkbox "Select Number of Pins" [ref=f7e309] [cursor=pointer]
+                            - cell "Number of Pins" [ref=f7e310]
+                            - cell "2P" [ref=f7e311]
+                          - row [ref=f7e312]:
+                            - cell [ref=f7e313]:
+                              - checkbox "Select Current Rating" [ref=f7e315] [cursor=pointer]
+                            - cell "Current Rating" [ref=f7e316]
+                            - cell "17.5A" [ref=f7e317]
+                          - row [ref=f7e318]:
+                            - cell [ref=f7e319]:
+                              - checkbox "Select Pitch" [ref=f7e321] [cursor=pointer]
+                            - cell "Pitch" [ref=f7e322]
+                            - cell "5.08mm" [ref=f7e323]
+                          - row [ref=f7e324]:
+                            - cell [ref=f7e325]:
+                              - checkbox "Select Number of PINs Per Row" [ref=f7e327] [cursor=pointer]
+                            - cell "Number of PINs Per Row" [ref=f7e328]
+                            - cell "2" [ref=f7e329]
+                      - generic [ref=f7e330]:
+                        - generic [ref=f7e331]: "Results remaining: 0"
+                        - button "Searching..." [disabled] [ref=f7e332]
+                  - region [ref=f7e333]:
+                    - generic [ref=f7e334]:
+                      - heading "PCB Assembly Tips" [level=2] [ref=f7e337]
+                      - paragraph [ref=f7e338]:
+                        - text: From components to fully assembled PCBs. JLCPCB supports PCB assembly for the MKDS 1,5/ 2-5,08. Sign up to receive and
+                        - link "start your assembly today" [ref=f7e339] [cursor=pointer]:
+                          - /url: https://cart.jlcpcb.com/quote?from=audrey1
+                        - text: →
+                      - list [ref=f7e340]:
+                        - listitem [ref=f7e341]:
+                          - generic [ref=f7e342]: "1"
+                          - paragraph [ref=f7e344]: Step 1 - Pre-order the parts you need from JLCPCB.
+                        - listitem [ref=f7e345]:
+                          - generic [ref=f7e346]: "2"
+                          - paragraph [ref=f7e348]: Step 2 - Place a PCBA order to have those parts assembled onto your boards.
+                        - listitem [ref=f7e349]:
+                          - generic [ref=f7e350]: "3"
+                          - paragraph [ref=f7e351]: Step 3 - JLCPCB manufactures and assembles your boards in as fast as 3 days.
+                      - generic [ref=f7e352]:
+                        - img "JLCPCB Assembly Tutorial" [ref=f7e354]
+                        - button "Play video" [ref=f7e355] [cursor=pointer]
+                      - link "Learn more about JLCPCB Assembly " [ref=f7e360] [cursor=pointer]:
+                        - /url: /pcb-assembly
+                        - generic [ref=f7e361]: Learn more about JLCPCB Assembly
+                        - generic [ref=f7e362]: 
+                  - region [ref=f7e363]:
+                    - generic [ref=f7e364]:
+                      - generic [ref=f7e365]:
+                        - heading "MKDS 1,5/ 2-5,08 Documents" [level=2] [ref=f7e368]
+                        - paragraph [ref=f7e369]: MKDS 1,5/ 2-5,08 datasheets or manufacturer documentation.
+                      - paragraph [ref=f7e370]:
+                        - text: "Datasheet:"
+                        - link "MKDS 1,5/ 2-5,08 Datasheet (PDF)" [ref=f7e371] [cursor=pointer]:
+                          - /url: https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8589836777591496704-C5183929.pdf?response-content-disposition=attachment%3B%20filename%3DC5183929.pdf%3B%20filename%2A%3DUTF-8%27%27C5183929.pdf&x-oss-date=20261129T103141Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIr5vRHNSCqOp4hYmbQ3TAokM8VeFBpIndkTz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qYY1nlgL557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWopmT%2BM20JSgc5lCkRRYwGs1287ugXlSQzo890KPDAEovaKCnZ2ZSfh7Y4sNknI6i%2Bfc2Se2MIkIT9TvH6KWD5sagAGIkswBdtUnjLLPPHE1mC49YFxoMKpjsOVzngtAdczzJknuUhDRI0062KjX0pEEh3SmNl2YaKuzGKipTb593nKNAKY%2FSJTwP9gchpjsiDkfw6Oz47aSaQYTQ%2F36UFL3kRtD%2BKsGZiGc0zEzNuGoHi2pC%2Bu8LV96V5LzGjxUObRecCAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.NXdWn6E5Y2KpARqFCiYnmKLvs%2F20261129%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=b50ecb77ca7c41004d306fa482fb8b34b52a55ccf42612405c990cddcede28fd
+                  - region [ref=f7e372]:
+                    - generic [ref=f7e373]:
+                      - generic [ref=f7e374]:
+                        - heading "MKDS 1,5/ 2-5,08 Schematic Symbol & PCB Footprint" [level=2] [ref=f7e377]
+                        - paragraph [ref=f7e378]: The MKDS 1,5/ 2-5,08 schematic symbol and PCB footprint are available in the EasyEDA PCB design tool.
+                      - figure [ref=f7e379]:
+                        - iframe [ref=f7e380]:
+                          - generic [ref=f10e2]:
+                            - generic [ref=f10e3]:
+                              - link [ref=f10e4] [cursor=pointer]:
+                                - /url: https://easyeda.com
+                              - link "EasyEDA - An Easier and Powerful Electronic Circuit Design Tool" [ref=f10e8] [cursor=pointer]:
+                                - /url: https://easyeda.com
+                            - generic [ref=f10e12]:
+                              - generic [ref=f10e13] [cursor=pointer]: 
+                              - generic [ref=f10e15] [cursor=pointer]: 
+                              - generic [ref=f10e17] [cursor=pointer]: 
+                            - generic [ref=f10e22]:
+                              - generic [ref=f10e23] [cursor=pointer]: 
+                              - generic [ref=f10e25] [cursor=pointer]: 
+                              - generic [ref=f10e27] [cursor=pointer]: 
+                            - link "Free Trial" [ref=f10e30] [cursor=pointer]:
+                              - /url: "#"
+                            - generic [ref=f10e31]:
+                              - text: Can't open? Please refer at
+                              - link "this tutorial" [ref=f10e32] [cursor=pointer]:
+                                - /url: https://oshwlab.com/article/How-to-open-preview-parts-in-easyeda-editor-from-lcsc-or-jlcpcb
+            - text:  
+    - contentinfo [ref=f7e386]:
+      - generic [ref=f7e387]:
+        - text:   
+        - generic [ref=f7e388]:
+          - group [ref=f7e389]:
+            - generic "Services & Tools " [ref=f7e390] [cursor=pointer]:
+              - generic [ref=f7e391]: Services & Tools
+              - generic [ref=f7e392]: 
+          - group [ref=f7e393]:
+            - generic "Support " [ref=f7e394] [cursor=pointer]:
+              - generic [ref=f7e395]: Support
+              - generic [ref=f7e396]: 
+          - group [ref=f7e397]:
+            - generic "Company " [ref=f7e398] [cursor=pointer]:
+              - generic [ref=f7e399]: Company
+              - generic [ref=f7e400]: 
+          - group [ref=f7e401]:
+            - generic "Electronics " [ref=f7e402] [cursor=pointer]:
+              - generic [ref=f7e403]: Electronics
+              - generic [ref=f7e404]: 
+          - group [ref=f7e405]:
+            - generic "Mechanical " [ref=f7e406] [cursor=pointer]:
+              - generic [ref=f7e407]: Mechanical
+              - generic [ref=f7e408]: 
+        - generic [ref=f7e410]:
+          - generic [ref=f7e411]: 
+          - generic [ref=f7e413]: Download JLCONE Desktop—Get $524 Exclusive Coupons
+          - generic [ref=f7e414]:
+            - link " Windows" [ref=f7e415] [cursor=pointer]:
+              - /url: https://jlcone.com/download
+              - generic [ref=f7e416]: 
+              - generic [ref=f7e417]: Windows
+            - link " MAC" [ref=f7e418] [cursor=pointer]:
+              - /url: https://jlcone.com/download
+              - generic [ref=f7e419]: 
+              - generic [ref=f7e420]: MAC
+            - link " Android" [ref=f7e421] [cursor=pointer]:
+              - /url: https://jlcone.com/download#mobile-app
+              - generic [ref=f7e422]: 
+              - generic [ref=f7e423]: Android
+            - link " IOS" [ref=f7e424] [cursor=pointer]:
+              - /url: https://jlcone.com/download#mobile-app
+              - generic [ref=f7e425]: 
+              - generic [ref=f7e426]: IOS
+          - generic [ref=f7e427]: CONNECT WITH US
+          - generic [ref=f7e428]:
+            - link "Facebook" [ref=f7e429] [cursor=pointer]:
+              - /url: https://www.facebook.com/jlcpcb
+              - generic [ref=f7e430]: 
+            - link "Twitter" [ref=f7e431] [cursor=pointer]:
+              - /url: https://twitter.com/jlcpcb
+              - generic [ref=f7e432]: 
+            - link "Instagram" [ref=f7e433] [cursor=pointer]:
+              - /url: https://www.instagram.com/jlcpcb
+              - generic [ref=f7e434]: 
+            - link "YouTube" [ref=f7e435] [cursor=pointer]:
+              - /url: https://www.youtube.com/JLCPCB
+              - generic [ref=f7e436]: 
+            - link "LinkedIn" [ref=f7e437] [cursor=pointer]:
+              - /url: https://www.linkedin.com/company/jlcpcb
+              - generic [ref=f7e438]: 
+            - link "Reddit" [ref=f7e439] [cursor=pointer]:
+              - /url: https://www.reddit.com/r/JLCPCBLab/
+              - generic [ref=f7e440]: 
+        - text:           
+        - generic [ref=f7e442]:
+          - generic [ref=f7e443]: © 2026 JLCPCB.COM All Rights Reserved.
+          - link "Privacy Policy" [ref=f7e444] [cursor=pointer]:
+            - /url: https://jlcpcb.com/help/article/Privacy-Policy
+          - link "Terms & Conditions" [ref=f7e445] [cursor=pointer]:
+            - /url: https://jlcpcb.com/help/article/Terms-%26-Conditions
+          - link "Cookies Policy" [ref=f7e446] [cursor=pointer]:
+            - /url: https://jlcpcb.com/help/article/JLCPCB-Cookie-Notice
+          - link "Do Not Sell or Share My Personal Information" [ref=f7e447] [cursor=pointer]:
+            - /url: https://jlcpcb.com/privacy-policy/do-not-sell-or-share-my-personal-information
+  - region "Notifications alt+T"
+  - alert [ref=f7e448]

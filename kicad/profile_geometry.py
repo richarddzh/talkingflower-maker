@@ -1,12 +1,21 @@
 """Finished E profile in mm, board +Y down. All joins have a common tangent."""
 import cmath
+import json
 import math
+from pathlib import Path
 
-RADIUS=39.
-MOUTH=-42.5
-POSTS=(complex(36.35,7.7),complex(-6.7,36.6),complex(-36,7.4))
-SIDE=31.7
-FRONT=32.25
+RADIUS=38.0
+MOUTH=-41.7
+POSTS=(complex(35.1,5.1),complex(-35.1,5.1))
+SIDE=29.9
+# Only the placement search writes this input, inside its temporary copy.
+trial_file=Path(__file__).with_name(".layout-trial.json")
+TRIAL=json.loads(trial_file.read_text(encoding="utf-8")) if trial_file.exists() else {}
+FRONT=TRIAL.get("front",28.9)
+SW1_Y=TRIAL.get("key_y",20)
+H3=tuple(TRIAL.get("h3",(14.4,11.5)))
+U3_SHIFT=TRIAL.get("u3_shift",0)
+C18_SHIFT=TRIAL.get("c18_shift",0)
 BLEND=3.
 TIP=.85
 ROOT=1.
@@ -52,6 +61,7 @@ def profile():
 def routable(x,y,margin):
     # The conservative router mask reserves the fillet transition; exact copper
     # and drills are independently checked against routed arcs by KiCad DRC.
-    on_round=(abs(complex(x,y))<=RADIUS-margin and abs(x)<=SIDE-margin and y<=FRONT-margin)
+    p=complex(x,y)
+    on_round=(abs(p)<=RADIUS-margin and abs(x)<=SIDE-margin and y<=FRONT-margin)
     on_tab=abs(x)<=FLAT-margin and MOUTH+margin<=y<0
     return on_round or on_tab

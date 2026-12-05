@@ -5,10 +5,9 @@
 | 类别 | 按这个要求配料 |
 |---|---|
 | 模块排母 | HCTL PM254，同为 2.54 mm 节距、8.5 mm 高的顶入直插母座。J1/J2 各九孔、J3 七孔、J4 六孔、J6/J7 各三孔；即使总针数相同，不可用双排紧贴的母座代替间隔布置的两根。参见[排母系列图](https://datasheet.lcsc.com/datasheet/pdf/87e2b5b113f4df247d2b8d5758217346.pdf) |
-| 电池端子 J10 | [Phoenix 1715721 · C5183929](https://www.lcsc.com/product-detail/C5183929.html)，与 Minibox J8 同系列。两位 5.08 mm 螺丝端子，装板高 13.8 mm。两只 Ø1.3 mm 孔，进线口朝 USB 侧、螺丝朝上；1 接红 BAT+，2 接黑 GND。[原厂规格](https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-2-508-1715721)支持裸软线，预剥 7 mm，不需管端头或压线钳 |
+| 电池端子 J10 | KANGNEX WJ500V-5.08-2P · **C8465**，与 [Minibox 的 J8/J9](https://github.com/richarddzh/minibox/blob/main/kicad/assembly/bom-all-review.csv) 为同一料号。两位 5.08 mm 螺丝端子，高 14.07 mm，按[厂家图纸](https://atta.szlcsc.com/upload/public/pdf/source/20260331/4C76CA2ACF4350D93F8DAE8387658BA0.pdf)用两只 Ø1.50 mm 镀通孔。进线向左、螺丝朝上；1 接红 BAT+，2 接黑 GND。实际线端按产品剥线长度操作 |
 | 机械轴 SW1 | [SAMZO 28115181DM · C47121944](https://www.lcsc.com/product-detail/C47121944.html)，透明线性轴、十字柄、两个常开触点，键帽另备。外壳 15.6 × 15.6 mm，中心柱 Ø3.85 配 Ø4 孔，两侧柱间距 10.16 mm、柱 Ø1.65 配 Ø2 孔；两触点相对中心分别为 (+2.54,−5.08)、(−3.80,−2.54)，钻孔 Ø1.2。[原厂工程图](https://datasheet.lcsc.com/datasheet/pdf/a7a2d45af633943b43064610af6dc7f4.pdf)与[商城对应 EDA 数据](https://easyeda.com/api/products/C47121944/components?version=6.5.22)用于核对专用封装。网页列 60 gf，工程图列 40±10 gf；不要将按压力描述为原黑轴的保证值 |
 | 电源与外部 USB | [电源物料及各器件的封装和作用](power-parts.md)。J8 才是最终供用户插线的 USB-C 母座；不要再装一只外接 USB 插线模块。U1 的 AP63200 是可调版本，必须配本设计的反馈和电感，不可把名字相似的固定输出型号直接替换 |
-| 电解电容 C1 | Panasonic FR EEUFR1C221：220 µF / 16 V、Ø6.3 × 11.2、脚距 2.5 mm。条纹为负极，朝 GND；方焊盘 1 为正。陶瓷电容则无极性 |
 | 微小贴片件 | 阻容不能仅凭外观区分。按位号和精确的 BOM 料号配；100 nF 电容也分 0603 与 0805 两种尺寸。保险丝 F1 是自恢复 PTC，不是跳线 |
 
 ### 有货与能否代焊是两件事

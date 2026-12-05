@@ -1,0 +1,291 @@
+- generic [active] [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e3]:
+      - generic [ref=f4e4]:
+        - heading [level=1] [ref=f4e5]:
+          - generic [ref=f4e6]:
+            - link "PCB在线下单平台" [ref=f4e7] [cursor=pointer]:
+              - /url: /
+            - generic [ref=f4e8]:
+              - button "设置下单默认工艺 " [ref=f4e9] [cursor=pointer]:
+                - generic [ref=f4e10]:
+                  - text: 设置下单默认工艺
+                  - generic [ref=f4e11]: 
+              - link "下单前技术员必看" [ref=f4e13] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_112.html
+              - link "下单员必看" [ref=f4e17] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_111.html
+              - link "PCB工艺参数" [ref=f4e21] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/vtechnology.html?active=pcb
+            - link [ref=f4e24] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - generic [ref=f4e26]:
+            - textbox "请输入关键词搜索" [ref=f4e27]
+            - img [aria-hidden] [ref=f4e28] [cursor=pointer]
+        - generic [ref=f4e30]:
+          - generic [ref=f4e32]:
+            - generic [ref=f4e33] [cursor=pointer]: 基本信息
+            - generic [ref=f4e40] [cursor=pointer]:
+              - generic [ref=f4e41]: 
+              - generic [ref=f4e44]: PCB工艺
+            - generic [ref=f4e47] [cursor=pointer]: 个性化服务
+            - generic [ref=f4e54] [cursor=pointer]: SMT贴片激光钢网
+            - generic [ref=f4e61] [cursor=pointer]: 开票/支付
+            - generic [ref=f4e68] [cursor=pointer]: 发货/快递
+          - generic [ref=f4e74]:
+            - generic [ref=f4e78]:
+              - heading "基本信息" [level=2] [ref=f4e79] [cursor=pointer]
+              - generic [ref=f4e80]:
+                - generic [ref=f4e82]:
+                  - generic [ref=f4e83]:
+                    - text: 板材类别
+                    - generic [ref=f4e89]:
+                      - generic [ref=f4e90] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e93]:
+                    - button "FPC软板" [ref=f4e94] [cursor=pointer]:
+                      - link:
+                        - /url: javascript:void(0)
+                    - button "FR-4" [ref=f4e100] [cursor=pointer]
+                    - button "铝基板" [ref=f4e104] [cursor=pointer]
+                    - button "铜基板" [ref=f4e109] [cursor=pointer]
+                    - button "罗杰斯高频板" [ref=f4e118] [cursor=pointer]
+                    - button "铁氟龙高频板" [ref=f4e122] [cursor=pointer]
+                    - button "HDI盲埋孔板" [ref=f4e127] [cursor=pointer]
+                - generic [ref=f4e134]:
+                  - generic [ref=f4e135]:
+                    - text: 板子层数
+                    - generic [ref=f4e140]:
+                      - generic [ref=f4e141] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e143]:
+                    - button "1" [ref=f4e144] [cursor=pointer]
+                    - button "2" [ref=f4e145] [cursor=pointer]
+                    - button "4" [ref=f4e148] [cursor=pointer]
+                    - generic [ref=f4e149]:
+                      - generic [ref=f4e150]: 高多层板
+                      - button "6" [ref=f4e153] [cursor=pointer]
+                      - button "8" [ref=f4e154] [cursor=pointer]
+                      - button "10" [ref=f4e155] [cursor=pointer]
+                      - button "12" [ref=f4e156] [cursor=pointer]
+                      - button "16" [ref=f4e157] [cursor=pointer]
+                      - button "18" [ref=f4e158] [cursor=pointer]
+                      - button "20" [ref=f4e159] [cursor=pointer]
+                - generic [ref=f4e161]:
+                  - generic [ref=f4e162]:
+                    - generic [ref=f4e163]: 板子尺寸
+                    - generic [ref=f4e167]:
+                      - generic [ref=f4e168] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e169]:
+                    - generic [ref=f4e171]:
+                      - textbox "CM" [ref=f4e172]:
+                        - /placeholder: 长
+                      - generic [ref=f4e173]: CM
+                    - generic [ref=f4e175]:
+                      - textbox "CM" [ref=f4e176]:
+                        - /placeholder: 宽
+                      - generic [ref=f4e177]: CM
+                - generic [ref=f4e179]:
+                  - generic [ref=f4e180]:
+                    - generic [ref=f4e181]: 板子数量
+                    - generic [ref=f4e185]:
+                      - generic [ref=f4e186] [cursor=pointer]: 
+                      - text: 
+                  - textbox "数量" [ref=f4e190] [cursor=pointer]
+                - generic [ref=f4e193]:
+                  - generic [ref=f4e194]:
+                    - text: 确认生产稿
+                    - generic [ref=f4e198]:
+                      - generic [ref=f4e199] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e201]:
+                    - button "需要(确认2次，收费3元)" [ref=f4e202] [cursor=pointer]
+                    - button "需要(确认多次，收费10元)" [ref=f4e203] [cursor=pointer]
+                    - button "不需要" [ref=f4e204] [cursor=pointer]
+                    - link "为什么官方推荐确认生产稿？" [ref=f4e205] [cursor=pointer]:
+                      - /url: https://www.jlc.com/portal/server_guide_114.html
+              - img [aria-hidden] [ref=f4e207] [cursor=pointer]
+            - generic [ref=f4e210]:
+              - heading "PCB工艺" [level=2] [ref=f4e211] [cursor=pointer]
+              - generic [ref=f4e212]:
+                - generic [ref=f4e213]:
+                  - generic [ref=f4e214]:
+                    - text: 拼板款数
+                    - generic [ref=f4e219]:
+                      - generic [ref=f4e220] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e221]:
+                    - generic [ref=f4e222]:
+                      - button "" [ref=f4e223]
+                      - button "" [ref=f4e225] [cursor=pointer]
+                      - spinbutton [ref=f4e228]: "1"
+                    - text: 请填写文件内有多少款不同的板子
+                - generic [ref=f4e230]:
+                  - text: 成品板厚
+                  - generic [ref=f4e235]:
+                    - generic [ref=f4e236] [cursor=pointer]: 
+                    - text: 
+                - generic [ref=f4e237]:
+                  - generic [ref=f4e238]:
+                    - text: 阻焊颜色
+                    - generic [ref=f4e243]:
+                      - generic [ref=f4e244] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e246]:
+                    - button "绿色" [ref=f4e247] [cursor=pointer]
+                    - button "红色" [ref=f4e251] [cursor=pointer]
+                    - button "黄色" [ref=f4e253] [cursor=pointer]
+                    - button "蓝色" [ref=f4e255] [cursor=pointer]
+                    - button "白色" [ref=f4e257] [cursor=pointer]
+                    - button "哑黑色" [ref=f4e259] [cursor=pointer]
+                - generic [ref=f4e261]:
+                  - generic [ref=f4e262]:
+                    - text: 字符颜色
+                    - generic [ref=f4e266]:
+                      - generic [ref=f4e267] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e269]:
+                    - button "白色" [ref=f4e270] [cursor=pointer]
+                    - button "深空蓝" [ref=f4e275]
+                    - button "晚霞橙" [ref=f4e278]
+                    - button "暮光紫" [ref=f4e281]
+                    - button "曜日红" [ref=f4e284]
+                - generic [ref=f4e285]:
+                  - generic [ref=f4e286]:
+                    - text: 焊盘喷镀
+                    - generic [ref=f4e291]:
+                      - generic [ref=f4e292] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e294]:
+                    - button "有铅喷锡（免费）" [ref=f4e296] [cursor=pointer]
+                    - button "无铅喷锡（收费）" [ref=f4e298] [cursor=pointer]
+                    - button "沉金（收费）" [ref=f4e300] [cursor=pointer]
+              - img [aria-hidden] [ref=f4e302] [cursor=pointer]
+            - generic [ref=f4e304]:
+              - generic [ref=f4e305]:
+                - heading "个性化服务" [level=2] [ref=f4e306] [cursor=pointer]
+                - generic [ref=f4e307]: 服务正在准备中，敬请期待!
+              - img [aria-hidden] [ref=f4e310] [cursor=pointer]
+            - generic [ref=f4e313]:
+              - heading "SMT贴片/激光钢网" [level=2] [ref=f4e314] [cursor=pointer]
+              - generic [ref=f4e315]:
+                - generic [ref=f4e316]:
+                  - generic [ref=f4e317]:
+                    - text: 是否SMT贴片
+                    - generic [ref=f4e318]:
+                      - generic [ref=f4e319] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e320]:
+                    - generic [ref=f4e321]:
+                      - button "不需要" [ref=f4e322] [cursor=pointer]
+                      - button "需要" [ref=f4e323] [cursor=pointer]
+                    - generic [ref=f4e324]:
+                      - paragraph [ref=f4e325]: "* 1.因SMT生产工艺需要，我们会帮您添加或修改工艺边或MARK点，且不另行通知，外形四角圆角半径在0.3-2MM范围。"
+                      - paragraph [ref=f4e326]: "* 2.PCB订单审核通过后，可在SMT在线下单/计价菜单中下SMT"
+                - generic [ref=f4e327]:
+                  - generic [ref=f4e328]:
+                    - generic [ref=f4e329]: 是否开钢网
+                    - generic [ref=f4e330]:
+                      - generic [ref=f4e331] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e332]:
+                    - generic [ref=f4e333]:
+                      - button "不需要" [ref=f4e334] [cursor=pointer]
+                      - button "纳米钢网" [ref=f4e336] [cursor=pointer]
+                      - link "了解纳米钢网" [ref=f4e342] [cursor=pointer]:
+                        - /url: https://www.jlc-gw.com/company-news/48133
+                      - button "常规SMT钢网(带框)" [ref=f4e343] [cursor=pointer]
+                      - button "SMT阶梯钢网(带框)" [ref=f4e344] [cursor=pointer]
+                      - button "SMT钢片(不带框)" [ref=f4e345] [cursor=pointer]
+                    - generic [ref=f4e346]:
+                      - paragraph [ref=f4e347]: "* 1.因生产地点不同，钢网和PCB需分开发货，运费另算。"
+                      - paragraph [ref=f4e348]:
+                        - text: "* 2.激光钢网订单统一按"
+                        - link "《嘉立创钢网制作规范及协议》" [ref=f4e349] [cursor=pointer]:
+                          - /url: javascript:void(0);
+                        - text: 制作
+              - img [aria-hidden] [ref=f4e351] [cursor=pointer]
+            - generic [ref=f4e354]:
+              - heading "开票/支付" [level=2] [ref=f4e355] [cursor=pointer]
+              - generic [ref=f4e357]:
+                - generic [ref=f4e358]:
+                  - text: 开票资料完善
+                  - generic [ref=f4e361]:
+                    - generic [ref=f4e362] [cursor=pointer]: 
+                    - text: 
+                - generic [ref=f4e363]:
+                  - generic [ref=f4e364]: 请编辑开票资料
+                  - generic [ref=f4e365] [cursor=pointer]: 选择开票资料
+              - img [aria-hidden] [ref=f4e369] [cursor=pointer]
+            - generic [ref=f4e372]:
+              - heading "发货/快递" [level=2] [ref=f4e373] [cursor=pointer]
+              - generic [ref=f4e375]:
+                - generic [ref=f4e376]: 收货地址
+                - generic [ref=f4e381]:
+                  - textbox "请选择省份" [ref=f4e382] [cursor=pointer]
+                  - generic: 
+                - generic [ref=f4e388]:
+                  - textbox "请选择城市" [ref=f4e389] [cursor=pointer]
+                  - generic: 
+              - img [aria-hidden] [ref=f4e393] [cursor=pointer]
+          - generic [ref=f4e396]:
+            - generic [ref=f4e398]:
+              - generic [ref=f4e399]:
+                - heading "交期&快递" [level=2] [ref=f4e400] [cursor=pointer]
+                - generic [ref=f4e401]:
+                  - generic [ref=f4e402]: 交期
+                  - generic [ref=f4e403]: 以实际生产时间为准
+                - generic [ref=f4e404]: 快递
+                - generic [ref=f4e406]:
+                  - generic [ref=f4e407]: 发货时间
+                  - generic [ref=f4e408]: 以审核时间为准
+              - heading "价格明细" [level=2] [ref=f4e410] [cursor=pointer]
+            - generic [ref=f4e412]:
+              - generic [ref=f4e416]:
+                - generic [ref=f4e417]: 总价
+                - generic [ref=f4e418]: "预估支付总价(不含运费):"
+                - generic [ref=f4e419]:
+                  - text: ¥
+                  - generic [ref=f4e420]: "0"
+              - generic [ref=f4e421]:
+                - button "检查订单" [ref=f4e422] [cursor=pointer]
+                - text: 
+              - button "提交订单" [ref=f4e424] [cursor=pointer]
+              - generic [ref=f4e427] [cursor=pointer]:
+                - img "微信扫码下单" [ref=f4e428]
+                - generic [ref=f4e429]:
+                  - generic [ref=f4e430]: 微信扫码下单
+                  - generic [ref=f4e431]:
+                    - generic [ref=f4e432]:
+                      - generic [ref=f4e433]: 
+                      - text: 立享优惠
+                    - generic [ref=f4e434]:
+                      - generic [ref=f4e435]: 
+                      - text: 已填参数不会丢失
+              - generic [ref=f4e437]:
+                - generic [ref=f4e438] [cursor=pointer]:
+                  - checkbox "我已知悉" [checked] [ref=f4e441]
+                  - generic [ref=f4e442]: 我已知悉
+                - generic [ref=f4e443] [cursor=pointer]: 《免责声明》
+      - generic:                                                             
+    - generic [ref=f4e445] [cursor=pointer]:
+      - generic [ref=f4e446]: 交流群
+      - generic [ref=f4e450]: 小程序
+      - generic [ref=f4e454]: AI客服
+      - generic [ref=f4e458]: 电话
+      - generic [ref=f4e462]: 更多
+  - dialog "dialog" [ref=f4e466]:
+    - strong [ref=f4e472]: 新版PCB下单上线啦
+    - generic [ref=f4e475]:
+      - generic [ref=f4e476]:
+        - generic [ref=f4e477]:
+          - generic [ref=f4e480]: 更简单
+          - generic [ref=f4e481]: 参数填写更精简
+        - generic [ref=f4e482]:
+          - generic [ref=f4e485]: 更快速
+          - generic [ref=f4e486]: 快速定位到选项
+        - generic [ref=f4e487]:
+          - generic [ref=f4e490]: 更清晰
+          - generic [ref=f4e491]: UI升级，页面更清晰
+      - button "开始体验" [ref=f4e493] [cursor=pointer]

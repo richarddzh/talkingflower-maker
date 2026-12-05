@@ -1,0 +1,5 @@
+[     611ms] [LOG] Sun Nov 29 2026 17:35:34 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     624ms] [INFO] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113 @ https://3d-viewer.jlc.com/:16
+[     813ms] Error: Minified React error #329; visit https://react.dev/errors/329 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at oZ (https://3d-viewer.jlc.com/jlcViewer/_next/static/chunks/fd9d1056-2d52d9288f00b504.js:1:92004)
+    at MessagePort.T (https://3d-viewer.jlc.com/jlcViewer/_next/static/chunks/117-d567b4fbaf966eee.js:1:84274)

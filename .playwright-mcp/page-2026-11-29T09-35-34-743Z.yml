@@ -1,0 +1,51 @@
+- generic [ref=e2]:
+  - main [ref=e3]:
+    - article [ref=e4]:
+      - generic [ref=e6]:
+        - img "header-bg" [ref=e7]
+        - generic [ref=e8]:
+          - img "logo" [ref=e10] [cursor=pointer]
+          - generic [ref=e12]:
+            - generic:
+              - generic:
+                - text: 登录
+                - generic: /注册
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - img "header-line" [ref=e21]
+            - text: 免费使用的
+          - text: 3D模型/2D图纸 查看器
+        - generic [ref=e22]:
+          - button "上传 点击此处 或拖拽上传 文件大小：不超过100M (压缩包文件内容≤50个) 支持的文件格式： 安全 嘉立创对您的文件绝对保密，保护您的知识产权 ISO/IEC安全隐私证书" [ref=e28] [cursor=pointer]:
+            - generic [ref=e29]:
+              - generic [ref=e30]:
+                - img "上传" [ref=e32]
+                - generic [ref=e33]:
+                  - text: 点击此处
+                  - generic [ref=e34]: 或拖拽上传
+                - generic [ref=e35]: 文件大小：不超过100M (压缩包文件内容≤50个)
+                - generic [ref=e36]: 支持的文件格式：
+              - generic [ref=e37]:
+                - img "安全" [ref=e38]
+                - text: 嘉立创对您的文件绝对保密，保护您的知识产权
+                - separator [ref=e39]
+                - generic [ref=e40]: ISO/IEC安全隐私证书
+          - generic [ref=e41]: 点击这里，导入3D模型2D图纸在线链接
+        - generic [ref=e43]:
+          - img "示例" [ref=e45] [cursor=pointer]
+          - img "示例" [ref=e47] [cursor=pointer]
+  - generic [ref=e52]:
+    - text: 版权所有 - 深圳嘉立创科技集团股份有限公司
+    - link "粤ICP备11084592号" [ref=e53] [cursor=pointer]:
+      - /url: https://beian.miit.gov.cn/#/Integrated/recordQuery
+    - link "粤公网安备 44030402003736号" [ref=e54] [cursor=pointer]:
+      - /url: http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030402003736
+    - link "增值电信业务经营许可证粤B2-20201198" [ref=e55] [cursor=pointer]:
+      - /url: https://www.jlc.com/portal/pdf/030613462843_1.pdf
+    - link "ISO/IEC" [ref=e56] [cursor=pointer]:
+      - /url: https://static.jlc.com/doc/isoiec/last/jlc-iso-iec-27001-27701-certificate.pdf
+    - generic [ref=e57]: "|"
+    - link "隐私政策" [ref=e58] [cursor=pointer]:
+      - /url: https://passport.jlc.com/privacy
+    - link "用户协议" [ref=e59] [cursor=pointer]:
+      - /url: https://passport.jlc.com/agreement?type=0

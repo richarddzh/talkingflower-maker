@@ -1,0 +1,51 @@
+[     278ms] [LOG] Sun Nov 29 2026 17:30:10 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     293ms] [INFO] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113 @ https://www.jlc.com/portal/q7i40026.html:35
+[     547ms] [WARNING] The PerformanceObserver does not support buffered flag with the entryTypes argument. @ https://www.jlc.com/portal/q7i40026.html:18
+[     567ms] Uncaught Error: Minified React error #418; visit https://react.dev/errors/418 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at t5 (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:24673)
+    at t9 (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:25045)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:99413)
+    at iu (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:103870)
+    at ia (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:95226)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91091)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91098)
+    at oZ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91203)
+    at M (https://static.jlc.com/web/portal/prod/_next/static/chunks/2117-c87cc89aa230f0f7.js:1:85057)
+[     567ms] Uncaught Error: Minified React error #418; visit https://react.dev/errors/418 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at t5 (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:24673)
+    at t9 (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:25045)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:99413)
+    at iu (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:103870)
+    at ia (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:95226)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91091)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91098)
+    at oZ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91203)
+    at M (https://static.jlc.com/web/portal/prod/_next/static/chunks/2117-c87cc89aa230f0f7.js:1:85057)
+[     567ms] Uncaught Error: Minified React error #418; visit https://react.dev/errors/418 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at t5 (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:24673)
+    at iZ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:120538)
+    at ia (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:95165)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91091)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91098)
+    at oZ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91203)
+    at M (https://static.jlc.com/web/portal/prod/_next/static/chunks/2117-c87cc89aa230f0f7.js:1:85057)
+[     567ms] Uncaught Error: Minified React error #423; visit https://react.dev/errors/423 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at iZ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:118352)
+    at ia (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:95165)
+    at <anonymous> (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:94987)
+    at il (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:94994)
+    at oJ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:92350)
+    at oZ (https://static.jlc.com/web/portal/prod/_next/static/chunks/fd9d1056-521374ac74abbb5d.js:1:91769)
+    at M (https://static.jlc.com/web/portal/prod/_next/static/chunks/2117-c87cc89aa230f0f7.js:1:85057)
+[     613ms] [LOG] --------------获取的地址： https://www.jlc.com/portal/q7i40026.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JXRlBZVjtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQECBkxZSlBWR1NY&jspm=pcb.edq-7-40026 @ https://static.jlc.com/web/portal/prod/_next/static/chunks/app/layout-88498314dea3837a.js:1
+[     614ms] [LOG] --------------获取的地址： https://www.jlc.com/portal/q7i40026.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaU1JXRlBZVjtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQECBkxZSlBWR1NY&jspm=pcb.edq-7-40026 @ https://static.jlc.com/web/portal/prod/_next/static/chunks/app/layout-88498314dea3837a.js:1
+[     774ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     774ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     774ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     774ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     775ms] [LOG] linkBasePath /integrated 修改成功 @ https://www.jlc.com/integrated/videoManage/jlc-video-tc.js?x=1795944611175:188
+[     775ms] [LOG] videoBaseUrl  修改成功 @ https://www.jlc.com/integrated/videoManage/jlc-video-tc.js?x=1795944611175:188
+[     775ms] [LOG] getSuperPlayerSignature /api/portal/v1/common/getSuperPlayerSignature 修改成功 @ https://www.jlc.com/integrated/videoManage/jlc-video-tc.js?x=1795944611175:188
+[    2021ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[    2096ms] [LOG] Sun Nov 29 2026 17:30:12 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[   30893ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1

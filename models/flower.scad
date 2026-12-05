@@ -5,13 +5,24 @@ preview_meshes=false; // export.py uses the finished solids for the illustrated 
 $fn=96;
 eps=0.03;
 pack=[62.5,47,16.5]; // seller nominal; allow for moulding and tape
-body_r=max(42,sqrt(pack.x*pack.x+pack.y*pack.y)/2+3.4);
+body_r=41.7;
 wall=2.2;
 deck=pack.z+3; // underside of the electronics bay, top of the battery recess
 pcb_z=deck+9.8;
 rim=pcb_z+18.3;
 panel=2.4;
-board_r=39;
+joint_z=pcb_z+1.6+15.6-panel;
+joint=joint_z-rim;
+skirt_drop=7.6;
+skirt_wall=1.20;
+skirt_gap=.30;
+case_inset=skirt_wall+skirt_gap;
+case_r=body_r-case_inset;
+case_wall=1.55;
+key_chord=40.0;
+key_chord_angle=270;
+panel_base=pcb_z+1.6+17.4-rim;
+panel_top=panel_base+panel;
 usb_face=pcb_J8.y+3.675;
 board_shift=0;
 pcb_offset=[0,board_shift];
@@ -23,40 +34,46 @@ key=pcb_SW1;
 mic=(pads_J6[1]+pads_J7[1])/2;
 c3_at=pads_J1[0]+[7.62,-10.16];
 tf_at=(pads_J4[0]+pads_J4[5])/2+[7.75,0];
-boot=c3_at+[-6.02,1.46]; // estimated from Waveshare's pinout image
 speaker_at=[0,22];
-voice=speaker_at;
+voice=[2.5,23.5];
 horn_yaw=0;
+horn_scale=.86;
+horn_key_drop=.30; // Recess the key floor below the circular seating shoulder.
 speaker=[30,20,7]; // H2030Y07: thickness 7 +/-0.2
 speaker_gap=.8;  // each side of the rigid speaker frame
 pcb_top=pcb_z+1.6;
-socket_max=8.7;
-amp_stack=socket_max+15; // includes module board, terminals and plug, measured from carrier top
-wire_bend=10;
-amp_clear_z=pcb_top+amp_stack+wire_bend+1.5-rim;
-amp_at=(pads_J3[0]+pads_J3[6])/2+[-7.5,0];
-// Raise the speaker and throat together: the front petals must clear a finger
-// on a tall stock cap. The acoustic coupling itself stays only 4.5 mm high.
-finger_lift=18.9;
-seat=pcb_top+13+1.5+7.2+.5+finger_lift-rim;
+amp_row=(pads_J3[0]+pads_J3[6])/2;
+amp_at=amp_row+[-7.5,0];
+// Seller photo: seven 2.54 mm pads calibrate the white socket, not its height.
+amp_port=amp_row+[-13.55,.05];
+amp_port_roof=pcb_top+28.2-rim; // local acceptance envelope; confirm with the mated plug
+hood_center=[2.1,13.8];
+hood_size=[40.2,42];
+hood_top=amp_port_roof+panel;
+seat=pcb_top+13+1.5+7.2+.5-rim;
 horn_mount=seat+4.5;
 key_lip=pcb_top+15.6-rim;
 cap_height=10; // replaceable commercial 1u cap envelope, preview only
 cap_engagement=3;
 key_stem=15.1;
 key_travel=4.3;
-lid_gap=.5;      // radial slip-fit allowance at the three centring tabs
-guide_depth=1.6;
-// All six screws are M2.5 × 8. Only the L screws enter from the underside.
-fasteners=[[-6.7,-36.6],[36.35,-7.7],[-36,-7.4]];
-lid_head_z=deck; lid_mouth_z=deck+2.4+.4; // rim seats before any post can bottom on the deck
-lid_print_z=rim-lid_mouth_z; // three coplanar post ends on the bed; rear bezel is higher
-lid_boss_r=3.65; lid_boss_limit=body_r-1.85; lid_boss_slip=.5;
-lid_access_d=6.8; lid_screw_len=8;
+// Three PCB screws plus two side lid screws, all M2.5 × 8.
+fasteners=[[35.1,-5.1],[-35.1,-5.1]];
+battery_offset=.8;
+lid_indices=[0:len(fasteners)-1];
+lid_head_depth=2.6;
+lid_head_z=deck+lid_head_depth;
+lid_flange_z=lid_head_z+2.4;
+lid_mouth_z=lid_flange_z+.4;
+lid_print_z=rim-lid_mouth_z; // two coplanar post ends on the bed
+lid_boss_r=3.65; lid_boss_slip=.35;
+lid_head_d=6.8; lid_screw_len=8;
 // Minibox f2a5e5e: cap through-hole, cylindrical glued nut, then narrower tip relief.
 screw_hole_d=3.0; insert_d=4.7; insert_depth=5.2; tip_d=2.8;
 tip_depth=7; // for the local 8 mm screws, not Minibox's 10 mm shell screws
-assert(min([for(p=fasteners) lid_boss_limit-norm(p)-2.35])>1,"L insert sidewall");
+post_inner_x=31.7;
+assert(min([for(p=fasteners) min(case_r-1-lid_boss_slip-norm(p),abs(p.x)-post_inner_x)-2.35])>=.84,
+    "L insert sidewall");
 lid_engagement=lid_screw_len-(lid_mouth_z-lid_head_z);
 assert(lid_engagement>=5 && lid_engagement<tip_depth-1.5,"L screw reach / tip clearance");
 green=[.07,.30,.27]; pale=[.86,.77,.60]; brass=[.82,.54,.21]; dark=[.16,.14,.13];
@@ -65,28 +82,50 @@ module rounded(w,h,r,z) {
     linear_extrude(z) offset(r=r) square([w-2*r,h-2*r],center=true);
 }
 module through(p,z,h,d=screw_hole_d){at(p,z) cylinder(d=d,h=h);}
-// Build the three driver wells from the bed; no suspended first ring under the deck.
-module lid_foot(i){
-    at(fasteners[i],0) intersection(){
-        cylinder(r=4.5,h=lid_head_z+eps);
-        // The front well faces the pack: retain a 0.8 mm land around the Ø6.8 bore.
-        translate([-5,-5,0]) cube([10,i==0?9.2:10,lid_head_z+eps]);
+module upper_outline(inset=0){
+    offset(r=2) offset(delta=-2) intersection(){
+        circle(r=body_r-inset);
+        rotate(key_chord_angle)
+            translate([-body_r-1,-body_r-1]) square([body_r+1+key_chord-inset,2*body_r+2]);
+    }
+}
+module upper_slice(z,inset=0,h=eps){
+    translate([0,0,z]) linear_extrude(h) upper_outline(inset);
+}
+module lid_bearing_land(p){
+    // Add bearing thickness on the inside, never a projecting sleeve beneath the divider.
+    // Overlap the relief cutter in XY and Z without moving its bearing plane.
+    at(p+[sign(p.x)*2.7,0],deck+2.4-eps)
+        rounded(13.6,10,1.4,lid_head_depth+2*eps);
+}
+module boss_envelope(extra=0){
+    cylinder(r=case_r-1-lid_boss_slip+extra,h=rim+panel_base+eps);
+}
+module post_profile(i,extra=0){
+    intersection(){
+        boss_envelope(extra);
+        at(fasteners[i],lid_mouth_z) cylinder(r=lid_boss_r+extra,h=rim+panel_base-lid_mouth_z+eps);
     }
 }
 module lid_body_cut(i){
     p=fasteners[i];
-    through(p,-eps,lid_head_z+eps,lid_access_d);
-    through(p,lid_head_z-eps,2.4+2*eps);
-    // A local straight flute rather than thinning the entire shell.
+    through(p,-eps,lid_head_z+eps,lid_head_d);
+    // Open the lower edge where the curved foot would otherwise leave a
+    // paper-thin skin in front of the straight tool path.
+    rotate(atan2(p.y,p.x)) hull(){
+        translate([norm(p),0,-eps]) rounded(16,lid_head_d,1.4,eps);
+        translate([norm(p),0,deck-3]) cylinder(d=lid_head_d,h=eps);
+    }
+    through(p,lid_head_z-eps,lid_flange_z-lid_head_z+2*eps);
     intersection(){
-        cylinder(r=lid_boss_limit+lid_boss_slip,h=rim+eps);
-        at(p,deck+2.4) cylinder(r=lid_boss_r+lid_boss_slip,h=rim-deck);
+        boss_envelope(lid_boss_slip);
+        at(p,lid_flange_z) cylinder(r=lid_boss_r+lid_boss_slip,h=rim-lid_flange_z);
     }
 }
 module lid_insert(i){
-    translate([0,0,-rim]) intersection(){
-        cylinder(r=lid_boss_limit,h=rim+eps);
-        at(fasteners[i],lid_mouth_z) cylinder(r=lid_boss_r,h=rim-lid_mouth_z+eps);
+    translate([0,0,-rim]) difference(){
+        post_profile(i);
+        translate([-post_inner_x,-body_r,0]) cube([2*post_inner_x,2*body_r,2*rim]);
     }
 }
 module nut_socket(){
@@ -103,121 +142,154 @@ module pillar(p,top,base,r=4.2) {
         translate([0,0,top-base]) rotate([180,0,0]) nut_socket();
     }
 }
-// Carry the flower's width down to the table instead of resting on a narrow
-// decorative foot. The shallow lower chamfer relieves the first layer.
+function foot_r(z)=case_r-1.7*(1-sin(90*min(z/13,1)));
+module pack_sweep(h,extra=0){
+    translate([0,battery_offset,0]) rounded(48.6+2*extra,64.1+2*extra,2+extra,h);
+}
+module foot_profile(z,inset){
+    translate([0,0,z]) linear_extrude(eps) offset(delta=-inset) hull(){
+        circle(r=foot_r(z));
+        translate([0,battery_offset]) offset(r=3.35) square([44.6,60.1],center=true);
+    }
+}
 module pot_loft(inset=0){
-    r=body_r-inset;
-    rotate_extrude() polygon([[0,-inset*.02],[r-.4,-inset*.02],
-                              [r,.4],[r,deck+.15],[0,deck+.15]]);
+    for(i=[0:9]) hull(){
+        foot_profile(i*1.3-inset*.02,inset);
+        foot_profile((i+1)*1.3,inset);
+    }
+    translate([0,0,13]) cylinder(r=case_r-inset,h=deck+.15-13);
 }
 module pot_foot(){
     difference(){
         pot_loft();
-        pot_loft(2.2);
+        difference(){
+            pot_loft(2.2);
+            // Do not hollow behind the clipped front skin: keep a full ligament.
+            translate([-body_r,-2*body_r,-1])
+                cube([2*body_r,2*body_r-key_chord+case_inset+1.6,deck+2]);
+        }
         // Keep the rectangular tolerance envelope at the front corners, even
         // where the curved profile blends into the cylindrical upper deck.
-        translate([-24.6,-32.35,-eps]) cube([49.2,64.7,deck+eps]);
+        translate([0,0,-eps]) pack_sweep(deck+eps);
         // Full-width, straight rear cover exit; no sill at tabletop level.
         translate([-(pack.y+3.4)/2,0,-eps]) cube([pack.y+3.4,body_r+2,deck+eps]);
     }
 }
-wire_slot=[-37.7,5];
+wire_slot=[-36.6,5];
 usb_z=pcb_z+1.6+1.65; // J8 centre, not the native receptacle on the C3 mezzanine
 panel_face=board_shift+usb_face;
-usb_port=[12.2,7.8]; // the plug overmould stops outside, not inside a tunnel
-module port_frame(){children();} // external mating direction = rear (+Y)
-module port_slice(radius,w,h,depth) {
-    translate([0,radius,usb_z]) rotate([90,0,0]) rounded(w,h,1.9,depth);
-}
+usb_slot_half=8.4;
+usb_slot_floor=pcb_z-.6;
+usb_cheek_top=joint_z-skirt_drop-.35;
 module usb_passage(){
-    // Drop the assembled tongue and connector straight down with the lid off.
-    translate([-8.4,body_r-5,pcb_z-.6]) cube([16.8,9,rim-pcb_z+1]);
+    // An open-top U seat lets the whole soldered carrier drop in vertically.
+    translate([-usb_slot_half,body_r-5,usb_slot_floor])
+        cube([2*usb_slot_half,9,rim-pcb_z+1]);
 }
-module body() {
+module body(){
+    difference(){
+        union(){
+            intersection(){
+                upper_slice(0,case_inset,joint_z+eps);
+                body_solid();
+            }
+            usb_landing();
+        }
+        usb_passage();
+    }
+}
+module body_solid() {
     difference(){
         union(){
             difference(){
-                translate([0,0,deck]) cylinder(r=body_r,h=rim-deck);
-                translate([0,0,deck+2.4]) cylinder(r=body_r-wall,h=rim);
+                upper_slice(deck,case_inset,joint_z-deck);
+                upper_slice(deck+2.4,case_inset+case_wall,joint_z-deck-2.4+eps);
             }
             pot_foot();
             for(p=holes) pillar(p,pcb_z,deck+2.39);
-            for(i=[0:2]) lid_foot(i);
+            for(p=fasteners) lid_bearing_land(p);
         }
         // Battery wire feeds through the deck beside the glued box.
         at(wire_slot,deck-.1) rounded(4,8,1.6,3);
         at(wire_slot+[.6,7.5],deck-.1) rounded(4,2.4,1,3);
-        usb_passage();
-        for(i=[0:2]) lid_body_cut(i);
+        for(i=lid_indices) lid_body_cut(i);
     }
 }
-module usb_bezel(){
-    // This integral lid skirt closes the insertion notch above the lower USB port.
+module usb_landing(){
+    // A wide, load-bearing surround in the body, with a planar outer datum
+    // at the receptacle mouth. Both cheeks start at the solid divider.
+    hull(){
+        translate([0,panel_face,deck+1.6]) linear_extrude(eps)
+            polygon([[-13,-6.8],[13,-6.8],[13,-2.0],[-13,-2.0]]);
+        translate([0,panel_face,usb_slot_floor-2.0]) linear_extrude(usb_cheek_top-usb_slot_floor+2.0)
+            polygon([[-14,-5],[14,-5],[14,-2.1],[12.2,0],[-12.2,0],[-14,-2.1]]);
+    }
+}
+module key_tray(z,h,border=0){
+    at(on_board(key)+[0,-12.75],z) rounded(22.8+2*border,48.5+2*border,3+border,h);
+}
+module cover_shell(){
     difference(){
-        intersection(){
-            translate([-8.05,body_r-2.4,pcb_z-.25-rim]) cube([16.1,2.4,rim-pcb_z+.4]);
-            cylinder(r=body_r,h=2*rim,center=true);
+        union(){
+            upper_slice(joint,0,panel_top-joint-.45+eps);
+            hull(){
+                upper_slice(panel_top-.45,0);
+                upper_slice(panel_top-eps,.45);
+            }
         }
-        translate([0,0,-rim]){
-            port_slice(body_r+1,usb_port.x,usb_port.y,5);
-            translate([-7,body_r-4,pcb_z-.55]) cube([14,6,2.7]);
+        difference(){
+            upper_slice(joint-eps,wall,panel_base-joint+eps);
+            key_tray(joint-2*eps,panel_base-joint+3*eps,.45);
         }
     }
 }
-module key_recess(width,delta=0){
-    intersection(){
-        rounded(width,width,2.8,delta+eps);
-        // Stop the ramp before the speaker's west wall and the C3 housing.
-        translate([-30,-30,-eps]) cube([41.3,41.65,delta+3*eps]);
-    }
-}
-module dished_key(cut=false){
-    at(on_board(key),0){
-        h=cut?key_lip:key_lip-1.6;
+module cover_skirt(){
+    bottom=joint-skirt_drop;
+    lead=.15;
+    difference(){
+        union(){
+            upper_slice(bottom+lead,0,skirt_drop-lead+eps);
+            hull(){
+                upper_slice(bottom,lead);
+                upper_slice(bottom+lead);
+            }
+        }
+        upper_slice(bottom-eps,skirt_wall,skirt_drop+3*eps);
         hull(){
-            translate([0,0,h]) rounded(cut?22.2:23.4,cut?22.2:23.4,.75,eps);
-            translate([0,0,cut?panel:0]) key_recess(cut?26.4:28.4,.15);
+            upper_slice(bottom-eps,skirt_wall-.12);
+            upper_slice(bottom+.60,skirt_wall);
         }
-        if(cut) translate([0,0,panel-eps]) key_recess(26.4,9);
     }
 }
-module speaker_plenum(outer=false){
-    at(speaker_at,0) hull(){
-        translate([0,0,outer?0:seat-eps])
-            rounded(outer?34.4:27,outer?24.4:17,2,outer?seat+1.5:eps);
-        translate([0,0,horn_mount-(outer?1.5:eps)])
-            cylinder(r=outer?11.2:8.5,h=outer?1.5:2*eps);
+module speaker_plenum(){
+    hull(){
+        at(speaker_at,seat-eps) rounded(27,17,2,eps);
+        at(voice,horn_mount-eps) cylinder(r=8.5*horn_scale,h=2*eps);
+    }
+}
+module shared_hood(){
+    bevel=.65;
+    at(hood_center,panel_top-eps) rounded(hood_size.x,hood_size.y,3.5,hood_top-panel_top-bevel+2*eps);
+    hull(){
+        at(hood_center,hood_top-bevel) rounded(hood_size.x,hood_size.y,3.5,eps);
+        at(hood_center,hood_top-eps) rounded(hood_size.x-2*bevel,hood_size.y-2*bevel,3.5-bevel,eps);
     }
 }
 module face(){
     difference(){
         union(){
-            rotate_extrude() polygon([[0,0],[body_r,0],[body_r,panel-.45],
-                                      [body_r-.45,panel],[0,panel]]);
-            for(i=[0:2]) lid_insert(i);
-            for(a=[43,125,230]) rotate([0,0,a-12]) rotate_extrude(angle=24)
-                polygon([[body_r-wall-lid_gap-1.6,-guide_depth],[body_r-wall-lid_gap-.4,-guide_depth],
-                         [body_r-wall-lid_gap,-guide_depth+.5],[body_r-wall-lid_gap,eps],
-                         [body_r-wall-lid_gap-1.6,eps]]);
-            usb_bezel();
-            intersection(){
-                dished_key();
-                translate([0,0,-4]) cylinder(r=body_r-wall-lid_gap,h=4+eps);
+            cover_shell();
+            cover_skirt();
+            // The ring seats on the smaller body without filling the outer slip gap.
+            difference(){
+                upper_slice(joint,case_inset,1.05);
+                upper_slice(joint-eps,case_inset+case_wall,1.05+2*eps);
             }
-            speaker_plenum(true);
-            at(amp_at,0) hull(){
-                rounded(26.5,27.5,3,1);
-                translate([0,0,amp_clear_z]) rounded(25.5,26.5,2.4,panel);
-            }
-            at(c3_at+[0,1.2],0) hull(){
-                rounded(25,33,3,1);
-                translate([0,0,5]) rounded(23.8,31,2.2,panel);
-            }
-            at(voice,horn_mount-.1) difference(){cylinder(r=11.4,h=2);cylinder(r=9.1,h=2.1);}
-            at(on_board(mic),0) cylinder(d1=23,d2=21,h=2.1+panel);
+            for(i=lid_indices) lid_insert(i);
+            shared_hood();
+            at(speaker_at,seat-3) rounded(34.4,24.4,2,3+eps);
         }
-        at(amp_at,-eps) rounded(22.8,23.8,1.4,amp_clear_z+eps);
-        at(c3_at+[0,1.2],-eps) rounded(20.8,28.5,1.1,5+eps);
+        at(amp_port,-eps) rounded(10.2,12.6,1.4,amp_port_roof+eps);
         at(speaker_at,-eps) {
             w=speaker.x+2*speaker_gap; h=speaker.y+2*speaker_gap;
             // Clear the complete insertion path, including the underside of
@@ -226,22 +298,31 @@ module face(){
             hull(){translate([0,0,-4]) rounded(w+1.6,h+1.6,1.4,eps); translate([0,0,1.2]) rounded(w,h,1,eps);}
         }
         speaker_plenum();
-        at(voice,horn_mount-eps) cylinder(d=17,h=2.4);
-        at(voice,horn_mount) cylinder(d=18.2,h=3.1);
-        at(voice,horn_mount-eps) rotate([0,0,horn_yaw])
-            translate([-1.5,8,0]) cube([3,2.65,3]);
-        dished_key(true);
-        at(on_board(key),key_lip-2) rounded(20.8,20.8,1.8,16);
-        at(on_board(mic),-eps) cylinder(d=18,h=2.1+eps);
-        through(on_board(mic),0,2.1+panel+eps,3.4);
-        through(on_board(boot),-eps,31,3.8);
-        for(i=[0:2]) lid_insert_cut(i);
+        socket_d=horn_od*horn_scale+.6;
+        at(voice,horn_mount-eps) cylinder(d=17*horn_scale,h=2.4*horn_scale);
+        at(voice,horn_mount) cylinder(d=socket_d,h=horn_spigot*horn_scale+.1);
+        // The socket stays at the low shoulder; the chamfer above it surrounds the horn neck.
+        flare_z=horn_mount+(horn_spigot-.05)*horn_scale;
+        at(voice,flare_z) cylinder(d1=socket_d,d2=25*horn_scale,h=hood_top-flare_z+eps);
+        at(voice,horn_mount-horn_key_drop) rotate([0,0,horn_yaw])
+            translate([-1.3*horn_scale-.2,8*horn_scale,0])
+                // Open the keyway all the way up; the flare hides it at the hood surface.
+                cube([2.6*horn_scale+.4,2.25*horn_scale+.4,hood_top-horn_mount+horn_key_drop+eps]);
+        key_tray(key_lip,panel_top-key_lip+eps);
+        at(on_board(key),key_lip-panel-eps) rounded(20.8,20.8,1.8,16);
+        through(on_board(mic),panel_base-eps,panel+2*eps,3.4);
+        for(i=lid_indices) lid_insert_cut(i);
     }
 }
 // The circular spigot stays vertical; the bend points toward the listener (-Y).
 horn_steps=78; horn_sides=192; horn_roll_steps=12;
 horn_spigot=3; horn_od=17.6; horn_neck_wall=1.55;
 horn_petal_wall=1.8; horn_lip_d=2.7;
+horn_open_angle=75;
+horn_phase=30;
+horn_valley=36.7;
+horn_wave=3.0;
+horn_lead=2.2;
 function horn_ease(t)=let(u=max(0,min(1,t))) u*u*(3-2*u);
 function horn_wall(t)=horn_neck_wall+(horn_petal_wall-horn_neck_wall)*horn_ease(t/.4)
                       +(horn_lip_d-horn_petal_wall)*horn_ease((t-.65)/.35);
@@ -249,7 +330,7 @@ function horn_unit(v)=v/norm(v);
 // t is distance along the duct, not a Bezier parameter. Integrate its unit
 // tangent (four-point Gauss quadrature); curvature relaxes as the bell widens.
 horn_arc=68.5;
-function horn_dir(t)=let(b=81*(t+.48*t*(1-t))) [0,-sin(b),cos(b)];
+function horn_dir(t)=let(b=horn_open_angle*(t+.48*t*(1-t))) [0,-sin(b),cos(b)];
 function horn_center(t)=[0,0,horn_spigot]+horn_arc*t*(
     .1739274226*(horn_dir(.0694318442*t)+horn_dir(.9305681558*t))+
     .3260725774*(horn_dir(.3300094782*t)+horn_dir(.6699905218*t)));
@@ -260,9 +341,9 @@ function horn_rise(t)=let(s=horn_arc*t, blend=2.4)
 function horn_station(i)=i/horn_steps;
 function horn_section(t)=
     let(v=horn_dir(t), base=(horn_od-horn_neck_wall)/2, f=horn_rise(t)/horn_rise(1))
-    [horn_center(t),v,[0,v.z,-v.y],base+(35.5-base)*f,8.5*f,3.6*t*t];
+    [horn_center(t),v,[0,v.z,-v.y],base+(horn_valley-base)*f,horn_wave*f,horn_lead*t*t];
 function horn_surface(s,a)=
-    let(k=(1-cos(6*a))/2, bloom=k+.32*k*(1-k), r=s[3]+s[4]*bloom)
+    let(k=(1-cos(6*(a-horn_phase)))/2, bloom=k+.32*k*(1-k), r=s[3]+s[4]*bloom)
     s[0]+[r*cos(a),0,0]+s[2]*(r*sin(a))+s[1]*(s[5]*(bloom-.5));
 function horn_band(t)=
     let(s=horn_section(t), lo=horn_section(max(0,t-.0001)), hi=horn_section(min(1,t+.0001)))
@@ -274,6 +355,15 @@ function horn_band(t)=
 // one skin into the other over a semicircle, leaving the entire opening empty.
 function horn_ring(band,d,angle,dz=0)=
     [for(v=band) v[0]+d/2*(v[1]*cos(angle)+v[2]*sin(angle))+[0,0,dz]];
+module bow_ear(){
+    hull(){
+        translate([10.7,-1.05,9.8]) scale([1.5,2.5,1.75]) sphere(1,$fn=32);
+        translate([14,-1,13.2]) scale([2.35,3.0,4.0]) sphere(1,$fn=36);
+        translate([23.2,-1.3,14.4]) rotate([0,-19,0])
+            scale([8.1,4,7.45]) sphere(1,$fn=48);
+        translate([31.4,-1.8,18]) scale([3.2,2.2,3.1]) sphere(1,$fn=40);
+    }
+}
 module horn(){
     bands=[for(i=[0:horn_steps]) horn_band(horn_station(i))];
     loops=concat([horn_ring(bands[0],horn_neck_wall,0,-horn_spigot)],
@@ -281,7 +371,7 @@ module horn(){
         [for(i=[1:horn_roll_steps-1]) horn_ring(bands[horn_steps],horn_lip_d,180*i/horn_roll_steps)],
         [for(i=[horn_steps:-1:0]) horn_ring(bands[i],horn_wall(horn_station(i)),180)],
         [horn_ring(bands[0],horn_neck_wall,180,-horn_spigot)]);
-    union(){
+    scale([horn_scale,horn_scale,horn_scale]) union(){
       polyhedron(points=[for(r=loops) each r],
         faces=[for(i=[0:len(loops)-1],j=[0:horn_sides-1])
             let(k=(i+1)%len(loops),h=(j+1)%horn_sides,
@@ -289,6 +379,8 @@ module horn(){
             each [[a,d,c],[a,c,b]]],convexity=12);
       // Root overlaps the spigot by 0.25 at centre and >=0.20 across its central 1.7.
       translate([-1.3,8.55,0]) cube([2.6,1.7,1.55]);
+      bow_ear();
+      mirror([1,0,0]) bow_ear();
     }
 }
 module cap_envelope(){
@@ -300,7 +392,7 @@ module speaker_example(){
     color([.29,.29,.28]) at(speaker_at,-.02) rounded(24,15,6,.05);
 }
 module battery(slide=0){
-    rotate([0,0,-90]){
+    translate([0,battery_offset,0]) rotate([0,0,-90]){
         color(dark) translate([0,0,deck-pack.z-.6]) rounded(pack.x,pack.y,2,pack.z);
         color([.27,.25,.23]) translate([-slide,0,deck-pack.z-.9]) rounded(pack.x-2,pack.y-2,2,.4);
         color([.35,.34,.31]) at([pack.x*.35-slide,0],deck-pack.z-1.3) cube([4,8,1],center=true);
@@ -311,22 +403,25 @@ module electronics(){
         linear_extrude(1.6) polygon(board_outline);
         for(p=board_holes) through(p,-.1,2);
     }
-    for(b=[concat(c3_at,[18,23.5]),concat(amp_at,[20,21]),concat(tf_at,[18.5,18.5])]){
+    for(b=[concat(c3_at,[18,23.5]),concat(amp_at,[20,18.5]),concat(tf_at,[18.5,18.5])]){
         color([.12,.35,.44]) at([b.x,b.y],10.1) rounded(b[2],b[3],1,1.6);
     }
     for(row=[pads_J1,pads_J2,pads_J3,pads_J4,pads_J6,pads_J7])
         at((row[0]+row[len(row)-1])/2,1.6+4.25) color(dark)
             cube([2.6+abs(row[0].x-row[len(row)-1].x),2.6+abs(row[0].y-row[len(row)-1].y),8.5],center=true);
-    color([.60,.65,.66]) at(c3_at+[0,10.25],12.6) cube([9,7,3.4],center=true);
-    color(pale) at(boot,12.4) cylinder(d=2.3,h=.9);
-    // Indicative terminal and white plug; fit checks use the entire amp footprint at max height.
-    color([.23,.38,.55]) at(amp_at+[-5,4.6],11.7) rounded(7,9,1,7.5);
-    color(pale) at(amp_at+[-5,-5.4],11.7) rounded(6,7,1,6.2);
+    color([.60,.65,.66]) at(c3_at+[0,9.25],11.7) rounded(9,8,.65,3.4);
+    for(x=[-5.2,5.2]) color(pale) at(c3_at+[x,1.3],11.7) rounded(4,5,.65,2.4);
+    color([.67,.24,.21]) at(c3_at+[0,-10.65],11.7) rounded(7,1.9,.2,1.8);
+    color(pale) at(amp_port,11.7) rounded(5.5,6.6,.6,6.2);
     // The V474 pins project from its metal-slot side: white pin labels face up.
     color([.65,.65,.62]) at(tf_at+[4.5,0],9.2) cube([16,14.5,1.8],center=true);
     color(pale) at(tf_at+[-2,0],11.72) linear_extrude(.12) text("V474",size=1.6);
-    color([.18,.31,.35]) at(mic,10.1) cylinder(d=16,h=1.6);
-    color(brass) at(mic,11.7) cylinder(d=4,h=1.2);
+    color([.18,.31,.35]) at(mic,10.1) difference(){
+        cylinder(d=14,h=1);
+        cylinder(d=1.3,h=1.1);
+    }
+    for(p=concat(pads_J6,pads_J7))
+        color([.65,.67,.67]) at(p,11.1) cylinder(d1=1.6,d2=.5,h=2.5);
     color(dark) at(key,1.6) rounded(15.6,15.6,1,11.5);
     color(dark) at(pcb_U2,2.65) cube([3,3,2.1],center=true);
     color([.65,.68,.68]) at([0,usb_face-3.675],3.25) difference(){
@@ -334,29 +429,30 @@ module electronics(){
         translate([0,2,0]) cube([8.3,5,2.5],center=true);
     }
     for(p=[pcb_L1,pcb_L2]) color([.38,.39,.39]) at(p,3.1) cube([5.5,5.5,3],center=true);
-    color([.22,.25,.26]) at(pcb_C1+[1.25,0],1.6) cylinder(d=6.3,h=11.2);
 
-    // Two top screw heads; bare leads enter from +Y, never through the PCB.
-    color([.12,.45,.24]) at(pcb_J10+[-2.54,-.3],1.6) difference(){
-        rounded(10.16,9.8,.3,13.8);
-        for(x=[-2.54,2.54]){
-            translate([x,0,12.4]) cylinder(d=3.5,h=1.5);
-            translate([x,5,4.7]) rotate([90,0,0]) cylinder(d=3,h=4);
+    // Rotation follows the PCB: the two inlets face the left-hand wire slot.
+    at(pcb_J10,1.6) rotate([0,0,90]) translate([-2.84,-.5,0]){
+        color([.12,.45,.24]) difference(){
+            rounded(10.76,10,.3,14.07);
+            for(x=[-2.24,2.84]){
+                translate([x,1,12.67]) cylinder(d=3.5,h=1.5);
+                translate([x,5.1,4.7]) rotate([90,0,0]) cylinder(d=3,h=4);
+            }
         }
-    }
-    for(dx=[0,-5.08]) color([.66,.68,.67]) at(pcb_J10+[dx,-.3],14.1) difference(){
-        cylinder(d=3,h=.65); translate([-2,-.25,.25]) cube([4,.5,.5]);
+        for(x=[-2.24,2.84]) color([.66,.68,.67]) translate([x,1,12.77]) difference(){
+            cylinder(d=3,h=.65);
+            translate([-2,-.25,.25]) cube([4,.5,.5]);
+        }
     }
 }
 module harness(){
     for(i=[0:1]) {
-        x=-20-5.08*i;
+        terminal_y=pcb_J10.y-5.08*i;
         pts=[[-21,-31.25,deck-3],[-22.4-i*1.5,-32.1,deck-3],[-25.4-i*.9,-29,deck-3],[-32-i,-17,deck-2.8],
              [-28.6-i*1.4,-8,deck-2.4],[-29.6-i*1.4,-1,deck-2], // round the inboard side of L3's guard
              [wire_slot.x,wire_slot.y+i*2,deck-1.6],
-             [wire_slot.x,wire_slot.y+i*2,pcb_z+6.3],[-34.8-i*.8,14+i,pcb_z+6.3],
-             [-28.8-i,27+i,pcb_z+6.3],concat(on_board([x,24.5+i*.8]),[pcb_z+6.3]),
-             concat(on_board([x,17.3]),[pcb_z+6.3])];
+             [wire_slot.x,wire_slot.y+i*2,pcb_z+6.3],[-33.8-i*.7,terminal_y-2.5,pcb_z+6.3],
+             [-31.3-i*.5,terminal_y,pcb_z+6.3],[pcb_J10.x-4.45,terminal_y,pcb_z+6.3]];
         color(i?dark:[.8,.12,.08]) for(j=[1:len(pts)-1]) hull(){
             translate(pts[j-1]) sphere(d=1.4,$fn=14);
             translate(pts[j]) sphere(d=1.4,$fn=14);
@@ -378,7 +474,7 @@ module assembly(gap=0){
 }
 module sound_half(){intersection(){children(); translate([-90,-80,-10]) cube([voice.x+90,160,210]);}}
 module usb_example(){
-    port_frame() translate([0,board_shift+usb_face,usb_z]){
+    translate([0,panel_face,usb_z]){
         color([.72,.75,.73]) translate([0,-3.1,0]) cube([8.3,6.6,2.5],center=true);
         color(dark) translate([0,7.7,0]) cube([13,15,7],center=true);
         color(dark) translate([0,36,0]) rotate([90,0,0]) cylinder(d=5,h=22);
@@ -392,7 +488,7 @@ module guide_marks(points,top,prefix,col){
         at(p*(prefix=="H"?.69:.76),top+.5){
             color([.96,.91,.79]) rounded(7.3,4.8,1,.28);
             translate([0,0,.29]) color(dark) linear_extrude(.25)
-                text(str(prefix,i+1),size=3.1,halign="center",valign="center",font="Liberation Sans:style=Bold");
+                text(str(prefix,i+(prefix=="L"?2:1)),size=3.1,halign="center",valign="center",font="Liberation Sans:style=Bold");
         }
     }
 }
@@ -432,7 +528,10 @@ else if(part=="key-service"){
 }
 else if(part=="usb-service"){
     color(green) shown_body(); board_pose(pcb_z) electronics();
-    color(pale) translate([0,0,rim]) usb_bezel();
+    color(pale) intersection(){
+        translate([0,0,rim]) shown_lid();
+        translate([-20,panel_face-6,usb_z]) cube([40,8,joint_z-usb_z+2]);
+    }
     usb_example();
 }
 else if(part=="screw-map"){
@@ -442,7 +541,7 @@ else if(part=="screw-map"){
             guide_marks(holes,pcb_z,"H",[0,.30,.24]);
         }else{
             rotate([180,0,0]) {color(pale) render() shown_body(); battery();}
-            guide_marks([for(p=fasteners) [p.x,-p.y]],0,"L",[.66,.20,.02]);
+            guide_marks([for(p=fasteners) [p.x,-p.y]],-deck,"L",[.66,.20,.02]);
         }
         at([0,body_r+15],0) color(dark) linear_extrude(.35)
             text(i?"LID: FROM BELOW":"PCB: FROM ABOVE",size=4,halign="center",font="Liberation Sans:style=Bold");

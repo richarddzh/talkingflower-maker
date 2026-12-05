@@ -1,0 +1,30 @@
+[     301ms] [LOG] Sun Nov 29 2026 17:30:50 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[     326ms] [INFO] Images loaded lazily and replaced with placeholders. Load events are deferred. See https://go.microsoft.com/fwlink/?linkid=2048113 @ https://www.jlc-3dp.cn/placeOrder:27
+[     613ms] [ERROR] 请设置上传 url 地址 @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/2117-3211392c4720095a.js:1
+[     867ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://www.jlc-3dp.cn/3dpportal/login/queryLoginUser?_t=1795944650318:1
+[    1002ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[    1002ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[  125052ms] [LOG] [表处] 价格请求 [Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  127422ms] [LOG] [表处] 价格返回 [Object, Object] respHasSurfaceList: [false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  129452ms] [LOG] [表处] 价格请求 [Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  145366ms] [LOG] [表处] 价格返回 [Object, Object] respHasSurfaceList: [false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  185686ms] [LOG] [表处] 价格请求 [Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  185961ms] [LOG] [表处] 价格返回 [Object, Object] respHasSurfaceList: [false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  186681ms] [LOG] [表处] 价格请求 [Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  186887ms] [LOG] [表处] 价格返回 [Object, Object] respHasSurfaceList: [false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  189167ms] [LOG] [表处] 价格请求 [Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  189390ms] [LOG] [表处] 价格返回 [Object, Object] respHasSurfaceList: [false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  189506ms] [LOG] [表处] 价格请求 [Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  189711ms] [LOG] [表处] 价格返回 [Object, Object] respHasSurfaceList: [false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  835806ms] [LOG] [表处] 价格请求 [Object, Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  836120ms] [LOG] [表处] 价格返回 [Object, Object, Object] respHasSurfaceList: [false, false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  836346ms] [LOG] [表处] 价格请求 [Object, Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  836688ms] [LOG] [表处] 价格返回 [Object, Object, Object] respHasSurfaceList: [false, false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  836933ms] [LOG] [表处] 价格请求 [Object, Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  837244ms] [LOG] [表处] 价格返回 [Object, Object, Object] respHasSurfaceList: [false, false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  837537ms] [LOG] [表处] 价格请求 [Object, Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  837821ms] [LOG] [表处] 价格返回 [Object, Object, Object] respHasSurfaceList: [false, false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  839305ms] [LOG] [表处] 价格请求 [Object, Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  839610ms] [LOG] [表处] 价格返回 [Object, Object, Object] respHasSurfaceList: [false, false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  841321ms] [LOG] [表处] 价格请求 [Object, Object, Object] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1
+[  841755ms] [LOG] [表处] 价格返回 [Object, Object, Object] respHasSurfaceList: [false, false, false] @ https://static.jlc-3dp.cn/web/portal/prod/_next/static/chunks/9366-36ac0355a0d6224d.js:1

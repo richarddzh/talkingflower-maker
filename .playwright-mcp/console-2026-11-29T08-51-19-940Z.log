@@ -1,0 +1,26 @@
+[      89ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[     339ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_CLOSED @ https://hm.baidu.com/hm.js?fd32df1c0976b3b5c48e7972938e570a:1
+[    1097ms] [ERROR] Failed to load resource: the server responded with a status of 401 () @ https://pcb.jlc.com/api/integrated/customerInfoWeb/getCustomerToOrder?_t=1795942280688:1
+[    1477ms] ue
+[    1515ms] [LOG] Sun Nov 29 2026 16:51:21 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[    1905ms] [LOG] Sun Nov 29 2026 16:51:21 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[    2256ms] [INFO] [Monitor] iframeVid 初始扫描:改写 1/1 个 iframe src @ https://static.jlc.com/js/fe-monitor/prod/1.3.5/monitor.js:1
+[    2463ms] [LOG] Sun Nov 29 2026 16:51:22 GMT+0800 (中国标准时间) @ https://o.alicdn.com/frontend-lib/common-lib/jquery.min.js:1
+[    2745ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_CLOSED @ https://hm.baidu.com/hm.js?2c39bff195277b6ae5c091fa1a0539c9:1
+[    2745ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_CLOSED @ https://hm.baidu.com/hm.js?fd32df1c0976b3b5c48e7972938e570a:1
+[    3034ms] [LOG] [AiServiceControl] Initializing... @ https://static.jlc.com/web/integrated/prod/_nuxt/static/js/da047206572aa7792ff5.js:1
+[    3034ms] [LOG] [AiServiceControl] Initializing... @ https://static.jlc.com/web/integrated/prod/_nuxt/static/js/da047206572aa7792ff5.js:1
+[    3034ms] [LOG] [AiServiceControl] Initializing... @ https://static.jlc.com/web/integrated/prod/_nuxt/static/js/da047206572aa7792ff5.js:1
+[    3072ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_CLOSED @ https://hm.baidu.com/hm.js?2c39bff195277b6ae5c091fa1a0539c9:1
+[    3072ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_CLOSED @ https://hm.baidu.com/hm.js?fd32df1c0976b3b5c48e7972938e570a:1
+[   30829ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[  808136ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[  897738ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[  955192ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[  996949ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[ 1046213ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[ 1091511ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[ 1123191ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[ 1180719ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[ 1310320ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1
+[ 1380357ms] [ERROR] Failed to load resource: the server responded with a status of 405 () @ https://datasink.jlc.com/datacollect/dataAccess/logs:1

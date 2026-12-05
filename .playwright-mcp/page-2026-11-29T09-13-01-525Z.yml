@@ -1,0 +1,1295 @@
+- generic [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - generic [ref=f4e3]:
+      - generic [ref=f4e4]:
+        - heading [level=1] [ref=f4e5]:
+          - generic [ref=f4e6]:
+            - link "PCB在线下单平台" [ref=f4e7] [cursor=pointer]:
+              - /url: /?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+            - generic [ref=f4e8]:
+              - button "设置下单默认工艺 " [ref=f4e9] [cursor=pointer]:
+                - generic [ref=f4e10]:
+                  - text: 设置下单默认工艺
+                  - generic [ref=f4e11]: 
+              - link "下单前技术员必看" [ref=f4e13] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_112.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+              - link "下单员必看" [ref=f4e17] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_111.html?jspm=pcb.po.ordr&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+              - link "PCB工艺参数" [ref=f4e21] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/vtechnology.html?active=pcb&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+            - link [ref=f4e24] [cursor=pointer]:
+              - /url: javascript:void(0)
+          - generic [ref=f4e26]:
+            - textbox "请输入关键词搜索" [ref=f4e27]
+            - img [aria-hidden] [ref=f4e28] [cursor=pointer]
+        - generic [ref=f4e30]:
+          - generic [ref=f4e32]:
+            - generic [ref=f4e33] [cursor=pointer]:
+              - generic [ref=f4e34]: 
+              - generic [ref=f4e37]: 基本信息
+            - generic [ref=f4e40] [cursor=pointer]: PCB工艺
+            - generic [ref=f4e47] [cursor=pointer]: 个性化服务
+            - generic [ref=f4e2108] [cursor=pointer]:
+              - generic [ref=f4e2109]: 
+              - generic [ref=f4e2112]: 交期
+            - generic [ref=f4e54] [cursor=pointer]: SMT贴片激光钢网
+            - generic [ref=f4e61] [cursor=pointer]: 开票/支付
+            - generic [ref=f4e68] [cursor=pointer]: 发货/快递
+          - generic [ref=f4e74]:
+            - generic [ref=f4e78]:
+              - heading "基本信息" [level=2] [ref=f4e79] [cursor=pointer]
+              - generic [ref=f4e80]:
+                - generic [ref=f4e82]:
+                  - generic [ref=f4e83]:
+                    - text: 板材类别
+                    - generic [ref=f4e89]:
+                      - generic [ref=f4e90] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e93]:
+                    - button "FPC软板" [ref=f4e94] [cursor=pointer]:
+                      - link:
+                        - /url: javascript:void(0)
+                    - button "FR-4" [ref=f4e100] [cursor=pointer]
+                    - button "铝基板" [ref=f4e104] [cursor=pointer]
+                    - button "铜基板" [ref=f4e109] [cursor=pointer]
+                    - button "罗杰斯高频板" [ref=f4e118] [cursor=pointer]
+                    - button "铁氟龙高频板" [ref=f4e122] [cursor=pointer]
+                    - button "HDI盲埋孔板" [ref=f4e127] [cursor=pointer]
+                - generic [ref=f4e134]:
+                  - generic [ref=f4e135]:
+                    - text: 板子层数
+                    - generic [ref=f4e136]:
+                      - img [aria-hidden] [ref=f4e646] [cursor=pointer]
+                      - generic [ref=f4e140]:
+                        - generic [ref=f4e141] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e143]:
+                    - button "1" [ref=f4e144] [cursor=pointer]
+                    - button "2" [ref=f4e145] [cursor=pointer]
+                    - button "4" [ref=f4e148] [cursor=pointer]
+                    - generic [ref=f4e149]:
+                      - generic [ref=f4e150]: 高多层板
+                      - button "6" [ref=f4e153] [cursor=pointer]
+                      - button "8" [ref=f4e154] [cursor=pointer]
+                      - button "10" [ref=f4e155] [cursor=pointer]
+                      - button "12" [ref=f4e156] [cursor=pointer]
+                      - generic [ref=f4e499] [cursor=pointer]:
+                        - text: 更多层数
+                        - generic [ref=f4e500]: 
+                      - button "64" [ref=f4e501] [cursor=pointer]
+                - generic [ref=f4e161]:
+                  - generic [ref=f4e162]:
+                    - generic [ref=f4e163]: 板子尺寸
+                    - generic [ref=f4e167]:
+                      - generic [ref=f4e168] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e169]:
+                    - generic [ref=f4e171]:
+                      - textbox "CM" [ref=f4e172]:
+                        - /placeholder: 长
+                        - text: "7.06"
+                      - generic [ref=f4e173]: CM
+                    - generic [ref=f4e175]:
+                      - textbox "CM" [ref=f4e176]:
+                        - /placeholder: 宽
+                        - text: "5.98"
+                      - generic [ref=f4e177]: CM
+                - generic [ref=f4e179]:
+                  - generic [ref=f4e180]:
+                    - generic [ref=f4e181]: 板子数量
+                    - generic [ref=f4e185]:
+                      - generic [ref=f4e186] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e188]:
+                    - textbox "数量" [ref=f4e190] [cursor=pointer]: "5"
+                    - generic [ref=f4e1879]:
+                      - text: 样板
+                      - generic [ref=f4e1880]: 订单
+                - generic [ref=f4e649]:
+                  - generic [ref=f4e650]: HDI(盲埋孔)
+                  - generic [ref=f4e652]:
+                    - button "无" [ref=f4e654] [cursor=pointer]
+                    - button "一阶" [ref=f4e658] [cursor=pointer]
+                    - button "二阶" [disabled] [ref=f4e660]
+                    - button "三阶" [disabled] [ref=f4e662]
+                - generic [ref=f4e503]:
+                  - generic [ref=f4e504]:
+                    - text: 产品类型
+                    - generic [ref=f4e505]:
+                      - img [aria-hidden] [ref=f4e666] [cursor=pointer]
+                      - generic [ref=f4e509]:
+                        - generic [ref=f4e510] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e512]:
+                    - button "工业/消费/其他类电子产品" [ref=f4e513] [cursor=pointer]
+                    - button "航空" [ref=f4e516] [cursor=pointer]
+                    - button "医疗" [ref=f4e517] [cursor=pointer]
+                - generic [ref=f4e193]:
+                  - generic [ref=f4e194]:
+                    - text: 确认生产稿
+                    - generic [ref=f4e198]:
+                      - generic [ref=f4e199] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e201]:
+                    - button "需要（确认2次，收费3元)" [ref=f4e518] [cursor=pointer]
+                    - button "需要（确认多次，收费10元)" [ref=f4e519] [cursor=pointer]
+                    - button "不需要" [ref=f4e204] [cursor=pointer]
+                    - link "为什么官方推荐确认生产稿？" [ref=f4e205] [cursor=pointer]:
+                      - /url: https://www.jlc.com/portal/server_guide_114.html?jspm=pcb.po.core.cpg2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+              - img [aria-hidden] [ref=f4e207] [cursor=pointer]
+            - generic [ref=f4e210]:
+              - heading "PCB工艺" [level=2] [ref=f4e211] [cursor=pointer]
+              - generic [ref=f4e212]:
+                - generic [ref=f4e213]:
+                  - generic [ref=f4e214]:
+                    - text: 拼板款数
+                    - generic [ref=f4e215]:
+                      - img [aria-hidden] [ref=f4e671] [cursor=pointer]
+                      - generic [ref=f4e219]:
+                        - generic [ref=f4e220] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e221]:
+                    - generic [ref=f4e222]:
+                      - button "" [ref=f4e223]
+                      - button "" [ref=f4e225] [cursor=pointer]
+                      - spinbutton [ref=f4e228]: "1"
+                    - text: 请填写文件内有多少款不同的板子
+                - generic [ref=f4e1881]:
+                  - generic [ref=f4e1882]: 出货方式
+                  - generic [ref=f4e1884]:
+                    - button "单片" [ref=f4e1885] [cursor=pointer]
+                    - button "拼板" [ref=f4e1886] [cursor=pointer]
+                - generic [ref=f4e237]:
+                  - generic [ref=f4e1887]:
+                    - text: 成品板厚
+                    - generic [ref=f4e1888]:
+                      - img [aria-hidden] [ref=f4e1892] [cursor=pointer]
+                      - generic [ref=f4e1897]:
+                        - generic [ref=f4e1898] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e711]:
+                    - button "0.4" [disabled] [ref=f4e1899]
+                    - button "0.6" [ref=f4e1900] [cursor=pointer]
+                    - button "0.8" [ref=f4e1901] [cursor=pointer]
+                    - button "1.0" [ref=f4e1902] [cursor=pointer]
+                    - button "1.2" [ref=f4e1903] [cursor=pointer]
+                    - button "1.6" [ref=f4e1904] [cursor=pointer]
+                    - button "2.0" [ref=f4e1907] [cursor=pointer]
+                    - button "2.5" [ref=f4e1908] [cursor=pointer]
+                    - button "3.0" [ref=f4e1909] [cursor=pointer]
+                - generic [ref=f4e1910]:
+                  - generic [ref=f4e1911]:
+                    - text: 板材选项
+                    - generic [ref=f4e1915]:
+                      - generic [ref=f4e1916] [cursor=pointer]: 
+                      - text: 
+                  - table [ref=f4e1918]:
+                    - rowgroup [ref=f4e1919]:
+                      - row [ref=f4e1920]:
+                        - columnheader [ref=f4e1921]
+                        - columnheader "指定品牌" [ref=f4e1922]
+                        - columnheader "型号" [ref=f4e1923]
+                        - columnheader "TG值" [ref=f4e1924]
+                        - columnheader "阻燃性" [ref=f4e1925]
+                        - columnheader "加收价格" [ref=f4e1926]
+                    - rowgroup [ref=f4e1927]:
+                      - row [ref=f4e2115]:
+                        - cell [ref=f4e2116]:
+                          - generic [ref=f4e2118] [cursor=pointer]
+                        - cell "不指定 (真A级)" [ref=f4e2119]
+                        - cell "随机品牌" [ref=f4e2122]
+                        - cell "TG135" [ref=f4e2123]
+                        - cell "94V0" [ref=f4e2124]
+                        - cell "不加价" [ref=f4e2125]
+                      - row [ref=f4e2126]:
+                        - cell [ref=f4e2127]:
+                          - generic [ref=f4e2129] [cursor=pointer]
+                        - cell "不指定 (真A级)" [ref=f4e2130]
+                        - cell "随机品牌" [ref=f4e2133]
+                        - cell "TG155" [ref=f4e2134]
+                        - cell "94V0" [ref=f4e2135]
+                        - cell "起步价20+30元/m²" [ref=f4e2136]
+                      - row [ref=f4e2137]:
+                        - cell [ref=f4e2138]:
+                          - generic [ref=f4e2140] [cursor=pointer]
+                        - cell "KB (真A级)" [ref=f4e2141]
+                        - cell "KB6164(有水印)" [ref=f4e2144]
+                        - cell "TG135" [ref=f4e2145]
+                        - cell "94V0" [ref=f4e2146]
+                        - cell "起步价20+30元/m²" [ref=f4e2147]
+                      - row [ref=f4e2148]:
+                        - cell [ref=f4e2149]:
+                          - generic [ref=f4e2151] [cursor=pointer]
+                        - cell "KB (真A级)" [ref=f4e2152]
+                        - cell "KB-6165F(无水印)" [ref=f4e2155]
+                        - cell "TG155" [ref=f4e2156]
+                        - cell "94V0" [ref=f4e2157]
+                        - cell "起步价40+60元/m²" [ref=f4e2158]
+                      - row [ref=f4e2159]:
+                        - cell [ref=f4e2160]:
+                          - generic [ref=f4e2162] [cursor=pointer]
+                        - cell "台湾南亚 (真A级)" [ref=f4e2163]
+                        - cell "NP-140F(无水印)" [ref=f4e2166]
+                        - cell "TG140" [ref=f4e2167]
+                        - cell "94V0" [ref=f4e2168]
+                        - cell "起步价20+50元/m²" [ref=f4e2169]
+                      - row [ref=f4e2170]:
+                        - cell [ref=f4e2171]:
+                          - generic [ref=f4e2173] [cursor=pointer]
+                        - cell "台湾南亚 (真A级)" [ref=f4e2174]
+                        - cell "NP-155F(无水印)" [ref=f4e2177]
+                        - cell "TG155" [ref=f4e2178]
+                        - cell "94V0" [ref=f4e2179]
+                        - cell "起步价40+80元/m²" [ref=f4e2180]
+                - generic [ref=f4e1472]:
+                  - generic [ref=f4e1473]:
+                    - text: 外层铜厚
+                    - generic [ref=f4e1934]:
+                      - generic [ref=f4e1935] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e1480]:
+                    - button "1盎司" [ref=f4e1936] [cursor=pointer]
+                    - button "2盎司" [ref=f4e1939] [cursor=pointer]
+                - generic [ref=f4e261]:
+                  - generic [ref=f4e262]:
+                    - generic [ref=f4e1940]: 内层铜厚
+                    - generic [ref=f4e725]:
+                      - generic [ref=f4e726] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e269]:
+                    - button "0.5盎司" [ref=f4e1941] [cursor=pointer]
+                    - button "1盎司" [ref=f4e1944] [cursor=pointer]
+                    - button "2盎司" [ref=f4e1945] [cursor=pointer]
+                - generic [ref=f4e741]:
+                  - generic [ref=f4e742]:
+                    - text: 层压顺序
+                    - generic [ref=f4e746]:
+                      - generic [ref=f4e747] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e749]:
+                    - button "指定层压顺序" [ref=f4e1947] [cursor=pointer]
+                    - button "我的文件中已有层压顺序" [ref=f4e1949] [cursor=pointer]
+                    - button "我是采购我不清楚这个选项" [ref=f4e1951] [cursor=pointer]
+                - generic [ref=f4e285]:
+                  - generic [ref=f4e1952]:
+                    - text: 需要阻抗
+                    - generic [ref=f4e1956]:
+                      - generic [ref=f4e1957] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e1958]:
+                    - generic [ref=f4e1959]:
+                      - button "无要求（免费）" [ref=f4e1961] [cursor=pointer]
+                      - button "更多层压结构" [ref=f4e1962] [cursor=pointer]
+                    - paragraph [ref=f4e1963]:
+                      - link "阻抗计算神器" [ref=f4e1964] [cursor=pointer]:
+                        - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceCalculateNew?jspm=pcb.po.imp&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                - generic [ref=f4e1487]:
+                  - generic [ref=f4e1488]:
+                    - text: 阻抗管控
+                    - generic [ref=f4e1490]:
+                      - generic [ref=f4e1491] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e1493]:
+                    - generic [ref=f4e1494]:
+                      - button "无要求" [disabled] [ref=f4e1496]
+                      - button "+/-20%（免费）" [disabled] [ref=f4e1498]
+                      - button "+/-10%（小于50Ω±5Ω）" [disabled] [ref=f4e1500]
+                    - link "阻抗计算神器" [ref=f4e1502] [cursor=pointer]:
+                      - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceCalculateNew?jspm=pcb.po.imp&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                - generic [ref=f4e765]:
+                  - generic [ref=f4e766]:
+                    - text: 阻焊颜色
+                    - generic [ref=f4e767]:
+                      - img [aria-hidden] [ref=f4e771] [cursor=pointer]
+                      - generic [ref=f4e776]:
+                        - generic [ref=f4e777] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e779]:
+                    - button "绿色" [ref=f4e1965] [cursor=pointer]
+                    - button "红色" [ref=f4e1969] [cursor=pointer]
+                    - button "黄色" [ref=f4e1971] [cursor=pointer]
+                    - button "蓝色" [ref=f4e1973] [cursor=pointer]
+                    - button "白色" [ref=f4e1975] [cursor=pointer]
+                    - button "哑黑色" [ref=f4e1977] [cursor=pointer]
+                    - button "嘉立创紫" [ref=f4e1979] [cursor=pointer]
+                - generic [ref=f4e798]:
+                  - generic [ref=f4e799]:
+                    - text: 字符颜色
+                    - generic [ref=f4e1984]:
+                      - generic [ref=f4e1985] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e812]:
+                    - button "白色" [ref=f4e1986] [cursor=pointer]
+                    - button "深空蓝" [ref=f4e1991]
+                    - button "晚霞橙" [ref=f4e1994]
+                    - button "暮光紫" [ref=f4e1997]
+                    - button "曜日红" [ref=f4e2000]
+                - generic [ref=f4e850]:
+                  - generic [ref=f4e851]:
+                    - text: 阻焊覆盖
+                    - generic [ref=f4e853]:
+                      - img [aria-hidden] [ref=f4e857] [cursor=pointer]
+                      - generic [ref=f4e862]:
+                        - generic [ref=f4e863] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e864]:
+                    - generic [ref=f4e865]:
+                      - button "过孔塞油" [ref=f4e2002] [cursor=pointer]
+                      - button "过孔开窗" [ref=f4e2006] [cursor=pointer]
+                      - button "过孔塞树脂+过孔电镀盖帽" [ref=f4e2008] [cursor=pointer]
+                      - button "过孔塞铜浆+过孔电镀盖帽" [ref=f4e2010] [cursor=pointer]
+                      - button "过孔盖油" [disabled] [ref=f4e2012]
+                      - generic [ref=f4e2013] [cursor=pointer]: 过孔处理图示
+                    - generic [ref=f4e2014]:
+                      - text: "*如果是gerber文件，此选项中选项无效，一律按文件过孔属性生产，【过孔盖油】存在孔口发黄及喷锡板过孔孔内藏锡珠问题（过孔塞油会大大减少），如不接受请用过孔塞油!"
+                      - generic [ref=f4e2015]:
+                        - text: 【过孔塞油】对于
+                        - strong [ref=f4e2016]: “单面开窗的过孔”
+                        - text: 设计无法保证塞孔效果（出现此过孔开窗面冒油及过孔透光，漏锡），不接受任何投诉！如不接受，请选【过孔塞树脂+过孔电镀盖帽】
+                - generic [ref=f4e2019]:
+                  - generic [ref=f4e2020]:
+                    - text: 焊盘喷镀
+                    - generic [ref=f4e2021]:
+                      - img [aria-hidden] [ref=f4e2025] [cursor=pointer]
+                      - generic [ref=f4e2030]:
+                        - generic [ref=f4e2031] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e2032]:
+                    - generic [ref=f4e2033]:
+                      - button "无铅OSP（免费）" [ref=f4e2034] [cursor=pointer]
+                      - button "有铅喷锡（免费）" [ref=f4e2036] [cursor=pointer]
+                      - button "无铅喷锡（收费+30元/平方米）" [ref=f4e2038] [cursor=pointer]
+                      - button "沉金（收费）" [ref=f4e2040] [cursor=pointer]
+                    - generic [ref=f4e2041]:
+                      - generic [ref=f4e2044]: 省钱约10%
+                      - text: ，品质更好，“OSP工艺”替换“无铅喷锡/有铅喷锡”工艺
+                      - link "详情" [ref=f4e2045] [cursor=pointer]:
+                        - /url: https://www.jlc.com/portal/q7i63041.html?jspm=pcb.po.craft.hasl.osp&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                - generic [ref=f4e2049]:
+                  - generic [ref=f4e2050]:
+                    - text: 最小孔径/外径
+                    - generic [ref=f4e2051]:
+                      - img [aria-hidden] [ref=f4e2055] [cursor=pointer]
+                      - generic [ref=f4e2060]:
+                        - generic [ref=f4e2061] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e2063]:
+                    - button "0.3mm(免费)(外径0.4/0.45)" [ref=f4e2064] [cursor=pointer]
+                    - button "0.25mm(外径0.35/0.4)" [ref=f4e2067] [cursor=pointer]
+                    - button "0.2mm(外径0.3/0.35)" [ref=f4e2068] [cursor=pointer]
+                    - button "0.15mm(外径0.25/0.3)" [ref=f4e2069] [cursor=pointer]
+                    - button "0.1mm(外径0.2/0.25)" [ref=f4e2070] [cursor=pointer]
+                - generic [ref=f4e2071]:
+                  - generic [ref=f4e2072]:
+                    - generic [ref=f4e2073]: 金(锡)手指斜边
+                    - generic [ref=f4e2074]:
+                      - img [aria-hidden] [ref=f4e2078] [cursor=pointer]
+                      - generic [ref=f4e2083]:
+                        - generic [ref=f4e2084] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e2086]:
+                    - button "不需要" [ref=f4e2087] [cursor=pointer]
+                    - button "需要" [ref=f4e2090] [cursor=pointer]
+                - generic [ref=f4e2092]:
+                  - generic [ref=f4e2093]:
+                    - text: 线路测试
+                    - generic [ref=f4e2097]:
+                      - generic [ref=f4e2098] [cursor=pointer]: 
+                      - text: 
+                  - button "AOI全测+飞针全测" [ref=f4e2101] [cursor=pointer]
+              - img [aria-hidden] [ref=f4e302] [cursor=pointer]
+            - generic [ref=f4e304]:
+              - generic [ref=f4e305]:
+                - heading "个性化服务" [level=2] [ref=f4e306] [cursor=pointer]
+                - generic [ref=f4e307]:
+                  - generic [ref=f4e870]:
+                    - generic [ref=f4e871]: 电气性能
+                    - generic [ref=f4e873]:
+                      - generic [ref=f4e874]:
+                        - text: 品质赔付服务
+                        - generic [ref=f4e875]:
+                          - img [aria-hidden] [ref=f4e879] [cursor=pointer]
+                          - generic [ref=f4e883]:
+                            - generic [ref=f4e884] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e886]:
+                        - button "元器件移植全额赔付【赔偿PCB，含由嘉立创SMT移植PCBA及不能移植元器件所有费用|最高达300万元|收费10元】" [ref=f4e888] [cursor=pointer]
+                        - button "按标准合同常规处理【仅赔偿PCB，但不负责PCBA移植及元器件赔偿】" [ref=f4e895] [cursor=pointer]
+                        - button "元器件全额现金赔付【特定品质赔付，收费高】" [ref=f4e897] [cursor=pointer]
+                    - generic [ref=f4e900]:
+                      - generic [ref=f4e901]:
+                        - text: 四线低阻过孔
+                        - generic [ref=f4e902]:
+                          - img [aria-hidden] [ref=f4e906] [cursor=pointer]
+                          - generic [ref=f4e910]:
+                            - generic [ref=f4e911] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e913]:
+                        - button "无要求" [ref=f4e914] [cursor=pointer]
+                        - button "全部测试" [ref=f4e917] [cursor=pointer]
+                    - generic [ref=f4e919]:
+                      - generic [ref=f4e920]:
+                        - generic [ref=f4e921]: 不接受打叉板
+                        - generic [ref=f4e922]:
+                          - img [aria-hidden] [ref=f4e926] [cursor=pointer]
+                          - generic [ref=f4e930]:
+                            - generic [ref=f4e931] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e935]:
+                        - button "接受打叉板" [ref=f4e1513] [cursor=pointer]
+                        - button "不接受打叉板" [disabled] [ref=f4e1517]
+                    - generic [ref=f4e943]:
+                      - generic [ref=f4e944]:
+                        - generic [ref=f4e945]: QC少数处理方式
+                        - generic [ref=f4e949]:
+                          - generic [ref=f4e950] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e954]:
+                        - button "无要求" [ref=f4e1519] [cursor=pointer]
+                        - button "QC缺数仅退款（不补料）" [ref=f4e1523] [cursor=pointer]
+                        - button "不接受QC少数" [ref=f4e1525] [cursor=pointer]
+                    - generic [ref=f4e964]:
+                      - generic [ref=f4e965]:
+                        - generic [ref=f4e966]: 金属包边
+                        - generic [ref=f4e967]:
+                          - img [aria-hidden] [ref=f4e971] [cursor=pointer]
+                          - generic [ref=f4e975]:
+                            - generic [ref=f4e976] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e980]:
+                        - button "不需要" [ref=f4e1527] [cursor=pointer]
+                        - button "需要" [ref=f4e1531] [cursor=pointer]
+                    - generic [ref=f4e988]:
+                      - generic [ref=f4e989]:
+                        - text: 沉头孔
+                        - generic [ref=f4e993]:
+                          - generic [ref=f4e994] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e998]:
+                        - button "不需要" [ref=f4e999] [cursor=pointer]
+                        - button "需要" [ref=f4e1002] [cursor=pointer]
+                    - generic [ref=f4e1533]:
+                      - generic [ref=f4e1534]: 背钻
+                      - generic [ref=f4e1542]:
+                        - button "不需要" [ref=f4e1544] [cursor=pointer]
+                        - button "需要" [ref=f4e1548] [cursor=pointer]
+                    - generic [ref=f4e1004]:
+                      - generic [ref=f4e1005]:
+                        - generic [ref=f4e1006]: 盲槽
+                        - generic [ref=f4e1010]:
+                          - generic [ref=f4e1011] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e1015]:
+                        - button "不需要" [ref=f4e1550] [cursor=pointer]
+                        - button "需要" [ref=f4e1554] [cursor=pointer]
+                    - generic [ref=f4e1023]:
+                      - generic [ref=f4e1024]:
+                        - generic [ref=f4e1025]: 过孔沉铜方式
+                        - generic [ref=f4e1029]:
+                          - generic [ref=f4e1030] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e1034]:
+                        - button "不指定" [ref=f4e1556] [cursor=pointer]
+                        - button "导电胶(加20元+15元/㎡)" [ref=f4e1560] [cursor=pointer]
+                        - button "水平沉铜(加20元+15元/㎡)" [ref=f4e1562] [cursor=pointer]
+                    - generic [ref=f4e1564]:
+                      - generic [ref=f4e1565]:
+                        - text: 半孔
+                        - generic [ref=f4e1567]:
+                          - img [aria-hidden] [ref=f4e1571] [cursor=pointer]
+                          - generic [ref=f4e1576]:
+                            - generic [ref=f4e1577] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1579]:
+                        - button "不需要" [ref=f4e1581] [cursor=pointer]
+                        - button "1边半孔" [ref=f4e1585] [cursor=pointer]
+                        - button "2边半孔" [ref=f4e1587] [cursor=pointer]
+                        - button "3边半孔" [ref=f4e1589] [cursor=pointer]
+                        - button "4边半孔" [ref=f4e1591] [cursor=pointer]
+                  - generic [ref=f4e1072]:
+                    - generic [ref=f4e1073]: 装配要求
+                    - generic [ref=f4e1075]:
+                      - generic [ref=f4e1076]:
+                        - generic [ref=f4e1077]: 锣边外形公差
+                        - generic [ref=f4e1078]:
+                          - img [aria-hidden] [ref=f4e1082] [cursor=pointer]
+                          - generic [ref=f4e1086]:
+                            - generic [ref=f4e1087] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1091]:
+                        - button "普锣±0.2mm" [ref=f4e1593] [cursor=pointer]
+                        - button "精锣±0.1mm" [ref=f4e1597] [cursor=pointer]
+                    - generic [ref=f4e1599]:
+                      - generic [ref=f4e1600]:
+                        - generic [ref=f4e1601]: 压接孔
+                        - generic [ref=f4e1602]:
+                          - img [aria-hidden] [ref=f4e1606] [cursor=pointer]
+                          - generic [ref=f4e1610]:
+                            - generic [ref=f4e1611] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1615]:
+                        - button "没有" [ref=f4e1617] [cursor=pointer]
+                        - button "有（孔径公差+/-0.05mm）" [ref=f4e1621] [cursor=pointer]
+                  - generic [ref=f4e1098]:
+                    - generic [ref=f4e1099]: 外观包装要求
+                    - generic [ref=f4e1101]:
+                      - generic [ref=f4e1102]:
+                        - generic [ref=f4e1103]: 字符工艺
+                        - generic [ref=f4e1104]:
+                          - img [aria-hidden] [ref=f4e1108] [cursor=pointer]
+                          - generic [ref=f4e1112]:
+                            - generic [ref=f4e1113] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1117]:
+                        - button "字符打印或网版印刷(免费)" [ref=f4e1623] [cursor=pointer]
+                        - button "嘉立创EDA彩色丝印" [ref=f4e1627] [cursor=pointer]
+                        - button "高精字符" [ref=f4e1631] [cursor=pointer]
+                        - button "高清字符" [disabled] [ref=f4e1635]
+                    - generic [ref=f4e1133]:
+                      - generic [ref=f4e1134]:
+                        - generic [ref=f4e1135]: 隔白纸服务
+                        - generic [ref=f4e1136]:
+                          - img [aria-hidden] [ref=f4e1140] [cursor=pointer]
+                          - generic [ref=f4e1144]:
+                            - generic [ref=f4e1145] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1149]:
+                        - button "不隔纸" [ref=f4e1637] [cursor=pointer]
+                        - button "隔纸" [ref=f4e1641] [cursor=pointer]
+                    - generic [ref=f4e1157]:
+                      - generic [ref=f4e1158]:
+                        - generic [ref=f4e1159]: 板面外观要求
+                        - generic [ref=f4e1160]:
+                          - img [aria-hidden] [ref=f4e1164] [cursor=pointer]
+                          - generic [ref=f4e1168]:
+                            - generic [ref=f4e1169] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1173]:
+                        - button "按IPC二级标准" [ref=f4e1643] [cursor=pointer]
+                        - button "极致外观要求" [disabled] [ref=f4e1647]
+                    - generic [ref=f4e1181]:
+                      - generic [ref=f4e1182]:
+                        - generic [ref=f4e1183]: 湿度卡
+                        - generic [ref=f4e1184]:
+                          - img [aria-hidden] [ref=f4e1188] [cursor=pointer]
+                          - generic [ref=f4e1192]:
+                            - generic [ref=f4e1193] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1197]:
+                        - button "不需要" [ref=f4e1649] [cursor=pointer]
+                        - button "需要" [ref=f4e1653] [cursor=pointer]
+                    - generic [ref=f4e1204]:
+                      - generic [ref=f4e1205]:
+                        - text: 包装要求
+                        - generic [ref=f4e1206]:
+                          - img [aria-hidden] [ref=f4e1210] [cursor=pointer]
+                          - generic [ref=f4e1215]:
+                            - generic [ref=f4e1216] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1218]:
+                        - button "嘉立创标识盒子" [ref=f4e1219] [cursor=pointer]
+                        - button "空白盒子" [ref=f4e1222] [cursor=pointer]
+                        - generic [ref=f4e1223] [cursor=pointer]:
+                          - text: 定制纸盒 >
+                          - generic [ref=f4e1224]: NEW
+                    - generic [ref=f4e1226]:
+                      - generic [ref=f4e1227]:
+                        - text: 是否需要磨边
+                        - generic [ref=f4e1231]:
+                          - generic [ref=f4e1232] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e1234]:
+                        - button "不需要" [ref=f4e1235] [cursor=pointer]
+                        - button "需要" [disabled] [ref=f4e1237]
+                  - generic [ref=f4e1238]:
+                    - generic [ref=f4e1239]: 其他要求
+                    - generic [ref=f4e1241]:
+                      - generic [ref=f4e1242]:
+                        - generic [ref=f4e1243]: 指定生产基地
+                        - generic [ref=f4e1244]:
+                          - img [aria-hidden] [ref=f4e1248] [cursor=pointer]
+                          - generic [ref=f4e1252]:
+                            - generic [ref=f4e1253] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1257]:
+                        - button "无要求" [ref=f4e1655] [cursor=pointer]
+                        - button "惠州聚真工厂" [disabled] [ref=f4e1659]
+                        - button "珠海新兆丰" [disabled] [ref=f4e1661]
+                        - button "珠海先进" [ref=f4e1663] [cursor=pointer]
+                        - button "江苏嘉立创" [disabled] [ref=f4e1665]
+                        - button "韶关金悦通" [disabled] [ref=f4e1667]
+                        - button "韶关金悦通二厂" [ref=f4e1669] [cursor=pointer]
+                        - button "先进二厂" [ref=f4e1671] [cursor=pointer]
+                    - generic [ref=f4e1279]:
+                      - generic [ref=f4e1280]:
+                        - text: UL标识
+                        - generic [ref=f4e1284]:
+                          - generic [ref=f4e1285] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e1289]:
+                        - button "不需要" [ref=f4e1290] [cursor=pointer]
+                        - button "需要" [ref=f4e1293] [cursor=pointer]
+                    - generic [ref=f4e1295]:
+                      - generic [ref=f4e1296]:
+                        - generic [ref=f4e1297]: 出货报告
+                        - generic [ref=f4e1298]:
+                          - img [aria-hidden] [ref=f4e1302] [cursor=pointer]
+                          - generic [ref=f4e1306]:
+                            - generic [ref=f4e1307] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1311]:
+                        - button "不需要" [ref=f4e1673] [cursor=pointer]
+                        - button "测试报告E-TEST REPORT" [ref=f4e1677] [cursor=pointer]
+                        - button "成品检验报告" [ref=f4e1679] [cursor=pointer]
+                        - button "ROHS测试报告" [ref=f4e1681] [cursor=pointer]
+                        - button "微切片检测报告" [ref=f4e1683] [cursor=pointer]
+                        - button "可靠性测试报告" [ref=f4e1685] [cursor=pointer]
+                        - button "离子污染测试" [ref=f4e1687] [cursor=pointer]
+                        - button "镍腐蚀" [ref=f4e1689] [cursor=pointer]
+                        - button "SEM镀层结构分析" [ref=f4e1691] [cursor=pointer]
+                    - generic [ref=f4e1333]:
+                      - generic [ref=f4e1334]:
+                        - generic [ref=f4e1335]: 生产条码
+                        - generic [ref=f4e1336]:
+                          - img [aria-hidden] [ref=f4e1340] [cursor=pointer]
+                          - generic [ref=f4e1344]:
+                            - generic [ref=f4e1345] [cursor=pointer]: 
+                            - text: 
+                      - generic [ref=f4e1349]:
+                        - button "需要标签" [ref=f4e1693] [cursor=pointer]
+                        - button "不需要标签" [ref=f4e1697] [cursor=pointer]
+                        - button "自定义标签（黑白，免费）" [ref=f4e1699] [cursor=pointer]
+                        - button "自定义标签（彩色，收费2元）" [ref=f4e1701] [cursor=pointer]
+                    - generic [ref=f4e1361]:
+                      - generic [ref=f4e1362]: 标志增加方式
+                      - generic [ref=f4e1369]:
+                        - button "无要求" [ref=f4e1370] [cursor=pointer]
+                        - button "每个单片内增加" [disabled] [ref=f4e1373]
+                    - generic [ref=f4e1375]:
+                      - generic [ref=f4e1376]:
+                        - text: 板上加标志
+                        - generic [ref=f4e1380]:
+                          - generic [ref=f4e1381] [cursor=pointer]: 
+                          - text: 
+                      - generic [ref=f4e1383]:
+                        - button "加说明书图文二维码（免费） 动态二维码" [ref=f4e1385] [cursor=pointer]:
+                          - text: 加说明书图文二维码（免费）
+                          - generic [ref=f4e1386]: 动态二维码
+                        - button "加嘉立创客编（免费）" [ref=f4e1388] [cursor=pointer]
+                        - button "加溯源序列号（免费） 动态二维码" [ref=f4e1392] [cursor=pointer]:
+                          - text: 加溯源序列号（免费）
+                          - generic [ref=f4e1393]: 动态二维码
+                        - button "加时间周期+序列号（免费） 动态二维码" [ref=f4e1395] [cursor=pointer]:
+                          - text: 加时间周期+序列号（免费）
+                          - generic [ref=f4e1396]: 动态二维码
+                        - button "加动态明码(收费10元) 动态二维码" [ref=f4e1398] [cursor=pointer]:
+                          - text: 加动态明码(收费10元)
+                          - generic [ref=f4e1399]: 动态二维码
+                        - button "不加任何标志(收费10元)" [ref=f4e1401] [cursor=pointer]
+                    - generic [ref=f4e1405]:
+                      - generic [ref=f4e1406]: PCB订单备注
+                      - textbox "选填" [ref=f4e1410]
+              - img [aria-hidden] [ref=f4e310] [cursor=pointer]
+            - generic [ref=f4e2182]:
+              - heading "选择交期  查看交期规则" [level=2] [ref=f4e2183] [cursor=pointer]:
+                - generic [ref=f4e2184]: 选择交期
+                - generic [ref=f4e2188]:
+                  - generic [ref=f4e2189]: 
+                  - text: 
+                - link "查看交期规则" [ref=f4e2190]:
+                  - /url: https://www.jlc.com/portal/server_guide_106.html?jspm=pcb.po.dt&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+              - generic [ref=f4e2192]:
+                - heading "交期 板厚 油墨 数量" [level=3] [ref=f4e2193]:
+                  - generic [ref=f4e2194]: 交期
+                  - generic [ref=f4e2195]: 板厚
+                  - generic [ref=f4e2196]: 油墨
+                  - generic [ref=f4e2197]: 数量
+                - generic [ref=f4e2199] [cursor=pointer]:
+                  - generic [ref=f4e2200]:
+                    - text: 48小时免费加急（SMT专享）
+                    - generic [ref=f4e2203]: SMT专享
+                  - generic [ref=f4e2204]: "1.6"
+                  - generic [ref=f4e2205]: 绿色
+                  - generic [ref=f4e2207]: "5"
+                - generic [ref=f4e2209] [cursor=pointer]:
+                  - generic [ref=f4e2210]: 24小时加急交期（合约出货率100%，超时退加急费）
+                  - generic [ref=f4e2212]: "1.6"
+                  - generic [ref=f4e2213]: 绿色
+                  - generic [ref=f4e2215]: "5"
+                - generic [ref=f4e2217] [cursor=pointer]:
+                  - generic [ref=f4e2218]: 48小时加急交期（合约出货率100%，超时退加急费）
+                  - generic [ref=f4e2220]: "1.6"
+                  - generic [ref=f4e2221]: 绿色
+                  - generic [ref=f4e2223]: "5"
+                - generic [ref=f4e2225] [cursor=pointer]:
+                  - generic [ref=f4e2226]: 48-72小时免费加急 （出货率95%）
+                  - generic [ref=f4e2228]: "1.6"
+                  - generic [ref=f4e2229]: 绿色
+                  - generic [ref=f4e2231]: "5"
+              - img [aria-hidden] [ref=f4e2233] [cursor=pointer]
+            - generic [ref=f4e313]:
+              - heading "SMT贴片/激光钢网" [level=2] [ref=f4e314] [cursor=pointer]
+              - generic [ref=f4e315]:
+                - generic [ref=f4e316]:
+                  - generic [ref=f4e317]:
+                    - text: 是否SMT贴片
+                    - generic [ref=f4e318]:
+                      - generic [ref=f4e319] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e320]:
+                    - generic [ref=f4e321]:
+                      - button "不需要" [ref=f4e322] [cursor=pointer]
+                      - button "需要" [ref=f4e323] [cursor=pointer]
+                    - generic [ref=f4e324]:
+                      - paragraph [ref=f4e325]: "* 1.因SMT生产工艺需要，我们会帮您添加或修改工艺边或MARK点，且不另行通知，外形四角圆角半径在0.3-2MM范围。"
+                      - paragraph [ref=f4e326]: "* 2.PCB订单审核通过后，可在SMT在线下单/计价菜单中下SMT"
+                - generic [ref=f4e327]:
+                  - generic [ref=f4e328]:
+                    - generic [ref=f4e329]: 是否开钢网
+                    - generic [ref=f4e330]:
+                      - generic [ref=f4e331] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e332]:
+                    - generic [ref=f4e333]:
+                      - button "不需要" [ref=f4e334] [cursor=pointer]
+                      - button "纳米钢网" [ref=f4e336] [cursor=pointer]
+                      - link "了解纳米钢网" [ref=f4e342] [cursor=pointer]:
+                        - /url: https://www.jlc-gw.com/company-news/48133?jspm=pcb.po.nmgw&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                      - button "常规SMT钢网(带框)" [ref=f4e343] [cursor=pointer]
+                      - button "SMT阶梯钢网(带框)" [ref=f4e344] [cursor=pointer]
+                      - button "SMT钢片(不带框)" [ref=f4e345] [cursor=pointer]
+                    - generic [ref=f4e520]: 免费领取价值30元的纳米钢网满减券 立即领取
+                    - generic [ref=f4e346]:
+                      - paragraph [ref=f4e347]: "* 1.因生产地点不同，钢网和PCB需分开发货，运费另算。"
+                      - paragraph [ref=f4e348]:
+                        - text: "* 2.激光钢网订单统一按"
+                        - link "《嘉立创钢网制作规范及协议》" [ref=f4e349] [cursor=pointer]:
+                          - /url: javascript:void(0);
+                        - text: 制作
+              - img [aria-hidden] [ref=f4e351] [cursor=pointer]
+            - generic [ref=f4e354]:
+              - heading "开票/支付" [level=2] [ref=f4e355] [cursor=pointer]
+              - generic [ref=f4e356]:
+                - generic [ref=f4e521]:
+                  - generic [ref=f4e522]: 需要发票
+                  - generic [ref=f4e525]: 个人/增值税电子普通发票
+                - generic [ref=f4e357]:
+                  - generic [ref=f4e358]:
+                    - text: 开票资料完善
+                    - generic [ref=f4e361]:
+                      - generic [ref=f4e362] [cursor=pointer]: 
+                      - text: 
+                  - generic [ref=f4e363]:
+                    - generic [ref=f4e364]:
+                      - generic [ref=f4e526]: 个人
+                      - generic [ref=f4e527]: 胖喵喵
+                    - generic [ref=f4e365] [cursor=pointer]: 修改
+                - generic [ref=f4e528]:
+                  - generic [ref=f4e529]:
+                    - generic [ref=f4e530]:
+                      - text: 确认订单方式
+                      - img [aria-hidden] [ref=f4e1414] [cursor=pointer]
+                    - generic [ref=f4e535]:
+                      - button "系统自动扣款并确认" [ref=f4e536] [cursor=pointer]
+                      - button "手动确认订单" [ref=f4e537] [cursor=pointer]
+                  - generic [ref=f4e2106]:
+                    - text: "* 订单最终审核价格，与试算价格相差100元以内，并且在免密支付额度范围内，将自动扣款确认。"
+                    - link "调整金额 →" [ref=f4e2107] [cursor=pointer]:
+                      - /url: javascript:void(0);
+              - img [aria-hidden] [ref=f4e369] [cursor=pointer]
+            - generic [ref=f4e372]:
+              - heading "发货/快递" [level=2] [ref=f4e373] [cursor=pointer]
+              - generic [ref=f4e374]:
+                - generic [ref=f4e1417]:
+                  - generic [ref=f4e1418]:
+                    - text: 收据/送货单
+                    - img [aria-hidden] [ref=f4e1423] [cursor=pointer]
+                  - generic [ref=f4e1428]:
+                    - button "电子收据/送货单" [ref=f4e1429] [cursor=pointer]
+                    - button "纸质收据/送货单(样板订单收费0.5元)" [ref=f4e1432] [cursor=pointer]
+                - generic [ref=f4e375]:
+                  - generic [ref=f4e538]:
+                    - text: 发货方式
+                    - generic [ref=f4e539]:
+                      - img [aria-hidden] [ref=f4e1436] [cursor=pointer]
+                      - generic [ref=f4e542]:
+                        - generic [ref=f4e543] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e386]:
+                    - button "不同交期订单一起发货(省运费)" [ref=f4e544] [cursor=pointer]
+                    - button "不同交期订单不一起发货" [ref=f4e545] [cursor=pointer]
+                - generic [ref=f4e546]:
+                  - generic [ref=f4e547]: 收货地址
+                  - generic [ref=f4e549]:
+                    - generic [ref=f4e550]:
+                      - generic "上海市上海市浦东新区" [ref=f4e551]:
+                        - text: 上海市上海市 浦东新区 张江镇
+                        - generic [ref=f4e553]:
+                          - text: "****"
+                          - generic [ref=f4e554] [cursor=pointer]
+                      - generic [ref=f4e555]:
+                        - text: 胖喵喵
+                        - generic [ref=f4e556]:
+                          - text: 181****7596
+                          - generic [ref=f4e557] [cursor=pointer]
+                    - generic [ref=f4e558] [cursor=pointer]: 修改
+                - generic [ref=f4e561]:
+                  - generic [ref=f4e562]: 联系方式
+                  - generic [ref=f4e564]:
+                    - generic [ref=f4e566]:
+                      - text: "下单联系人:"
+                      - generic [ref=f4e567]: 胖喵喵
+                      - generic [ref=f4e568]:
+                        - text: 181****7596
+                        - generic [ref=f4e569] [cursor=pointer]
+                      - text: "|技术联系人:"
+                      - generic [ref=f4e570]: 胖喵喵
+                      - generic [ref=f4e571]:
+                        - text: 181****7596
+                        - generic [ref=f4e572] [cursor=pointer]
+                    - generic [ref=f4e573] [cursor=pointer]: 修改
+                - generic [ref=f4e2235]:
+                  - generic [ref=f4e2236]:
+                    - generic [ref=f4e2237]: 选择快递
+                    - generic [ref=f4e2238]:
+                      - img [aria-hidden] [ref=f4e2242] [cursor=pointer]
+                      - generic [ref=f4e2246]:
+                        - generic [ref=f4e2247] [cursor=pointer]: 
+                        - text: 
+                  - generic [ref=f4e2248]:
+                    - generic [ref=f4e2249]:
+                      - generic [ref=f4e2250]: 板子估重： 0.07 KG
+                      - text: 运费预收规则包邮细则
+                    - generic [ref=f4e2251]:
+                      - generic [ref=f4e2252]:
+                        - heading "运费预付 快递选择 运费（估） 时效" [level=4] [ref=f4e2253]:
+                          - generic [ref=f4e2254]: 运费预付
+                          - generic [ref=f4e2257]: 快递选择
+                          - generic [ref=f4e2258]: 运费（估）
+                          - generic [ref=f4e2259]: 时效
+                        - list [ref=f4e2260]:
+                          - listitem [ref=f4e2261] [cursor=pointer]:
+                            - paragraph [ref=f4e2265]: 京东特惠快递
+                            - generic [ref=f4e2266]:
+                              - generic [ref=f4e2267]: ￥5
+                              - generic [ref=f4e2269]:
+                                - generic [ref=f4e2270]: 小助手免运费
+                                - link "下载" [ref=f4e2271]:
+                                  - /url: https://download1.sz-jlc.com/pcAssit/5.1.25/jlc-assistant-win7-ia32-5.1.25.zip?pname=quote_order&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                            - generic [ref=f4e2273]: 2-4天左右
+                          - listitem [ref=f4e2274] [cursor=pointer]:
+                            - paragraph [ref=f4e2278]: EMS标准快递(一天收件2次)
+                            - generic [ref=f4e2279]:
+                              - generic [ref=f4e2280]: ￥5
+                              - generic [ref=f4e2282]:
+                                - generic [ref=f4e2283]: 小助手免运费
+                                - link "下载" [ref=f4e2284]:
+                                  - /url: https://download1.sz-jlc.com/pcAssit/5.1.25/jlc-assistant-win7-ia32-5.1.25.zip?pname=quote_order&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                            - generic [ref=f4e2286]: 2-3天左右
+                          - listitem [ref=f4e2287] [cursor=pointer]:
+                            - paragraph [ref=f4e2291]: 顺丰电商标快
+                            - generic [ref=f4e2292]:
+                              - generic [ref=f4e2293]: ￥5.5
+                              - generic [ref=f4e2295]:
+                                - generic [ref=f4e2296]: 小助手免运费
+                                - link "下载" [ref=f4e2297]:
+                                  - /url: https://download1.sz-jlc.com/pcAssit/5.1.25/jlc-assistant-win7-ia32-5.1.25.zip?pname=quote_order&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZeR1ZZUTtWKAkaExQVTU5BFwcEWQsCBEoFGAxRDQlbBwIMSRQJ
+                            - generic [ref=f4e2299]: 2-4天左右
+                          - listitem [ref=f4e2300] [cursor=pointer]:
+                            - paragraph [ref=f4e2304]: 跨越经济快递
+                            - generic [ref=f4e2305]: ￥9.5
+                            - generic [ref=f4e2308]: 2-3天左右
+                          - listitem [ref=f4e2309] [cursor=pointer]:
+                            - paragraph [ref=f4e2313]: 德邦货运寄付（走陆运快车预付）
+                            - generic [ref=f4e2314]: ￥10
+                            - generic [ref=f4e2317]: 2-3天左右
+                          - listitem [ref=f4e2318] [cursor=pointer]:
+                            - paragraph [ref=f4e2322]: 跨越标准速运
+                            - generic [ref=f4e2323]: ￥15
+                            - generic [ref=f4e2326]: 1-2天左右
+                          - listitem [ref=f4e2327] [cursor=pointer]:
+                            - paragraph [ref=f4e2331]: 顺丰特快快递（除样板收费加急外均不包邮）
+                            - generic [ref=f4e2332]: ￥23
+                            - generic [ref=f4e2335]: 1-2天左右
+                      - generic [ref=f4e2336]:
+                        - heading "运费到付 快递选择 运费（估） 时效" [level=4] [ref=f4e2337]:
+                          - generic [ref=f4e2338]: 运费到付
+                          - generic [ref=f4e2339]: 快递选择
+                          - generic [ref=f4e2340]: 运费（估）
+                          - generic [ref=f4e2341]: 时效
+                        - list [ref=f4e2342]:
+                          - listitem [ref=f4e2343] [cursor=pointer]:
+                            - paragraph [ref=f4e2347]: 顺丰特快快递（运费到付）
+                            - generic [ref=f4e2348]: 运费（贵）
+                            - generic [ref=f4e2351]: 1-2天左右
+                          - listitem [ref=f4e2352] [cursor=pointer]:
+                            - paragraph [ref=f4e2356]: 顺丰标准陆运快递（到付）
+                            - generic [ref=f4e2357]: 运费（贵）
+                            - generic [ref=f4e2360]: 2-4天左右
+                          - listitem [ref=f4e2361] [cursor=pointer]:
+                            - paragraph [ref=f4e2365]: 德邦货运到付（运费到付）
+                            - generic [ref=f4e2366]: 运费（贵）
+                            - generic [ref=f4e2369]: 2-3天左右
+                          - listitem [ref=f4e2370] [cursor=pointer]:
+                            - paragraph [ref=f4e2374]: 自提（到工厂自提，不收运费）
+                            - generic [ref=f4e2375]: 运费（贵）
+                            - generic [ref=f4e2378]: 2-4天左右
+              - img [aria-hidden] [ref=f4e393] [cursor=pointer]
+          - generic [ref=f4e396]:
+            - generic [ref=f4e398]:
+              - generic [ref=f4e399]:
+                - heading "交期&快递" [level=2] [ref=f4e400] [cursor=pointer]
+                - generic [ref=f4e401]:
+                  - generic [ref=f4e402]: 交期
+                  - generic [ref=f4e403]: 48-72小时免费加急 （出货率95%）
+                - generic [ref=f4e404]:
+                  - generic [ref=f4e405]: 快递
+                  - paragraph [ref=f4e2380]: 京东特惠快递
+                - generic [ref=f4e406]:
+                  - generic [ref=f4e407]: 发货时间
+                  - generic [ref=f4e408]: 以审核时间为准
+              - generic [ref=f4e409]:
+                - heading "价格明细" [level=2] [ref=f4e410] [cursor=pointer]
+                - list [ref=f4e2385]:
+                  - listitem [ref=f4e2386] [cursor=pointer]:
+                    - paragraph [ref=f4e2387]: 特价
+                    - paragraph [ref=f4e2388]: ￥150.00
+                  - listitem [ref=f4e2389] [cursor=pointer]:
+                    - paragraph [ref=f4e2390]: 确认生产稿费
+                    - paragraph [ref=f4e2391]: ￥3.00
+                  - listitem [ref=f4e2392] [cursor=pointer]:
+                    - paragraph [ref=f4e2393]: 品质赔付费
+                    - paragraph [ref=f4e2394]: ￥10.00
+                  - listitem [ref=f4e2395] [cursor=pointer]:
+                    - paragraph [ref=f4e2396]: 快递费
+                    - paragraph [ref=f4e2397]: 支付时为准
+            - heading [level=2] [ref=f4e2400] [cursor=pointer]:
+              - generic [ref=f4e2402]:
+                - paragraph [ref=f4e2404]: (您有1张可用优惠券)
+                - generic [ref=f4e2405]: 去选择
+            - generic [ref=f4e412]:
+              - generic [ref=f4e414]:
+                - generic [ref=f4e415]:
+                  - text: 总价
+                  - generic [ref=f4e2408]: 本单预计返3金豆
+                - generic [ref=f4e576]:
+                  - button "¥ 163 网页版下单" [ref=f4e2411] [cursor=pointer]:
+                    - generic [ref=f4e578]: ¥ 163
+                    - generic [ref=f4e579]: 网页版下单
+                  - button "推荐 ￥63 下单助手" [ref=f4e2412] [cursor=pointer]:
+                    - generic [ref=f4e583]: 推荐
+                    - generic [ref=f4e584]: ￥63
+                    - generic [ref=f4e585]: 下单助手
+              - generic [ref=f4e421]:
+                - button "检查订单" [active] [ref=f4e422] [cursor=pointer]
+                - document [ref=f4e2414]:
+                  - dialog "订单检查 板材类别：FR-4" [ref=f4e2415]:
+                    - banner [ref=f4e2416]:
+                      - generic [ref=f4e2417]:
+                        - strong [ref=f4e2418]: 订单检查
+                        - generic [ref=f4e2419]: 板材类别：FR-4
+                    - generic [ref=f4e2420]:
+                      - generic [ref=f4e2421]:
+                        - generic [ref=f4e2422]: 检测到您的订单还有 7 项未填写， 为了避免填写失误带给您紧急损失，请确认后再提交订单。
+                        - generic [ref=f4e2423]:
+                          - strong [ref=f4e2427]: 参数检查
+                          - img [aria-hidden] [ref=f4e2428] [cursor=pointer]
+                        - generic [ref=f4e2430]:
+                          - paragraph [ref=f4e2431]: 基础信息
+                          - table [ref=f4e2434]:
+                            - rowgroup [ref=f4e2435]:
+                              - row [ref=f4e2436]:
+                                - rowheader "板材类别" [ref=f4e2437]
+                                - cell "FR-4" [ref=f4e2438]
+                            - rowgroup [ref=f4e2439]:
+                              - row [ref=f4e2440]:
+                                - rowheader "板子尺寸" [ref=f4e2441]
+                                - cell "7.06 CM x 5.98 CM" [ref=f4e2442]
+                            - rowgroup [ref=f4e2443]:
+                              - row [ref=f4e2444]:
+                                - rowheader "板子数量" [ref=f4e2445]
+                                - cell "5" [ref=f4e2446]
+                            - rowgroup [ref=f4e2447]:
+                              - row [ref=f4e2448]:
+                                - rowheader "板子层数" [ref=f4e2449]
+                                - cell "4" [ref=f4e2450]
+                            - rowgroup [ref=f4e2451]:
+                              - row [ref=f4e2452]:
+                                - rowheader "产品类型" [ref=f4e2453]
+                                - cell "工业/消费/其他类电子产品" [ref=f4e2454]
+                            - rowgroup [ref=f4e2455]:
+                              - row [ref=f4e2456]:
+                                - rowheader "确认生产稿" [ref=f4e2457]
+                                - cell "需要" [ref=f4e2458]
+                          - paragraph [ref=f4e2459]: PCB工艺
+                          - table [ref=f4e2462]:
+                            - rowgroup [ref=f4e2463]:
+                              - row [ref=f4e2464]:
+                                - rowheader "拼板款数" [ref=f4e2465]
+                                - cell "1" [ref=f4e2466]
+                            - rowgroup [ref=f4e2467]:
+                              - row [ref=f4e2468]:
+                                - rowheader "出货方式" [ref=f4e2469]
+                                - cell "/" [ref=f4e2470]
+                            - rowgroup [ref=f4e2471]:
+                              - row [ref=f4e2472]:
+                                - rowheader "成品板厚" [ref=f4e2473]
+                                - cell "1.6 MM" [ref=f4e2474]
+                            - rowgroup [ref=f4e2475]:
+                              - row [ref=f4e2476]:
+                                - rowheader "板材选项" [ref=f4e2477]
+                                - cell "无要求：TG135" [ref=f4e2478]
+                            - rowgroup [ref=f4e2479]:
+                              - row [ref=f4e2480]:
+                                - rowheader "外层铜厚" [ref=f4e2481]
+                                - cell "1盎司" [ref=f4e2482]
+                            - rowgroup [ref=f4e2483]:
+                              - row [ref=f4e2484]:
+                                - rowheader "内层铜厚" [ref=f4e2485]
+                                - cell "0.5盎司" [ref=f4e2486]
+                            - rowgroup [ref=f4e2487]:
+                              - row [ref=f4e2488]:
+                                - rowheader "层压顺序" [ref=f4e2489]
+                                - cell "去填写" [ref=f4e2490]
+                            - rowgroup [ref=f4e2495]:
+                              - row [ref=f4e2496]:
+                                - columnheader "需要阻抗" [ref=f4e2497]
+                                - cell [ref=f4e2498]
+                            - rowgroup [ref=f4e2499]:
+                              - row [ref=f4e2500]:
+                                - rowheader "阻抗管控" [ref=f4e2501]
+                                - cell "去填写" [ref=f4e2502]
+                            - rowgroup [ref=f4e2507]:
+                              - row [ref=f4e2508]:
+                                - rowheader "阻焊颜色" [ref=f4e2509]
+                                - cell "绿色" [ref=f4e2510]
+                            - rowgroup [ref=f4e2511]:
+                              - row [ref=f4e2512]:
+                                - rowheader "字符颜色" [ref=f4e2513]
+                                - cell "白色" [ref=f4e2514]
+                            - rowgroup [ref=f4e2515]:
+                              - row [ref=f4e2516]:
+                                - rowheader "阻焊覆盖" [ref=f4e2517]
+                                - cell "过孔塞油" [ref=f4e2518]
+                            - rowgroup [ref=f4e2519]:
+                              - row [ref=f4e2520]:
+                                - rowheader "焊盘喷镀" [ref=f4e2521]
+                                - cell [ref=f4e2522]
+                            - rowgroup [ref=f4e2523]:
+                              - row [ref=f4e2524]:
+                                - rowheader "最小孔径/外径" [ref=f4e2525]
+                                - cell "0.3mm(免费)(外径0.4/0.45)" [ref=f4e2526]
+                            - rowgroup [ref=f4e2527]:
+                              - row [ref=f4e2528]:
+                                - rowheader "金(锡)手指斜边" [ref=f4e2529]
+                                - cell "不需要" [ref=f4e2530]
+                            - rowgroup [ref=f4e2531]:
+                              - row [ref=f4e2532]:
+                                - rowheader "线路测试" [ref=f4e2533]
+                                - cell "AOI全测+飞针全测" [ref=f4e2534]
+                          - paragraph [ref=f4e2535]: 个性化
+                          - table [ref=f4e2538]:
+                            - rowgroup [ref=f4e2539]:
+                              - row [ref=f4e2540]:
+                                - rowheader "个性化服务" [ref=f4e2541]
+                                - cell "收起 " [ref=f4e2542]:
+                                  - generic [ref=f4e2543] [cursor=pointer]:
+                                    - generic [ref=f4e2544]: 收起
+                                    - generic [ref=f4e2545]: 
+                          - table [ref=f4e2548]:
+                            - rowgroup [ref=f4e2549]:
+                              - row [ref=f4e2550]:
+                                - rowheader "品质赔付服务" [ref=f4e2551]
+                                - cell "元器件移植全额赔付" [ref=f4e2552]
+                            - rowgroup [ref=f4e2554]:
+                              - row [ref=f4e2555]:
+                                - rowheader "四线低阻过孔" [ref=f4e2556]
+                                - cell "无要求" [ref=f4e2557]
+                            - rowgroup [ref=f4e2558]:
+                              - row [ref=f4e2559]:
+                                - rowheader "半孔" [ref=f4e2560]
+                                - cell "不需要" [ref=f4e2561]
+                            - rowgroup [ref=f4e2562]:
+                              - row [ref=f4e2563]:
+                                - rowheader "板上加标志" [ref=f4e2564]
+                                - cell "去填写" [ref=f4e2565]
+                            - rowgroup [ref=f4e2570]:
+                              - row [ref=f4e2571]:
+                                - rowheader "不接受打叉板" [ref=f4e2572]
+                                - cell "接受打叉板" [ref=f4e2573]
+                            - rowgroup [ref=f4e2575]:
+                              - row [ref=f4e2576]:
+                                - rowheader "QC少数处理方式" [ref=f4e2577]
+                                - cell "无要求" [ref=f4e2578]
+                            - rowgroup [ref=f4e2580]:
+                              - row [ref=f4e2581]:
+                                - rowheader "金属包边" [ref=f4e2582]
+                                - cell "不需要" [ref=f4e2583]
+                            - rowgroup [ref=f4e2585]:
+                              - row [ref=f4e2586]:
+                                - rowheader "背钻" [ref=f4e2587]
+                                - cell "不需要" [ref=f4e2588]
+                            - rowgroup [ref=f4e2590]:
+                              - row [ref=f4e2591]:
+                                - rowheader "盲槽" [ref=f4e2592]
+                                - cell "不需要" [ref=f4e2593]
+                            - rowgroup [ref=f4e2595]:
+                              - row [ref=f4e2596]:
+                                - rowheader "过孔沉铜方式" [ref=f4e2597]
+                                - cell "不指定" [ref=f4e2598]
+                            - rowgroup [ref=f4e2600]:
+                              - row [ref=f4e2601]:
+                                - rowheader "锣边外形公差" [ref=f4e2602]
+                                - cell "普锣±0.2mm" [ref=f4e2603]
+                            - rowgroup [ref=f4e2605]:
+                              - row [ref=f4e2606]:
+                                - rowheader "压接孔" [ref=f4e2607]
+                                - cell "没有" [ref=f4e2608]
+                            - rowgroup [ref=f4e2610]:
+                              - row [ref=f4e2611]:
+                                - rowheader "字符工艺" [ref=f4e2612]
+                                - cell "字符打印或网版印刷" [ref=f4e2613]
+                            - rowgroup [ref=f4e2615]:
+                              - row [ref=f4e2616]:
+                                - rowheader "隔白纸服务" [ref=f4e2617]
+                                - cell "不隔纸" [ref=f4e2618]
+                            - rowgroup [ref=f4e2620]:
+                              - row [ref=f4e2621]:
+                                - rowheader "板面外观要求" [ref=f4e2622]
+                                - cell "按IPC二级标准" [ref=f4e2623]
+                            - rowgroup [ref=f4e2625]:
+                              - row [ref=f4e2626]:
+                                - rowheader "湿度卡" [ref=f4e2627]
+                                - cell "不需要" [ref=f4e2628]
+                            - rowgroup [ref=f4e2630]:
+                              - row [ref=f4e2631]:
+                                - rowheader "指定生产基地" [ref=f4e2632]
+                                - cell "无要求" [ref=f4e2633]
+                            - rowgroup [ref=f4e2635]:
+                              - row [ref=f4e2636]:
+                                - rowheader "出货报告" [ref=f4e2637]
+                                - cell "不需要" [ref=f4e2638]
+                            - rowgroup [ref=f4e2640]:
+                              - row [ref=f4e2641]:
+                                - rowheader "生产条码" [ref=f4e2642]
+                                - cell "需要标签" [ref=f4e2643]
+                            - rowgroup [ref=f4e2645]:
+                              - row [ref=f4e2646]:
+                                - rowheader "包装要求" [ref=f4e2647]
+                                - cell "嘉立创标识盒子" [ref=f4e2648]
+                            - rowgroup [ref=f4e2649]:
+                              - row [ref=f4e2650]:
+                                - rowheader "标志增加方式" [ref=f4e2651]
+                                - cell "无要求" [ref=f4e2652]
+                            - rowgroup [ref=f4e2653]:
+                              - row [ref=f4e2654]:
+                                - rowheader "是否需要磨边" [ref=f4e2655]
+                                - cell "不需要" [ref=f4e2656]
+                            - rowgroup [ref=f4e2657]:
+                              - row [ref=f4e2658]:
+                                - rowheader "PCB订单备注" [ref=f4e2659]
+                                - cell [ref=f4e2660]
+                          - paragraph [ref=f4e2661]: 交期
+                          - table [ref=f4e2664]:
+                            - rowgroup [ref=f4e2665]:
+                              - row [ref=f4e2666]:
+                                - rowheader "交期" [ref=f4e2667]
+                                - cell "48-72小时免费加急 （出货率95%）" [ref=f4e2668]
+                          - paragraph [ref=f4e2669]: SMT贴片/激光钢网
+                          - table [ref=f4e2672]:
+                            - rowgroup [ref=f4e2673]:
+                              - row [ref=f4e2674]:
+                                - rowheader "是否需要SMT" [ref=f4e2675]
+                                - cell "去填写" [ref=f4e2676]
+                            - rowgroup [ref=f4e2681]:
+                              - row [ref=f4e2682]:
+                                - rowheader "是否需要钢网" [ref=f4e2683]
+                                - cell "去填写" [ref=f4e2684]
+                          - paragraph [ref=f4e2689]: 开票/支付
+                          - table [ref=f4e2692]:
+                            - rowgroup [ref=f4e2693]:
+                              - row [ref=f4e2694]:
+                                - rowheader "发票信息" [ref=f4e2695]
+                                - cell "个人：胖喵喵" [ref=f4e2696]
+                            - rowgroup [ref=f4e2697]:
+                              - row [ref=f4e2698]:
+                                - rowheader "确认订单方式" [ref=f4e2699]
+                                - cell "去填写" [ref=f4e2700]
+                          - paragraph [ref=f4e2705]: 发货/快递
+                          - table [ref=f4e2708]:
+                            - rowgroup [ref=f4e2709]:
+                              - row [ref=f4e2710]:
+                                - rowheader "收据/送货单" [ref=f4e2711]
+                                - cell "电子收据/送货单" [ref=f4e2712]
+                            - rowgroup [ref=f4e2713]:
+                              - row [ref=f4e2714]:
+                                - rowheader "发货方式" [ref=f4e2715]
+                                - cell "去填写" [ref=f4e2716]
+                            - rowgroup [ref=f4e2721]:
+                              - row [ref=f4e2722]:
+                                - rowheader "收货地址" [ref=f4e2723]
+                                - cell [ref=f4e2724]:
+                                  - generic [ref=f4e2725]:
+                                    - text: 上海市 上海市 浦东新区 张江镇
+                                    - generic [ref=f4e2726]:
+                                      - text: "****"
+                                      - generic [ref=f4e2727] [cursor=pointer]
+                                    - generic [ref=f4e2728]:
+                                      - text: 胖**
+                                      - generic [ref=f4e2729] [cursor=pointer]
+                                    - generic [ref=f4e2730]:
+                                      - text: 181****7596
+                                      - generic [ref=f4e2731] [cursor=pointer]
+                            - rowgroup [ref=f4e2732]:
+                              - row [ref=f4e2733]:
+                                - rowheader "联系方式" [ref=f4e2734]
+                                - 'cell "下单联系人: 胖喵喵 181****7596 |技术联系人: 胖喵喵 181****7596" [ref=f4e2735]':
+                                  - generic [ref=f4e2736]:
+                                    - text: "下单联系人:"
+                                    - generic [ref=f4e2737]: 胖喵喵
+                                    - generic [ref=f4e2738]:
+                                      - text: 181****7596
+                                      - generic [ref=f4e2739] [cursor=pointer]
+                                    - text: "|技术联系人:"
+                                    - generic [ref=f4e2740]: 胖喵喵
+                                    - generic [ref=f4e2741]:
+                                      - text: 181****7596
+                                      - generic [ref=f4e2742] [cursor=pointer]
+                            - rowgroup [ref=f4e2743]:
+                              - row [ref=f4e2744]:
+                                - rowheader "快递方式" [ref=f4e2745]
+                                - cell [ref=f4e2746]:
+                                  - paragraph [ref=f4e2748]: 京东特惠快递
+                      - generic [ref=f4e2749]:
+                        - button "确认并提交" [ref=f4e2750] [cursor=pointer]
+                        - generic [ref=f4e2752]:
+                          - generic [ref=f4e2753] [cursor=pointer]:
+                            - checkbox "我已知悉" [checked] [ref=f4e2756]
+                            - generic [ref=f4e2757]: 我已知悉
+                          - generic [ref=f4e2758] [cursor=pointer]: 《免责声明》
+                      - generic [ref=f4e2759] [cursor=pointer]
+              - button "提交订单" [ref=f4e424] [cursor=pointer]
+              - generic [ref=f4e427] [cursor=pointer]:
+                - img "微信扫码下单" [ref=f4e428]
+                - generic [ref=f4e429]:
+                  - generic [ref=f4e430]: 微信扫码下单
+                  - generic [ref=f4e431]:
+                    - generic [ref=f4e432]:
+                      - generic [ref=f4e433]: 
+                      - text: 立享优惠
+                    - generic [ref=f4e434]:
+                      - generic [ref=f4e435]: 
+                      - text: 已填参数不会丢失
+              - generic [ref=f4e437]:
+                - generic [ref=f4e438] [cursor=pointer]:
+                  - checkbox "我已知悉" [checked] [ref=f4e441]
+                  - generic [ref=f4e442]: 我已知悉
+                - generic [ref=f4e443] [cursor=pointer]: 《免责声明》
+      - generic:                                                             
+    - generic [ref=f4e445] [cursor=pointer]:
+      - generic [ref=f4e446]: 交流群
+      - generic [ref=f4e450]: 小程序
+      - generic [ref=f4e454]: AI客服
+      - generic [ref=f4e458]: 电话
+      - generic [ref=f4e462]: 更多
+  - iframe [ref=f4e640]

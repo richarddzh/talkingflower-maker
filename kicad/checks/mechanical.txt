@@ -1,39 +1,35 @@
-J8 front SH at (±4.32,-39.900), drill 0.6 x 1.4: rim to profile 1.380 mm, land to profile 1.180 mm
-J8 rear SH at (±4.32,-35.720), drill 0.6 x 1.7: rim to profile 3.078 mm, land to profile 2.878 mm
-J8 locator at (±2.89,-36.220), drill 0.65 x 0.65: rim to profile 4.101 mm
-PCB centred on case; +Y down on board, +Y rear in case. Base R39; tab vertices:
-(-7.00000,-38.36665) -> (-6.00000,-39.37000) -> (-6.00000,-41.80000) -> (-5.30000,-42.50000) -> (5.30000,-42.50000) -> (6.00000,-41.80000) -> (6.00000,-39.37000) -> (7.00000,-38.36665)
-J8 footprint (0.000,-38.825) at 180 deg; case mating plane Y=42.500 mm (external rear wall)
-SW1 (-17.00,21.00); H1 (-20.00,6.00); H2 (5.20,-21.85); H3 (19.65,29.80)
-J8 mouth (0.0000, -42.5000), side margin 0.830, max lip error 0.0000 mm; 4 shell anchors to In1.GND.
-key/C3: 5.05 mm
-key/TF: 20.60 mm
-TF lip/mic: 26.44 mm
-C1/mic: 24.50 mm
-C1/amp: 2.05 mm
-C3/J10: 24.20 mm
-J10 6-mm shaft/C3: 26.89; J8/native: 44.00 mm
-H2 6-mm shaft/C3: 29.70; /J8: 10.32 mm
-H1 5-mm head/key: 3.35 mm
-SW1 (-17.00,21.00): drill / contact land to rim 7.528 / 10.290 mm (conservative lower limits); 18.3-mm cap corner radius in case 39.910 mm
-28-mm finger projection/C3: 0.200 mm; finger/40.3-mm inner wall: -0.719 mm
-key case XY bounds: x -26.15..-7.85, y -30.15..-11.85
-C3 case XY bounds: x -2.80..15.20, y -34.35..-10.85
-amp case XY bounds: x 11.40..31.40, y -10.00..11.00
+J8 front SH at (±4.32,-39.100), drill 0.6 x 1.4: rim to profile 1.530 mm, land to profile 1.330 mm
+J8 rear SH at (±4.32,-34.920), drill 0.6 x 1.7: rim to profile 2.730 mm, land to profile 2.530 mm
+J8 locator at (±2.89,-35.420), drill 0.65 x 0.65: rim to profile 3.839 mm
+PCB centred on case; +Y down on board, +Y rear in case. R38, chords x=±29.9 and y=28.9; all joins tangent.
+L2 boss radial clearance: 1.550 mm
+L3 boss radial clearance: 1.550 mm
+J8 footprint (0.000,-38.025) at 180 deg; case mating plane Y=41.700 mm (external rear wall)
+SW1 (2.20,20.00); H1 (-20.00,6.00); H2 (5.20,-21.85); H3 (14.40,11.50)
+J8 mouth (0.0000, -41.7000), side margin 0.830, max lip error 0.0000 mm; 4 shell anchors to In1.GND.
+key/C3: 4.55 mm
+key/TF: 19.60 mm
+TF lip/mic: 25.12 mm
+C3/J10: 10.69 mm
+J10 6-mm shaft/C3: 10.83; J8/native: 32.96 mm
+H2 6-mm shaft/C3: 24.99; /J8: 9.52 mm
+H1 5-mm head/key: 11.42 mm
+SW1 (2.20,20.00): drill / contact land to rim 6.900 / 10.540 mm (conservative lower limits); 18.3-mm cap corner radius in case 31.282 mm
+key case XY bounds: x -6.95..11.35, y -29.15..-10.85
+C3 case XY bounds: x -29.50..-11.50, y -24.11..-0.61
+amp case XY bounds: x 8.00..28.00, y -7.75..10.75
 TF case XY bounds: x -14.50..4.00, y 8.75..27.25
 TF lip case XY bounds: x -8.75..7.25, y 10.75..25.25
-mic case XY bounds: x 16.60..32.60, y -27.00..-11.00
-C1 case XY bounds: x 27.10..33.40, y 13.05..19.35
-J10 case XY bounds: x -27.62..-17.46, y 8.40..18.20
+mic case XY bounds: x 15.69..31.69, y -26.00..-10.00
+J10 case XY bounds: x -28.30..-18.30, y 10.08..20.84
 speaker case XY bounds: x -15.10..15.10, y 11.90..32.10
-speaker/amp 0.90 mm; no high amplifier under rear driver.
-Release D-rear; saved Board SHA256: 0986f3aee7836db33c8eb1bfc30314471d0b3ce636a990cecb129c4769ccde79
-DP: trace copper sum 32.88 mm (F/In2/B 32.88/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
-DM: trace copper sum 32.70 mm (F/In2/B 32.70/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
-C3_DP: trace copper sum 48.04 mm (F/In2/B 1.94/46.10/0.00); vias 1; excludes pad/via barrels and module PCB.
-C3_DM: trace copper sum 50.95 mm (F/In2/B 1.98/48.97/0.00); vias 1; excludes pad/via barrels and module PCB.
-BCLK: trace copper sum 50.38 mm (F/In2/B 37.12/13.26/0.00); vias 0; excludes pad/via barrels and module PCB.
-WS: trace copper sum 52.54 mm (F/In2/B 0.00/13.07/39.46); vias 0; excludes pad/via barrels and module PCB.
-AMP_DIN: trace copper sum 39.89 mm (F/In2/B 39.89/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
-MIC_SD: trace copper sum 16.78 mm (F/In2/B 16.78/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
-TF_CLK: trace copper sum 51.89 mm (F/In2/B 0.00/51.89/0.00); vias 0; excludes pad/via barrels and module PCB.
+Prototype J-terminal; saved Board SHA256: c23a3987be309adb9e21ff9ac34f82e264e45a80ddfec059de362f9aca7464c9
+DP: trace copper sum 32.11 mm (F/In2/B 32.11/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
+DM: trace copper sum 31.96 mm (F/In2/B 31.96/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
+C3_DP: trace copper sum 37.45 mm (F/In2/B 1.94/35.51/0.00); vias 1; excludes pad/via barrels and module PCB.
+C3_DM: trace copper sum 35.82 mm (F/In2/B 1.98/33.84/0.00); vias 1; excludes pad/via barrels and module PCB.
+BCLK: trace copper sum 73.84 mm (F/In2/B 60.89/12.95/0.00); vias 0; excludes pad/via barrels and module PCB.
+WS: trace copper sum 75.24 mm (F/In2/B 0.00/12.95/62.29); vias 0; excludes pad/via barrels and module PCB.
+AMP_DIN: trace copper sum 62.71 mm (F/In2/B 62.71/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
+MIC_SD: trace copper sum 36.77 mm (F/In2/B 36.77/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.
+TF_CLK: trace copper sum 60.64 mm (F/In2/B 60.64/0.00/0.00); vias 0; excludes pad/via barrels and module PCB.

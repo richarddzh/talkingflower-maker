@@ -1,0 +1,195 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e5]:
+        - img [ref=e6] [cursor=pointer]
+        - generic [ref=e8]: 股票代码：001232
+        - generic [ref=e10]:
+          - generic [ref=e15]:
+            - img [ref=e16] [cursor=pointer]
+            - generic [ref=e17]: 嘉立创产业服务站群
+          - generic [ref=e20]:
+            - generic [ref=e21]:
+              - generic [ref=e23]: 纸盒
+              - generic [ref=e24]: 发热片
+            - textbox [ref=e27]
+        - generic [ref=e28]:
+          - generic [ref=e29]:
+            - generic [ref=e30]: ZXHPCB
+            - generic [ref=e35]: 更多
+          - generic [ref=e38] [cursor=pointer]: 专属客服
+          - generic [ref=e42]: 客编 12143559A
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - paragraph [ref=e49]: 平台消息
+          - img [ref=e50] [cursor=pointer]
+        - generic [ref=e51]:
+          - generic [ref=e52]:
+            - generic [ref=e53]: "1"
+            - generic [ref=e54] [cursor=pointer]: 纸盒包装设计模板开源计划，上传设计作品即得100金豆！ 新
+          - generic [ref=e55]:
+            - generic [ref=e56]: "2"
+            - generic [ref=e57] [cursor=pointer]: 嘉立创3D打印-AI一键造万物！一张图片，竟然真的能变成3D实物？ 新
+          - generic [ref=e58]:
+            - generic [ref=e59]: "3"
+            - generic [ref=e60] [cursor=pointer]: 嘉立创20周年金豆狂欢！好礼低至1折，金豆双倍返，还可抽华为电脑！
+          - generic [ref=e61]:
+            - generic [ref=e62]: "4"
+            - generic [ref=e63] [cursor=pointer]: 嘉立创上市！与千万用户共赴硬件创新新时代
+          - generic [ref=e64]:
+            - generic [ref=e65]: "5"
+            - generic [ref=e66] [cursor=pointer]: 活动再升级！嘉立创铝合金壳体免费打样活动返场！ 热
+          - generic [ref=e67]:
+            - generic [ref=e68]: "6"
+            - generic [ref=e69] [cursor=pointer]: 嘉立创FA铝型材DIY设计神器上线！新手也能轻松做铝型材DIY项目
+          - generic [ref=e70]:
+            - generic [ref=e71]: "7"
+            - generic [ref=e72] [cursor=pointer]: 嘉立创FA-2025最新版本机械/电气零部件选型手册震撼发布
+          - generic [ref=e74]:
+            - button "更多企业动态" [ref=e75] [cursor=pointer]
+            - button "嘉立创社区技术支持，讨论，发帖！" [ref=e78] [cursor=pointer]
+      - generic [ref=e82]:
+        - generic [ref=e83]:
+          - generic [ref=e84] [cursor=pointer]: 客户中心首页
+          - menubar [ref=e88]:
+            - menuitem "电子产业" [expanded] [ref=e89]:
+              - menu [ref=e92]:
+                - menuitem "SMT订单" [ref=e93]
+                - menuitem "PCB / FPC 订单" [expanded] [ref=e97]:
+                  - menu [ref=e101]:
+                    - menuitem [ref=e102] [cursor=pointer]:
+                      - link "计价/下单" [ref=e103]:
+                        - /url: https://www.jlc.com/newOrder/#/pcb/newOnlinePlaceOrder?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e105] [cursor=pointer]:
+                      - link "PCB / FPC订单" [ref=e106]:
+                        - /url: https://www.jlc.com/newOrder/#/pcb/pcbOrderList?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e107] [cursor=pointer]:
+                      - link "评价晒单" [ref=e108]:
+                        - /url: https://www.jlc.com/newOrder/#/pcb/pcbEvaluate?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e109] [cursor=pointer]:
+                      - link "板材检测" [ref=e110]:
+                        - /url: https://www.jlc.com/newOrder/#/publicEdition/panelCheck?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e111] [cursor=pointer]:
+                      - link "我的文件夹" [ref=e112]:
+                        - /url: https://member.jlc.com/integrated/file-management-center?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e114] [cursor=pointer]:
+                      - link "二维码管理" [ref=e115]:
+                        - /url: https://www.jlc.com/newOrder/#/qrCodeManage/qrCodeManage?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e117] [cursor=pointer]:
+                      - link "参观工厂报名" [ref=e118]:
+                        - /url: https://www.jlc.com/portal/factoryVisitorApply/0?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                    - menuitem [ref=e119] [cursor=pointer]:
+                      - link "沙龙活动报名" [ref=e120]:
+                        - /url: https://www.jlc.com/portal/factoryVisit/1?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                - menuitem "激光/纳米钢网" [ref=e121]
+                - menuitem "发热片（PI/硅胶）" [ref=e125]
+                - menuitem "Layout服务" [ref=e130]
+                - menuitem "纸盒包装定制" [ref=e134]
+                - menuitem "嘉立创优选商城" [ref=e139]
+            - menuitem "机械产业" [ref=e143]
+            - menuitem "工业软件" [ref=e146]
+            - menuitem "工程师社区" [ref=e149]
+            - menuitem "用户中心" [ref=e152]
+        - generic [ref=e161]:
+          - generic [ref=e162]:
+            - generic [ref=e163]:
+              - generic [ref=e164]: PCB在线下单
+              - generic [ref=e165]:
+                - generic [ref=e166] [cursor=pointer]:
+                  - link "嘉立创层压结构" [ref=e167]:
+                    - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceDefaultTemplate?jspm=pcb.up.tmpl&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                  - generic [ref=e168]: 
+                - generic [ref=e169] [cursor=pointer]:
+                  - link "阻抗计算神器" [ref=e170]:
+                    - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceCalculateNew?jspm=pcb.up.imp&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                  - generic [ref=e171]: 
+                - generic [ref=e172] [cursor=pointer]:
+                  - generic [ref=e173]: 下单员必看事项
+                  - generic [ref=e174]: 
+                - generic [ref=e175] [cursor=pointer]:
+                  - generic [ref=e176]: 下单前技术员必看
+                  - generic [ref=e177]: 
+                - generic [ref=e178] [cursor=pointer]:
+                  - generic [ref=e179]: PCB工艺参数
+                  - generic [ref=e180]: 
+            - generic [ref=e181]:
+              - generic [ref=e182]:
+                - generic [ref=e334]: 文件上传中
+                - generic [ref=e183]:
+                  - progressbar [ref=e335]
+                  - generic [ref=e201]: 100 %
+              - generic [ref=e202]:
+                - button "选择已上传文件下单" [ref=e203] [cursor=pointer]
+                - generic [ref=e209]: 从我的在线文件中选择PCB/FPC文件下单
+                - link "去管理已上传的文件" [ref=e211] [cursor=pointer]:
+                  - /url: https://www.jlc.com/integrated/file-management-center/0?jspm=pcb.up.file.mng&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVFJTR1JXUztWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSREW
+                - paragraph
+                - text: 
+              - text: 
+            - generic [ref=e220]:
+              - generic [ref=e221]: 历史上传记录
+              - generic [ref=e222]:
+                - textbox "可输入文件名进行搜索" [ref=e224]
+                - generic [ref=e225]:
+                  - generic [ref=e226]:
+                    - generic [ref=e228]:
+                      - textbox "请选择文件夹" [ref=e229] [cursor=pointer]: 我的文件夹
+                      - generic [ref=e231] [cursor=pointer]
+                    - text: 
+                  - button "搜索" [ref=e232] [cursor=pointer]
+                  - button "重置" [ref=e233] [cursor=pointer]
+            - table [ref=e234]:
+              - row [ref=e241]:
+                - columnheader "文件名" [ref=e242]
+                - columnheader "归属" [ref=e243]
+                - columnheader "处理状态" [ref=e244]
+                - columnheader "上传时间" [ref=e245]
+                - columnheader "操作" [ref=e246]
+              - row [ref=e247]:
+                - cell "嘉立创PCB下单演示（仅用于下单体验、计价）" [ref=e248]:
+                  - generic [ref=e249]:
+                    - generic [ref=e253] [cursor=pointer]
+                    - generic [ref=e255]: 嘉立创PCB下单演示（仅用于下单体验、计价）
+                - cell "-" [ref=e257]
+                - cell " -" [ref=e258]:
+                  - generic [ref=e259]: 
+                  - text: "-"
+                - cell "2026-11-29 17:14" [ref=e260]
+                - cell "下单演示" [ref=e261]
+              - row [ref=e264]:
+                - cell "minibox-gerber-review" [ref=e265]:
+                  - generic [ref=e267]:
+                    - generic [ref=e271] [cursor=pointer]
+                    - generic "下载PCB文件-minibox-gerber-review" [ref=e273] [cursor=pointer]: minibox-gerber-review
+                - cell "我的文件夹" [ref=e274]
+                - cell " 13s" [ref=e275]:
+                  - generic "处理成功" [ref=e277]: 
+                  - text: 13s
+                - cell "2026-10-10 12:50" [ref=e278]
+                - cell "立即下单" [ref=e279]:
+                  - generic [ref=e280]:
+                    - generic [ref=e281] [cursor=pointer]: 立即下单
+                    - generic "移动文件" [ref=e282] [cursor=pointer]
+                    - generic "删除文件" [ref=e285] [cursor=pointer]
+            - generic [ref=e291]:
+              - generic [ref=e292]: 共 1 条
+              - generic [ref=e295]:
+                - textbox "请选择" [ref=e296] [cursor=pointer]: 30条/页
+                - generic [ref=e298] [cursor=pointer]
+              - button "" [disabled] [ref=e299]
+              - list [ref=e301]:
+                - listitem [ref=e302]: "1"
+              - button "" [disabled] [ref=e303]
+              - generic [ref=e305]:
+                - text: 前往
+                - spinbutton [ref=e307]: "1"
+                - text: 页
+            - text:  
+          - text:    
+    - generic [ref=e309] [cursor=pointer]:
+      - generic [ref=e310]: 交流群
+      - generic [ref=e314]: 小程序
+      - generic [ref=e318]: AI客服
+      - generic [ref=e322]: 联系客服
+      - generic [ref=e327]: 更多
+  - iframe [ref=e333]

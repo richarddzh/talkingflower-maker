@@ -9,7 +9,7 @@
 | 外设 | C3 脚与载板端点 |
 |---|---|
 | 单颗 MX 键 SW1 | IO0（J1-4）→ SW1-2，另一触点 SW1-1 接地。内部上拉，按下低；不是下载 BOOT。 |
-| V474 TF / SDSPI | IO1 CS → J4-2；IO21 MOSI → J4-3；IO3 CLK → J4-4；IO20 MISO ← J4-5。J4-1 为 3V3，J4-6 为 GND。CS 板上另有上拉。 |
+| V474 TF / SDSPI | IO1 CS → J4-2；IO21 MOSI → J4-3；IO3 CLK → J4-4；IO20 MISO ← J4-5。J4-1 为 3V3，J4-6 为 GND。I-minimal 载板不加 CS 上拉；应用入口和退出 SPI 测试时由 GPIO1 驱动高电平，不能覆盖上电/复位到应用启动的窗口。 |
 | INMP441 | IO4 BCLK、IO5 WS → J6-1/2；J6-3 L/R 接地选**左槽**；IO7 ← J7-1 SD。J7-2/3 为 3V3/GND。 |
 | MAX98357A / 喇叭 | IO5 WS、IO4 BCLK、IO6 DIN → J3-1/2/3；J3-4 GAIN、J3-5 SD 依赖模块偏置，不能用固件切断功放电源。J3-6/7 为 GND/3V3。**扬声器接功放差分输出，任一端不可接地。** |
 | 外部 USB-C J8 | D+/D− 经 U4 到 J2-3/4（IO19/18），用于原生 USB Serial/JTAG。IO20/21 不是本工程串口；不得改为 UART0 日志。板载灯未驱动、未测试。 |
@@ -20,7 +20,7 @@
 
 ## 2. 准备 SDK、编译、首次下载
 
-使用 [Espressif ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32c3/get-started/index.html)，已用 **5.3.1** 的本机 SDK 和 RISC-V 工具链编译。无需 Arduino、额外组件或外部音频文件。在 **ESP-IDF PowerShell** 中从仓库根目录执行：
+使用 [Espressif ESP-IDF 5.3.1](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32c3/get-started/index.html)。I-minimal 的 TF 片选改动通过了 RISC-V 目标编译器的语法检查；本机 Device Guard 阻止 `ranlib`，未产出新版镜像或烧录。本程序不实现定时深睡眠。无需 Arduino、额外组件或外部音频文件。在 **ESP-IDF PowerShell** 中从仓库根目录执行：
 
 ```powershell
 cd firmware\bringup
@@ -75,4 +75,4 @@ python tests\usb_smoke.py --port COM5
 
 最后在停写卡/放音时按[载板电源验收步骤](../../kicad/README.md)分别检验仅 J8、仅电池、两路同时、拔出/重插 J8。先用限流电源代替电池、用表确认正常 USB 优先且**没有充电电流流向电池**；电流表串联，不要在电流挡跨接电池或电源。热插拔时用示波器看 SYS/外设 3V3 的最低值和跌落，再按额定负载检查温升。没有 USB 主机时控制台会消失是预期现象；恢复 J8 后可用 `idf.py -B build-c3 -p COM5 monitor --no-reset` 及 `info` 比较启动标识与时间（避免监视器主动复位）。不能用重新枚举代替“不掉电”或“无反灌”测量。
 
-建议记录：板号/卡型、J8 正反插与有无电池、`info`、按键双边沿、扇区读/临时文件结果、两次麦克风读数、短音与语词的**人工**听辨、实测电压/电流。构建通过不是实物验收。
+建议记录：板号/卡型、J8 正反插与有无电池、`info`、按键双边沿、扇区读/临时文件结果、两次麦克风读数、短音与语词的**人工**听辨、实测电压/电流。用实际 V474 与测试卡分别在冷上电和复位后运行 `sdread`，必要时测 J4-2 从复位到应用启动的电平，再用备份测试卡验 `sdwrite`。构建通过不是实物验收。

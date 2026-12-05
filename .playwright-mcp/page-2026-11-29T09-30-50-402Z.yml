@@ -1,0 +1,85 @@
+- generic [active] [ref=f5e1]:
+  - generic [ref=f5e3]:
+    - heading "嘉立创3D打印 嘉立创3D打印一站式制造业务官网" [level=1] [ref=f5e4]:
+      - link [ref=f5e5] [cursor=pointer]:
+        - /url: /?spm=3D.Homepage.functionbar.1027
+        - img "嘉立创3D打印" [ref=f5e6]
+      - generic [ref=f5e7]: 嘉立创3D打印一站式制造业务官网
+    - generic [ref=f5e8]:
+      - list
+  - contentinfo [ref=f5e11]:
+    - generic [ref=f5e12]:
+      - generic [ref=f5e14]:
+        - generic [ref=f5e15]:
+          - generic [ref=f5e16]:
+            - heading "服务支持" [level=4] [ref=f5e17]
+            - generic [ref=f5e18]:
+              - link "模型商城" [ref=f5e19] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/model
+              - link "材料介绍" [ref=f5e20] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/material/_1.html
+              - link "技术专栏" [ref=f5e21] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/news/_1_1.html
+          - generic [ref=f5e22]:
+            - heading "关于我们" [level=4] [ref=f5e23]
+            - generic [ref=f5e24]:
+              - link "服务指引" [ref=f5e25] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/serviceGuidance.html
+              - link "客户评价" [ref=f5e26] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/userEvaluation/_1.html
+              - link "公司动态" [ref=f5e27] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/news/_2_1.html
+          - generic [ref=f5e28]:
+            - heading "咨询" [level=4] [ref=f5e29]
+            - list [ref=f5e30]:
+              - listitem [ref=f5e31]: 3D业务咨询联系人：18664311859
+              - listitem [ref=f5e32]: 3D客户服务投诉：罗先生 18682123760
+              - listitem [ref=f5e33]: 服务时间：周一至周六 9:00-18:00
+              - listitem [ref=f5e34]: 联系地址：中国·深圳(福田区商报路奥林匹克大厦27楼)
+        - generic [ref=f5e35]:
+          - generic [ref=f5e36]:
+            - img "扫码添加3D业务人员" [ref=f5e38]
+            - generic [ref=f5e39]: 扫码添加3D业务人员
+          - generic [ref=f5e40]:
+            - img "嘉立创3D公众号" [ref=f5e42]
+            - generic [ref=f5e43]: 嘉立创3D公众号
+      - generic [ref=f5e46]:
+        - img "logo" [ref=f5e47]
+        - generic [ref=f5e48]:
+          - heading "投资者关系联络方式" [level=4] [ref=f5e49]
+          - generic [ref=f5e50]: IR电话 0755-83456516
+          - generic [ref=f5e51]: IR邮箱securities@sz-jlc.com
+          - generic [ref=f5e52]: 媒体沟通：pr@jlc.com
+      - generic [ref=f5e53]:
+        - generic [ref=f5e54]: © 2026 深圳嘉立创科技集团股份有限公司 - 版权所有
+        - link "粤ICP备11084592号" [ref=f5e56] [cursor=pointer]:
+          - /url: https://beian.miit.gov.cn/
+        - link "粤公网安备44030002013690号" [ref=f5e58] [cursor=pointer]:
+          - /url: http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030002013690
+        - link "增值电信业务经营许可证粤B2-20201198" [ref=f5e60] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/pdf/030613462843_1.pdf
+        - link "ISO/IEC" [ref=f5e62] [cursor=pointer]:
+          - /url: https://static.jlc.com/doc/isoiec/last/ISOIEC深圳嘉立创科技集团股份有限公司.pdf
+        - link "营业执照" [ref=f5e64] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/businessLicence.html?jlc_vid=FVZZAwcCRQVfUlRfRlFWUFBUEVBcVQEFFFcLUlYCEQMxVlNfQ1NfUlJeRVNeXjtWKAkaExQVTU5BEBMRWQsCBEoFGAw=
+        - generic [ref=f5e65]: "|"
+        - link "隐私政策" [ref=f5e67] [cursor=pointer]:
+          - /url: https://passport.jlc.com/privacy
+        - link "服务条款" [ref=f5e69] [cursor=pointer]:
+          - /url: https://passport.jlc.com/agreement-group
+  - generic [ref=f5e70]:
+    - list [ref=f5e71]:
+      - listitem [ref=f5e72] [cursor=pointer]:
+        - generic "嘉立创3D打印业务咨询" [ref=f5e73]:
+          - img "咨询" [ref=f5e74]
+          - paragraph [ref=f5e75]: 咨询
+      - listitem [ref=f5e77] [cursor=pointer]:
+        - generic "嘉立创3D打印订单" [ref=f5e78]:
+          - img "订单" [ref=f5e79]
+          - generic [ref=f5e80]: 订单
+      - listitem [ref=f5e82] [cursor=pointer]:
+        - generic "嘉立创3D打印反馈" [ref=f5e83]:
+          - img "反馈" [ref=f5e84]
+          - generic [ref=f5e85]: 反馈
+    - img "回到顶部" [ref=f5e87] [cursor=pointer]
+  - alert [ref=f5e88]

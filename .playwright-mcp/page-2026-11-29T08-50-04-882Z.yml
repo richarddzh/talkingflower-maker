@@ -1,0 +1,1033 @@
+- generic [active] [ref=e1]:
+  - main [ref=e13]:
+    - generic [ref=e16]:
+      - heading "嘉立创_pcb打样_电路板制造厂家 嘉立创一站式制造业务官网" [level=1] [ref=e17]:
+        - link [ref=e18] [cursor=pointer]:
+          - /url: https://www.jlc.com/?jspm=pcb.hm.c-ohdr.hmb&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - img "嘉立创_pcb打样_电路板制造厂家" [ref=e19]
+        - generic [ref=e20]: 嘉立创一站式制造业务官网
+      - generic [ref=e21]:
+        - group [ref=e25]:
+          - textbox [ref=e27]
+          - group [ref=e28]:
+            - button "AI客服 客服" [ref=e29] [cursor=pointer]:
+              - generic [ref=e30]:
+                - img "AI客服" [ref=e31]
+                - generic [ref=e32]: 客服
+            - button "搜索" [ref=e34] [cursor=pointer]
+        - generic [ref=e35]:
+          - link "下载下单助手" [ref=e36] [cursor=pointer]:
+            - /url: https://download1.sz-jlc.com/download/jlc-order-assistant.html?jspm=pcb.hm.c-ohdr.dl&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - button "自动登录中..." [disabled]
+    - generic [ref=e39]:
+      - generic [ref=e40]:
+        - generic [ref=e45]:
+          - text: 当前站点：
+          - strong [ref=e46]: PCB智造
+        - list [ref=e48]:
+          - listitem [ref=e49]:
+            - link "PCB在线计价" [ref=e50] [cursor=pointer]:
+              - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?jlcGroup_source=jlc&jspm=pcb.hm.hbn.h-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e51]:
+            - button "产品服务" [ref=e52] [cursor=pointer]
+            - generic [ref=e55]:
+              - generic [ref=e56]:
+                - link "阻抗叠构设计" [ref=e57] [cursor=pointer]:
+                  - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - paragraph [ref=e58]: 方案多,支持自定义结构
+                - list [ref=e59]:
+                  - listitem [ref=e60]:
+                    - link "阻抗计算神器" [ref=e61] [cursor=pointer]:
+                      - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e62]:
+                    - link "嘉立创层压结构" [ref=e63] [cursor=pointer]:
+                      - /url: https://tools.jlc.com/jlcTools/#/impedanceDefaultTemplate?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - generic [ref=e64]:
+                - link "PCB生产服务" [ref=e65] [cursor=pointer]:
+                  - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - paragraph [ref=e66]: 1-6层PCB,免费打样
+                - list [ref=e67]:
+                  - listitem [ref=e68]:
+                    - link "FR-4" [ref=e69] [cursor=pointer]:
+                      - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e70]:
+                    - link "FPC软板" [ref=e71] [cursor=pointer]:
+                      - /url: https://www.jlc-fpc.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e72]:
+                    - link "铜基板、铝基板" [ref=e73] [cursor=pointer]:
+                      - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e74]:
+                    - link "高频板" [ref=e75] [cursor=pointer]:
+                      - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - generic [ref=e76]:
+                - link "SMT贴片服务" [ref=e77] [cursor=pointer]:
+                  - /url: https://www.jlcsmt.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - paragraph [ref=e78]: 50元起贴,1分钱1个焊点
+                - list [ref=e79]:
+                  - listitem [ref=e80]:
+                    - link "SMT介绍" [ref=e81] [cursor=pointer]:
+                      - /url: https://www.jlcsmt.com/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e82]:
+                    - link "BOM备料" [ref=e83] [cursor=pointer]:
+                      - /url: https://www.jlcsmt.com/bom?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e84]:
+                    - link "可贴器件库" [ref=e85] [cursor=pointer]:
+                      - /url: https://www.jlcsmt.com/lcsc/index?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - generic [ref=e86]:
+                - link "钢网制造服务" [ref=e87] [cursor=pointer]:
+                  - /url: https://www.jlc.com/steelmeshOrder/index.html#/steelmesh/placeOrder?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - paragraph [ref=e88]: 最快24小时生产, 6小时交货
+                - list [ref=e89]:
+                  - listitem [ref=e90]:
+                    - link "激光钢网" [ref=e91] [cursor=pointer]:
+                      - /url: https://www.jlc.com/steelmeshOrder/index.html#/steelmesh/placeOrder?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - listitem [ref=e92]:
+                    - link "阶梯钢网" [ref=e93] [cursor=pointer]:
+                      - /url: https://www.jlc.com/steelmeshOrder/index.html#/steelmesh/placeOrder?ladderSteelmeshFlag=true&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e94]:
+            - button "走进工厂" [ref=e95] [cursor=pointer]
+            - generic [ref=e96]:
+              - link "走进工厂" [ref=e97] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/factoryVisit/0?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - paragraph [ref=e98]: "\"走进嘉立创,智造零距离\"!诚邀您实地探访生产基地,感受电子制造的魅力!"
+              - link "工厂直播" [ref=e99] [cursor=pointer]:
+                - /url: https://www.jlc.com/factory-live?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - paragraph [ref=e100]: 点开直播,深入嘉立创生产基地,见证PCB到SMT的制造流程,探索产品背后的技术创新!
+              - link "参观工厂活动" [ref=e101] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/factoryVisitorApply/0?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "嘉立创总部技术沙龙" [ref=e102] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/factoryVisit/1?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e103]:
+            - button "客户案例" [ref=e104] [cursor=pointer]
+            - generic [ref=e107]:
+              - link "机器人" [ref=e108] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/customer-cases?scroll=true&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "消费电子" [ref=e109] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/customer-cases?scroll=true&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "工业控制" [ref=e110] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/customer-cases?scroll=true&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "航天/汽车" [ref=e111] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/customer-cases?scroll=true&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "更多客户案例" [ref=e112] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/customer-cases?scroll=false&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e113]:
+            - link "工艺参数" [ref=e114] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/vtechnology.html?jspm=pcb.hm.hbn.h-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e115]:
+            - link "金豆商城" [ref=e116] [cursor=pointer]:
+              - /url: https://activity.jlc.com/?jspm=pcb.hm.hbn.h-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e117]:
+            - link "服务指引" [ref=e118] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/p/serviceGuide?jspm=pcb.hm.hbn.h-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - listitem [ref=e119]:
+            - button "关于我们" [ref=e120] [cursor=pointer]
+            - generic [ref=e123]:
+              - link "走进嘉立创" [ref=e124] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/2/vcontact.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - paragraph [ref=e125]: 嘉立创集团是全球领先的电子及机械产业一站式基础设施服务提供商,为全球数百万电子工程师提供"一个概念进,一个产品出"的全链路硬件创新服务。
+              - link "了解嘉立创集团" [ref=e126] [cursor=pointer]:
+                - /url: https://www.jlcgroup.cn/?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - paragraph [ref=e127]: 涵盖嘉立创、立创商城、ZXHPCB三大运营板块,是电子及机械产业一站式基础设施服务提供商,助力全球硬件创新。
+              - link "企业动态" [ref=e128] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/m7.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "加入我们" [ref=e129] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/recruitment?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "企业文化" [ref=e130] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/enterpriseCulture?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "视频中心" [ref=e131] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/p_v_27.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "联系我们" [ref=e132] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/1/vcontact.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - link "品牌活动" [ref=e133] [cursor=pointer]:
+                - /url: https://www.jlc-bbs.com/platform/activities?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - link [ref=e134] [cursor=pointer]:
+          - /url: https://www.jlcgroup.cn/ipo?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - img "上市介绍" [ref=e135]
+      - generic [ref=e136]:
+        - generic [ref=e139]:
+          - generic [ref=e140]:
+            - heading "电子产业" [level=2] [ref=e141]
+            - list [ref=e142]:
+              - listitem [ref=e143]:
+                - link "PCB智造" [ref=e144] [cursor=pointer]:
+                  - /url: https://www.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "FPC软板" [ref=e147] [cursor=pointer]:
+                  - /url: https://jlc-fpc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "嘉立创优选" [ref=e150] [cursor=pointer]:
+                  - /url: https://www.jlc-yx.com/?jlcGroup_source=jlc
+              - listitem [ref=e151]:
+                - link "SMT贴片" [ref=e152] [cursor=pointer]:
+                  - /url: https://www.jlc-smt.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "纳米激光钢网" [ref=e155] [cursor=pointer]:
+                  - /url: https://www.jlc-gw.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e156]:
+                - link "电子元器件商城" [ref=e157] [cursor=pointer]:
+                  - /url: https://www.szlcsc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-2-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "发热片(PI/硅胶)" [ref=e160] [cursor=pointer]:
+                  - /url: https://www.jlc-drm.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-2-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e161]:
+                - link "纸盒包装定制" [ref=e162] [cursor=pointer]:
+                  - /url: https://www.jlc-zh.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-3-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "精密金属薄片" [ref=e165] [cursor=pointer]:
+                  - /url: https://cut.jlc-gw.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-3-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e166]:
+            - heading "机械产业" [level=2] [ref=e167]
+            - list [ref=e168]:
+              - listitem [ref=e169]:
+                - link "机械电气商城" [ref=e170] [cursor=pointer]:
+                  - /url: https://www.jlcfa.com/?i=G3&jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link [ref=e173] [cursor=pointer]:
+                  - /url: https://ke.jlcfa.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - text: 铝合金外壳
+                  - img "铝合金外壳" [ref=e174]
+              - listitem [ref=e175]:
+                - link "3D打印" [ref=e176] [cursor=pointer]:
+                  - /url: https://www.jlc-3dp.cn/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link [ref=e179] [cursor=pointer]:
+                  - /url: https://www.jlc-cnc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - text: CNC
+                  - img "CNC" [ref=e180]
+                - link "钣金" [ref=e183] [cursor=pointer]:
+                  - /url: https://www.jlc-bj.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "手板复模" [ref=e186] [cursor=pointer]:
+                  - /url: https://www.jlc-fm.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e187]:
+                - link [ref=e188] [cursor=pointer]:
+                  - /url: https://xc.jlcfa.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-2-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - text: 铝型材DIY
+                  - img "铝型材DIY" [ref=e189]
+                - link "工业品" [ref=e192] [cursor=pointer]:
+                  - /url: https://mro.szlcsc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-2-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "面板定制" [ref=e195] [cursor=pointer]:
+                  - /url: https://www.szlcmb.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-2-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e196]:
+            - heading "工业软件" [level=2] [ref=e197]
+            - list [ref=e198]:
+              - listitem [ref=e199]:
+                - link "EDA" [ref=e200] [cursor=pointer]:
+                  - /url: https://lceda.cn/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "CAM" [ref=e203] [cursor=pointer]:
+                  - /url: https://www.jlc-cam.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "DFM" [ref=e206] [cursor=pointer]:
+                  - /url: https://www.jlc-dfm.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link [ref=e209] [cursor=pointer]:
+                  - /url: https://www.jlc-erp.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - text: 云ERP
+                  - img "云ERP" [ref=e210]
+              - listitem [ref=e211]:
+                - link "ICAN" [ref=e212] [cursor=pointer]:
+                  - /url: https://ican.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "ECAD" [ref=e215] [cursor=pointer]:
+                  - /url: https://www.jlc-ecad.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link [ref=e218] [cursor=pointer]:
+                  - /url: https://www.jlcfa.com/marketing/17?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - text: 机械大师
+                  - img "机械大师" [ref=e219]
+          - generic [ref=e220]:
+            - heading "工程师社区" [level=2] [ref=e221]
+            - list [ref=e222]:
+              - listitem [ref=e223]:
+                - link "嘉立创社区" [ref=e224] [cursor=pointer]:
+                  - /url: https://www.jlc-bbs.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "立创开源硬件平台" [ref=e227] [cursor=pointer]:
+                  - /url: https://oshwhub.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e228]:
+                - link "机电工坊" [ref=e229] [cursor=pointer]:
+                  - /url: https://www.jlc-jdgf.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "硬创社" [ref=e232] [cursor=pointer]:
+                  - /url: https://www.jlc-ycs.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "EDA扩展广场" [ref=e235] [cursor=pointer]:
+                  - /url: https://jlc-ext.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e236]:
+            - heading "更多服务" [level=2] [ref=e237]
+            - list [ref=e240]:
+              - listitem [ref=e241]:
+                - link "金豆商城" [ref=e242] [cursor=pointer]:
+                  - /url: https://activity.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "Layout" [ref=e245] [cursor=pointer]:
+                  - /url: https://www.jlc-layout.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "立创开发板" [ref=e248] [cursor=pointer]:
+                  - /url: https://lckfb.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-0-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e249]:
+                - link "第三方服务" [ref=e250] [cursor=pointer]:
+                  - /url: https://fuwu.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "3D查看器" [ref=e253] [cursor=pointer]:
+                  - /url: https://3d-viewer.jlc.com/?chn_id=A3&jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - link "开放平台" [ref=e256] [cursor=pointer]:
+                  - /url: https://open.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.hbn.s-1-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e257]:
+          - region [ref=e258]:
+            - generic [ref=e260]:
+              - group [ref=e261]:
+                - link [ref=e262] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/q7i63832.html?jlcGroup_source=jlc&jspm=pcb.hm.hbn.pic-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - img "双面板四面板降价" [ref=e264]
+              - group [ref=e265]:
+                - link [ref=e266] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/q7i47411.html?spm=JlcIndexBanner&jlcGroup_source=jlc&jspm=pcb.hm.hbn.pic-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - img "嘉立创高多层炸裂降价6层板200元每款" [ref=e268]
+              - group [ref=e269]:
+                - link [ref=e270] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/q7i41881.html?jlcGroup_source=jlc&jspm=pcb.hm.hbn.pic-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - img "嘉立创6-64层高品质多层板免费升级沉金盘中孔工艺" [ref=e272]
+              - group [ref=e273]:
+                - link [ref=e274] [cursor=pointer]:
+                  - /url: https://www.jlc.com/sempage/high-mult-layer-order-show?jlcGroup_source=jlc&jspm=pcb.hm.hbn.pic-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - img "嘉立创6层板晒单赢金豆活动,晒出你的PCB6层板,最高得500金豆" [ref=e276]
+              - group [ref=e277]:
+                - link [ref=e278] [cursor=pointer]:
+                  - /url: https://jlc.com/20th?jlcGroup_source=jlc&jspm=pcb.hm.hbn.pic-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - img "金豆商城20周年活动" [ref=e280]
+              - group [ref=e281]:
+                - link [ref=e282] [cursor=pointer]:
+                  - /url: https://oshwhub.com/activities/spark2026?jlcGroup_source=jlc&jspm=pcb.hm.hbn.pic-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                  - img "星火计划" [ref=e284]
+              - group [ref=e285]
+          - generic [ref=e288]:
+            - generic [ref=e289] [cursor=pointer]
+            - generic [ref=e291] [cursor=pointer]
+            - generic [ref=e292] [cursor=pointer]
+            - generic [ref=e293] [cursor=pointer]
+            - generic [ref=e294] [cursor=pointer]
+            - generic [ref=e295] [cursor=pointer]
+            - img "嘉立创集团" [ref=e297] [cursor=pointer]
+          - img "嘉立创拥有1800亩产业布局，五大数字工厂、6000台+设备，每年为全球820万+客户提供超千万笔优质PCB一站式制造服务" [ref=e298]
+    - generic [ref=e299]:
+      - tablist [ref=e302]:
+        - tab "PCB" [selected] [ref=e303] [cursor=pointer]
+        - tab "FPC" [ref=e304] [cursor=pointer]
+        - tab "HDI" [ref=e305] [cursor=pointer]
+        - tab "SMT" [ref=e306] [cursor=pointer]
+        - tab "纳米/激光钢网" [ref=e307] [cursor=pointer]
+      - generic [ref=e309]:
+        - group [ref=e310]:
+          - generic [ref=e311]: 板材类型
+          - combobox [ref=e312] [cursor=pointer]:
+            - generic: FR-4
+        - group [ref=e313]:
+          - generic [ref=e314]: 层数
+          - generic [ref=e315]:
+            - button "1" [ref=e316] [cursor=pointer]
+            - button "2" [ref=e317] [cursor=pointer]
+            - button "4" [ref=e318] [cursor=pointer]
+            - button "6" [ref=e319] [cursor=pointer]
+            - combobox [ref=e320] [cursor=pointer]:
+              - generic: 更多
+        - group [ref=e321]:
+          - generic [ref=e322]: 尺寸(CM)
+          - generic [ref=e323]:
+            - textbox "长" [ref=e324]
+            - textbox "宽" [ref=e328]
+        - group [ref=e329]:
+          - generic [ref=e330]: 数量
+          - textbox "请输入或选择" [ref=e332]: "5"
+        - group [ref=e333]:
+          - button "立即计价" [ref=e334] [cursor=pointer]
+    - generic [ref=e335]:
+      - heading "品质高、交期快、价格低，嘉立创提供一站式服务" [level=2] [ref=e336]
+      - generic [ref=e337]:
+        - tablist [ref=e338]:
+          - tab "1-4层PCB" [selected] [ref=e339] [cursor=pointer]
+          - tab "6-64层PCB" [ref=e340] [cursor=pointer]
+          - tab "HDI" [ref=e341] [cursor=pointer]
+          - tab "FPC软板" [ref=e342] [cursor=pointer]
+          - tab "SMT贴片" [ref=e343] [cursor=pointer]
+          - tab "纳米/激光钢网" [ref=e344] [cursor=pointer]
+          - tab "元器件" [ref=e345] [cursor=pointer]
+        - tabpanel "1-4层PCB" [ref=e346]:
+          - generic [ref=e347]:
+            - link "FR-4 FR-4 免费打样 使用真A级板材 ¥ 20.00 / 5片起 立即下单" [ref=e348] [cursor=pointer]:
+              - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=1&stencilLayer=4&pcbNumber=5&jlcGroup_source=jlc&jspm=pcb.hm.pdt.p-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - img "FR-4" [ref=e350]
+              - generic [ref=e351]:
+                - heading "FR-4" [level=3] [ref=e352]
+                - list [ref=e353]:
+                  - listitem [ref=e354]: 免费打样
+                  - listitem [ref=e356]: 使用真A级板材
+              - generic [ref=e358]:
+                - generic [ref=e359]:
+                  - generic [ref=e360]: ¥ 20.00
+                  - generic [ref=e361]: /
+                  - generic [ref=e362]: 5片起
+                - generic [ref=e363]: 立即下单
+            - link "铝基板 铝基板 耐压值3000V 导热系数1W ¥ 20.00 / 5片起 立即下单" [ref=e364] [cursor=pointer]:
+              - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=2&stencilLayer=1&pcbNumber=5&jlcGroup_source=jlc&jspm=pcb.hm.pdt.p-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - img "铝基板" [ref=e366]
+              - generic [ref=e367]:
+                - heading "铝基板" [level=3] [ref=e368]
+                - list [ref=e369]:
+                  - listitem [ref=e370]: 耐压值3000V
+                  - listitem [ref=e372]: 导热系数1W
+              - generic [ref=e374]:
+                - generic [ref=e375]:
+                  - generic [ref=e376]: ¥ 20.00
+                  - generic [ref=e377]: /
+                  - generic [ref=e378]: 5片起
+                - generic [ref=e379]: 立即下单
+            - link "铜基板 铜基板 热电分离铜基结构 380W导热系数 ¥ 300.00 / 5片起 立即下单" [ref=e380] [cursor=pointer]:
+              - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=3&stencilLayer=1&pcbNumber=5&jlcGroup_source=jlc&jspm=pcb.hm.pdt.p-0-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - img "铜基板" [ref=e382]
+              - generic [ref=e383]:
+                - heading "铜基板" [level=3] [ref=e384]
+                - list [ref=e385]:
+                  - listitem [ref=e386]: 热电分离铜基结构
+                  - listitem [ref=e388]: 380W导热系数
+              - generic [ref=e390]:
+                - generic [ref=e391]:
+                  - generic [ref=e392]: ¥ 300.00
+                  - generic [ref=e393]: /
+                  - generic [ref=e394]: 5片起
+                - generic [ref=e395]: 立即下单
+            - link "罗杰斯、铁氟龙高频板 罗杰斯、铁氟龙高频板 低介电常数 低介质损耗 ¥ 500.00 / 5片起 立即下单" [ref=e396] [cursor=pointer]:
+              - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?plateType=5&stencilLayer=2&pcbNumber=5&jlcGroup_source=jlc&jspm=pcb.hm.pdt.p-0-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - img "罗杰斯、铁氟龙高频板" [ref=e398]
+              - generic [ref=e399]:
+                - heading "罗杰斯、铁氟龙高频板" [level=3] [ref=e400]
+                - list [ref=e401]:
+                  - listitem [ref=e402]: 低介电常数
+                  - listitem [ref=e404]: 低介质损耗
+              - generic [ref=e406]:
+                - generic [ref=e407]:
+                  - generic [ref=e408]: ¥ 500.00
+                  - generic [ref=e409]: /
+                  - generic [ref=e410]: 5片起
+                - generic [ref=e411]: 立即下单
+    - generic [ref=e414]:
+      - heading "客户晒单，品质真实可见 查看更多晒单" [level=2] [ref=e415]:
+        - generic [ref=e416]: 客户晒单，品质真实可见
+        - link "查看更多晒单" [ref=e417] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/showOrder_1.html?jspm=pcb.hm.cse.mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+      - generic [ref=e422]:
+        - paragraph [ref=e424] [cursor=pointer]: 全部晒单
+        - paragraph [ref=e426] [cursor=pointer]: FR-4 (6-64层)
+        - paragraph [ref=e428] [cursor=pointer]: FR-4 (1-4层)
+        - paragraph [ref=e430] [cursor=pointer]: 铜基板/铝基板
+        - paragraph [ref=e432] [cursor=pointer]: FPC软板
+    - generic [ref=e435]:
+      - heading "全球超950万工程师在嘉立创做创新 更多客户案例" [level=2] [ref=e436]:
+        - generic [ref=e437]: 全球超950万工程师在嘉立创做创新
+        - link "更多客户案例" [ref=e438] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+      - generic [ref=e443]:
+        - generic [ref=e444]:
+          - generic [ref=e445]:
+            - img "智元AGIBOT" [ref=e447]
+            - generic [ref=e448]:
+              - img "智元AGIBOT" [ref=e450]
+              - generic [ref=e451]: 智元AGIBOT
+              - generic [ref=e452]:
+                - generic [ref=e453]: 人行机器人远征A2
+                - generic [ref=e454]: 灵犀X2精灵G2
+              - paragraph [ref=e456]: 智元通用具身机器人出货5000台，嘉立创助其电子及机械验证加速，人类的"硅基伙伴"进入量产新阶段
+          - generic [ref=e457]:
+            - img "西门子" [ref=e459]
+            - generic [ref=e460]:
+              - generic [ref=e461]: 西门子
+              - paragraph [ref=e463]: 嘉立创通过严谨的制造和过程控制，满足西门子工业自动化产品的严格质量要求
+          - generic [ref=e464]:
+            - img "京东物流" [ref=e466]
+            - generic [ref=e467]:
+              - generic [ref=e468]: 京东物流
+              - paragraph [ref=e470]: 电商大促前嘉立创帮助每周完成3-4次迭代，"狼族"机器人大规模应用打造最科技11·11
+        - generic [ref=e471]:
+          - generic [ref=e472]:
+            - img "菲尼克斯" [ref=e474]
+            - generic [ref=e475]:
+              - img "菲尼克斯" [ref=e477]
+              - generic [ref=e478]: 菲尼克斯
+              - generic [ref=e479]: PLC（可编程逻辑控制器）
+              - paragraph [ref=e482]: 深中通道的PLC控制系统稳定运行背后，菲尼克斯电气选择嘉立创，实现高性能元器件精密集成
+          - generic [ref=e483]:
+            - img "蓝箭航天" [ref=e485]
+            - generic [ref=e486]:
+              - generic [ref=e487]: 蓝箭航天
+              - paragraph [ref=e489]: 嘉立创提供高效率的硬件研发验证服务，帮助火箭的航电系统加速验证、稳定运行
+          - generic [ref=e490]:
+            - img "杰克科技" [ref=e492]
+            - generic [ref=e493]:
+              - generic [ref=e494]: 杰克科技
+              - paragraph [ref=e496]: 连续14年缝纫机全球销量第一，"首款AI缝纫机"短时间完成千台放样、百企测试，嘉立创助其工业智能加速落地
+      - generic [ref=e498]:
+        - generic [ref=e499]:
+          - link "消费电子" [ref=e500] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e504]:
+            - img "OPPO" [ref=e507]
+            - img "小米" [ref=e510]
+            - img "大疆" [ref=e513]
+            - img "Anker" [ref=e516]
+            - img "影石" [ref=e519]
+            - img "格力电器" [ref=e522]
+        - generic [ref=e523]:
+          - link "航天/汽车" [ref=e524] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e528]:
+            - img "蓝箭航天" [ref=e531]
+            - img "比亚迪" [ref=e534]
+            - img "小鹏" [ref=e537]
+            - img "极氪" [ref=e540]
+            - img "博世" [ref=e543]
+            - img "特斯拉" [ref=e546]
+        - generic [ref=e547]:
+          - link "机器人" [ref=e548] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e552]:
+            - img "智元机器人" [ref=e555]
+            - img "逐际动力" [ref=e558]
+            - img "银河通用" [ref=e561]
+            - img "大象机器人" [ref=e564]
+            - img "自变量机器人" [ref=e567]
+            - img "兆威机电" [ref=e570]
+        - generic [ref=e571]:
+          - link "工业控制" [ref=e572] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e576]:
+            - img "西门子" [ref=e579]
+            - img "菲尼克斯" [ref=e582]
+            - img "麦格米特" [ref=e585]
+            - img "京东物流" [ref=e588]
+            - img "杰克科技" [ref=e591]
+            - img "汇川技术" [ref=e594]
+        - generic [ref=e595]:
+          - link "生物医疗" [ref=e596] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e600]:
+            - img "奥泰生物" [ref=e603]
+            - img "万孚生物" [ref=e606]
+            - img "东方生物" [ref=e609]
+            - img "九强生物" [ref=e612]
+            - img "基蛋生物" [ref=e615]
+            - img "敬请期待" [ref=e618]
+        - generic [ref=e619]:
+          - link "教育院校" [ref=e620] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e624]:
+            - img "清华大学" [ref=e627]
+            - img "北京大学" [ref=e630]
+            - img "浙江大学" [ref=e633]
+            - img "上海交通大学" [ref=e636]
+            - img "复旦大学" [ref=e639]
+            - img "南京大学" [ref=e642]
+        - generic [ref=e643]:
+          - link "科研机构" [ref=e644] [cursor=pointer]:
+            - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e648]:
+            - img "清华珠三角研究院" [ref=e651]
+            - img "上海微电机研究院" [ref=e654]
+            - img "中国科学院精密测量科学与技术创新研究院" [ref=e657]
+            - img "北京农业智能装备技术研究中心" [ref=e660]
+            - img "中国地质科学院地球物理地球化学勘查研究所" [ref=e663]
+            - img "中国科学院深海科学与工程研究所" [ref=e666]
+        - link [ref=e668] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e669]: 消费电子
+        - link [ref=e692] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e693]: 航天/汽车
+        - link [ref=e716] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e717]: 机器人
+        - link [ref=e740] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e741]: 工业控制
+        - link [ref=e764] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e765]: 生物医疗
+        - link [ref=e788] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e789]: 教育院校
+        - link [ref=e812] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/customer-cases?jspm=pcb.hm.cse.se-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e813]: 科研机构
+    - generic [ref=e835]:
+      - heading "提供全行业解决方案" [level=2] [ref=e837]
+      - generic [ref=e838]:
+        - generic [ref=e840]:
+          - generic [ref=e842]:
+            - generic [ref=e843]:
+              - heading "贸易" [level=3] [ref=e846]
+              - heading "全球交付，贸易无忧" [level=4] [ref=e847]
+              - paragraph: 为贸易商、跨境电商、方案公司提供PCB代工、元器件代采、SMT组装一站式服务，支持OEM定制、中性包装等，覆盖全球超180个国家和地区。
+            - img "贸易" [ref=e849]
+          - generic [ref=e851]:
+            - generic [ref=e852]:
+              - heading "轨道交通" [level=3] [ref=e855]
+              - heading "高可靠，耐严苛，保安全" [level=4] [ref=e856]
+              - paragraph: 为轨道交通信号系统、电力牵引系统、车载网络系统、制动控制系统提供PCB解决方案，支持宽温设计、长寿命要求、电磁兼容优化，守护每一程安全出行。
+            - img "轨道交通" [ref=e858]
+          - generic [ref=e860]:
+            - generic [ref=e861]:
+              - heading "汽车电子" [level=3] [ref=e864]
+              - heading "新能源时代的智造伙伴" [level=4] [ref=e865]
+              - paragraph: 为新能源汽车、智能网联汽车提供三电系统、智能驾驶、车身电子、车载娱乐等核心部件的PCB制造服务，支持高Tg耐高温板材、厚铜大电流设计、HDI高密度互连。
+            - img "汽车电子" [ref=e867]
+          - generic [ref=e869]:
+            - generic [ref=e870]:
+              - heading "医疗电子" [level=3] [ref=e873]
+              - heading "精准可靠，生命守护" [level=4] [ref=e874]
+              - paragraph: 为医疗影像、生命监护、体外诊断、治疗设备、植入器械等医疗电子产品提供高精度、高可靠PCB制造服务，支持精密阻抗控制、HDI高密度互连、无铅环保工艺。
+            - img "医疗电子" [ref=e876]
+          - generic [ref=e878]:
+            - generic [ref=e879]:
+              - heading "工业控制" [level=3] [ref=e882]
+              - heading "工业4.0的制造基石" [level=4] [ref=e883]
+              - paragraph: 覆盖PLC控制器、DCS分布式控制、HMI人机界面、伺服驱动、变频器、工业电源、传感器采集、等全场景，提供高可靠多层板、厚铜大功率板、金属基散热板制造能力。
+            - img "工业控制" [ref=e885]
+          - generic [ref=e887]:
+            - generic [ref=e888]:
+              - heading "半导体集成电路" [level=3] [ref=e891]
+              - heading "精密互联，芯芯相印" [level=4] [ref=e892]
+              - paragraph: 为芯片测试、IC封装基板、半导体设备、晶圆制造配套等集成电路产业提供高精度、高密度PCB制造服务，支持精密线宽线距、HDI任意层互连、高频高速材料、超薄板制程。
+            - img "半导体集成电路" [ref=e894]
+          - generic [ref=e896]:
+            - generic [ref=e897]:
+              - heading "通信设备" [level=3] [ref=e900]
+              - heading "高频高速工艺，构筑5G万物互联基石" [level=4] [ref=e901]
+              - paragraph: 覆盖从高频 PCB、SMT贴片到散热外壳的全链路制造。我们提供符合行业标准的阻抗控制与抗干扰工艺，品质稳定,助力通信产品极速交付。
+            - img "通信设备" [ref=e903]
+          - generic [ref=e905]:
+            - generic [ref=e906]:
+              - heading "计算机及外设" [level=3] [ref=e909]
+              - heading "驱动每一次高速运算" [level=4] [ref=e910]
+              - paragraph: 专注高性能计算核心部件，提供多层背板、散热基板、高速信号板制造服务，支持盲埋孔、厚铜工艺、阻抗控制等先进工艺，提供全链路PCB解决方案。
+            - img "计算机及外设" [ref=e912]
+          - generic [ref=e914]:
+            - generic [ref=e915]:
+              - heading "教育" [level=3] [ref=e918]
+              - heading "学以致用，创新启航" [level=4] [ref=e919]
+              - paragraph: 提供极低门槛的PCB打样服务，搭配免费立创EDA软件、丰富开源案例库、元器件一站采购，打造从设计到成品的闭环学习体验，激发学生动手能力与创新思维。
+            - img "教育" [ref=e921]
+          - generic [ref=e923]:
+            - generic [ref=e924]:
+              - heading "贸易" [level=3] [ref=e927]
+              - heading "全球交付，贸易无忧" [level=4] [ref=e928]
+              - paragraph: 为贸易商、跨境电商、方案公司提供PCB代工、元器件代采、SMT组装一站式服务，支持OEM定制、中性包装等，覆盖全球超180个国家和地区。
+            - img "贸易" [ref=e930]
+          - generic [ref=e932]:
+            - generic [ref=e933]:
+              - heading "轨道交通" [level=3] [ref=e936]
+              - heading "高可靠，耐严苛，保安全" [level=4] [ref=e937]
+              - paragraph: 为轨道交通信号系统、电力牵引系统、车载网络系统、制动控制系统提供PCB解决方案，支持宽温设计、长寿命要求、电磁兼容优化，守护每一程安全出行。
+            - img "轨道交通" [ref=e939]
+          - generic [ref=e941]:
+            - generic [ref=e942]:
+              - heading "汽车电子" [level=3] [ref=e945]
+              - heading "新能源时代的智造伙伴" [level=4] [ref=e946]
+              - paragraph: 为新能源汽车、智能网联汽车提供三电系统、智能驾驶、车身电子、车载娱乐等核心部件的PCB制造服务，支持高Tg耐高温板材、厚铜大电流设计、HDI高密度互连。
+            - img "汽车电子" [ref=e948]
+          - generic [ref=e950]:
+            - generic [ref=e951]:
+              - heading "医疗电子" [level=3] [ref=e954]
+              - heading "精准可靠，生命守护" [level=4] [ref=e955]
+              - paragraph: 为医疗影像、生命监护、体外诊断、治疗设备、植入器械等医疗电子产品提供高精度、高可靠PCB制造服务，支持精密阻抗控制、HDI高密度互连、无铅环保工艺。
+            - img "医疗电子" [ref=e957]
+          - generic [ref=e959]:
+            - generic [ref=e960]:
+              - heading "工业控制" [level=3] [ref=e963]
+              - heading "工业4.0的制造基石" [level=4] [ref=e964]
+              - paragraph: 覆盖PLC控制器、DCS分布式控制、HMI人机界面、伺服驱动、变频器、工业电源、传感器采集、等全场景，提供高可靠多层板、厚铜大功率板、金属基散热板制造能力。
+            - img "工业控制" [ref=e966]
+        - button "上一个" [ref=e967] [cursor=pointer]
+        - button "下一个" [ref=e970] [cursor=pointer]
+    - generic [ref=e974]:
+      - heading [level=2] [ref=e975]:
+        - text: 企业荣誉/奖项
+        - link "更多企业荣誉" [ref=e976] [cursor=pointer]:
+          - /url: https://www.jlcgroup.cn/#glory?jspm=pcb.hm.mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+      - generic [ref=e979]:
+        - generic [ref=e980]:
+          - generic [ref=e982]:
+            - paragraph [ref=e983]: "2026"
+            - list [ref=e985]:
+              - listitem [ref=e986]:
+                - generic [ref=e988]: 连续6年进入「胡润全球独角兽榜」
+              - listitem [ref=e989]:
+                - generic [ref=e991]: 连续3年上榜「胡润中国500强」
+          - generic [ref=e992]:
+            - paragraph [ref=e993]: "2025"
+            - list [ref=e995]:
+              - listitem [ref=e996]:
+                - generic [ref=e998]: 连续5年进入「胡润全球独角兽榜」
+              - listitem [ref=e999]:
+                - generic [ref=e1001]: 入选2025全球独角兽企业500强
+              - listitem [ref=e1002]:
+                - generic [ref=e1004]: TopBrand 2025中国品牌500强
+              - listitem [ref=e1005]:
+                - generic [ref=e1007]: 2025出海全球化品牌服务商TOP50
+              - listitem [ref=e1008]:
+                - generic [ref=e1010]: 2025年度中国企业管理最佳实践榜
+              - listitem [ref=e1011]:
+                - generic [ref=e1013]: WISE2025 商业之王
+              - listitem [ref=e1014]:
+                - generic [ref=e1016]: 2025年度全球电子元器件分销商卓越表现奖
+              - listitem [ref=e1017]:
+                - generic [ref=e1019]: 2025年度数智化标杆企业
+          - generic [ref=e1020]:
+            - paragraph [ref=e1021]: "2024"
+            - list [ref=e1023]:
+              - listitem [ref=e1024]:
+                - generic [ref=e1026]: 2024年电子元器件产业互联网 TOP10 企业
+              - listitem [ref=e1027]:
+                - generic [ref=e1029]: 2024 第十届中国最具投资价值公司百强
+              - listitem [ref=e1030]:
+                - generic [ref=e1032]: 2024年度中国智能制造最佳实践
+              - listitem [ref=e1033]:
+                - generic [ref=e1035]: 2024年中国数字工厂年度领导者案例
+        - generic [ref=e1036]:
+          - img "中国打样/小批量PCE第一品牌" [ref=e1038]
+          - img "2026全球独角兽榜" [ref=e1040]
+          - img "2025胡润中国500强" [ref=e1042]
+    - generic [ref=e1044]:
+      - heading "最新动态与技术支持" [level=2] [ref=e1045]
+      - generic [ref=e1046]:
+        - generic [ref=e1047]:
+          - generic [ref=e1048]:
+            - heading "最新动态" [level=3] [ref=e1049]
+            - link "查看更多" [ref=e1050] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/m7.html?jspm=pcb.hm.djt.z-mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - list [ref=e1054]:
+            - listitem [ref=e1055]:
+              - link [ref=e1056] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q7i65161.html?jspm=pcb.hm.djt.ar-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - img "最新动态" [ref=e1058]
+                - paragraph [ref=e1059]: 连续四年!嘉立创再获 ISO 双项国际权威认证
+                - paragraph [ref=e1060]: 近日，嘉立创顺利通过BSI（英国标准协会）实施的ISO/IEC 27001信息安全管理体系和ISO/IEC 27701隐...
+                - paragraph [ref=e1061]: 2026-11-20
+            - listitem [ref=e1062]:
+              - link [ref=e1063] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q7i64931.html?jspm=pcb.hm.djt.ar-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - paragraph [ref=e1064]: 嘉立创SMT双十一:下单领京东卡/华为大奖,信用库免费锁库存,更划算!
+            - listitem [ref=e1065]:
+              - link [ref=e1066] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q7i64604.html?jspm=pcb.hm.djt.ar-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+                - paragraph [ref=e1067]: 嘉立创优选上线:助力硬件从"做出来"走向"卖出去"
+        - generic [ref=e1068]:
+          - generic [ref=e1069]:
+            - heading "技术支持" [level=3] [ref=e1070]
+            - link "查看更多" [ref=e1071] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/m6.html?jspm=pcb.hm.djt.jz-mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - list [ref=e1075]:
+            - listitem [ref=e1076]:
+              - link "技术指导:BGA设计规则" [ref=e1077] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q6i10221.html?jspm=pcb.hm.djt.jz-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1078]:
+              - link "技术指导:沉铜包边工艺设计说明" [ref=e1079] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q6i40096.html?jspm=pcb.hm.djt.jz-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1080]:
+              - link "BOM和坐标文件经常出现的一些问题解释" [ref=e1081] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q6i17103.html?jspm=pcb.hm.djt.jz-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1082]:
+              - link "HDI高密度互连板正式上线" [ref=e1083] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q6i51763.html?jspm=pcb.hm.djt.jz-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1084]:
+              - link "好消息,嘉立创铝基板上线啦~" [ref=e1085] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q6i27793.html?jspm=pcb.hm.djt.jz-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1086]:
+              - link "嘉立创盘中孔成品效果欣赏" [ref=e1087] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q6i38451.html?jspm=pcb.hm.djt.jz-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e1088]:
+          - generic [ref=e1089]:
+            - heading "技术讨论" [level=3] [ref=e1090]
+            - link "查看更多" [ref=e1091] [cursor=pointer]:
+              - /url: https://www.jlc.com/portal/q1.html?jspm=pcb.hm.djt.jt-mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - list [ref=e1095]:
+            - listitem [ref=e1096]:
+              - link "FPC阻抗控制" [ref=e1097] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q1i65361.html?jspm=pcb.hm.djt.jt-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1098]:
+              - link "PCB板做喷锡与OSP工艺有什..." [ref=e1099] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q1i65301.html?jspm=pcb.hm.djt.jt-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1100]:
+              - link "FR4 1.6mm板子在ADS..." [ref=e1101] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q1i64922.html?jspm=pcb.hm.djt.jt-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1102]:
+              - link "ad25中如何绘制盘中孔？还是..." [ref=e1103] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q1i64851.html?jspm=pcb.hm.djt.jt-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1104]:
+              - link "做样板 电路板30*22.5M..." [ref=e1105] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q1i64841.html?jspm=pcb.hm.djt.jt-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1106]:
+              - link "我有两块不同类型pcb，我想一..." [ref=e1107] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/q1i64791.html?jspm=pcb.hm.djt.jt-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e1108]:
+          - generic [ref=e1109]:
+            - heading "PCB打样指导" [level=3] [ref=e1110]
+            - generic [ref=e1111]:
+              - generic [ref=e1112] [cursor=pointer]: 换一批
+              - link "更多" [ref=e1113] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/serviceGuide/service_pcb/service_type_technology?jspm=pcb.hm.djt.dz-mor&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - list [ref=e1117]:
+            - listitem [ref=e1118]:
+              - link "嘉立创邮票孔探针技术详解:高精度测试的关键工具" [ref=e1119] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_56263.html?jspm=pcb.hm.djt.dz-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1120]:
+              - link "附加收费一览表(硬板)" [ref=e1121] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_53841.html?jspm=pcb.hm.djt.dz-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1122]:
+              - link "嘉立创铺铜技术详解:从应用场景到特殊工艺处理" [ref=e1123] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_53678.html?jspm=pcb.hm.djt.dz-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1124]:
+              - link "嘉立创铜厚全解析:从工艺原理到选型指南" [ref=e1125] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_53597.html?jspm=pcb.hm.djt.dz-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1126]:
+              - link "嘉立创拼版smt怎么做" [ref=e1127] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_51473.html?jspm=pcb.hm.djt.dz-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1128]:
+              - link "嘉立创拼版费怎么计算_嘉立创拼版如何免费" [ref=e1129] [cursor=pointer]:
+                - /url: https://www.jlc.com/portal/server_guide_51504.html?jspm=pcb.hm.djt.dz-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+    - generic [ref=e1132]:
+      - generic [ref=e1133]:
+        - paragraph [ref=e1134]: 嘉立创，一站式产业互联智造平台
+        - paragraph [ref=e1135]: 满足消费者在PCB打样及批量生产过程中“快交付、高品质、一站式”的需求，锻造“数实融合”新范式
+      - link "下载下单助手享优惠" [ref=e1136] [cursor=pointer]:
+        - /url: https://download1.sz-jlc.com/download/jlc-order-assistant.html?jspm=pcb.hm.pbn.dl&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+    - generic [ref=e1140]:
+      - generic [ref=e1141]:
+        - img "价格优" [ref=e1142]
+        - generic [ref=e1143]:
+          - heading "价格优" [level=3] [ref=e1144]
+          - paragraph [ref=e1145]: 单、双、四层板、六层板、铝基板0元打样，SMT贴片50元起
+      - generic [ref=e1146]:
+        - img "品质高" [ref=e1147]
+        - generic [ref=e1148]:
+          - heading "品质高" [level=3] [ref=e1149]
+          - paragraph [ref=e1150]: 自营智造全流程层层质检，多重品控把关，不良产品承诺坏一赔十
+      - generic [ref=e1151]:
+        - img "交期快" [ref=e1152]
+        - generic [ref=e1153]:
+          - heading "交期快" [level=3] [ref=e1154]
+          - paragraph [ref=e1155]: 加急交期保证99.9%以上，普通交期保证95%以上
+      - generic [ref=e1156]:
+        - img "一站式" [ref=e1157]
+        - generic [ref=e1158]:
+          - heading "一站式" [level=3] [ref=e1159]
+          - paragraph [ref=e1160]: PCB智造 > 元器件商城 > 激光钢网 > SMT贴片一站式服务
+    - generic [ref=e1162]:
+      - generic [ref=e1163]:
+        - navigation [ref=e1164]:
+          - generic [ref=e1165]:
+            - heading "计价下单" [level=3] [ref=e1166]
+            - list [ref=e1167]:
+              - listitem [ref=e1168]:
+                - link "PCB下单" [ref=e1169] [cursor=pointer]:
+                  - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?stencilLayer=2&pcbLength=&pcbWidth=&pcbNumber=5&layer=%E6%9B%B4%E5%A4%9A%E5%B1%82%E6%95%B0&jspm=pcb.hm.c-ftr.t-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1170]:
+                - link "SMT下单" [ref=e1171] [cursor=pointer]:
+                  - /url: https://www.jlcsmt.com/calc-online?patchLocation=T&patchQuantity=&patchComponentQuantity=&patchComponentType=&jspm=pcb.hm.c-ftr.t-0-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1172]:
+                - link "钢网下单" [ref=e1173] [cursor=pointer]:
+                  - /url: https://www.jlc-gw.com/quote-online/steelmesh?jspm=pcb.hm.c-ftr.t-0-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1174]:
+                - link "FPC下单" [ref=e1175] [cursor=pointer]:
+                  - /url: https://pcb.jlc.com/newOrder/#/pcb/pcbPlaceOrder?stencilLayer=1&pcbLength=&pcbWidth=&pcbNumber=5&layer=%E6%9B%B4%E5%A4%9A&plateType=7&jspm=pcb.hm.c-ftr.t-0-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e1176]:
+            - heading "服务支持" [level=3] [ref=e1177]
+            - list [ref=e1178]:
+              - listitem [ref=e1179]:
+                - link "工艺能力" [ref=e1180] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/vtechnology.html?jspm=pcb.hm.c-ftr.t-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1181]:
+                - link "工厂直播" [ref=e1182] [cursor=pointer]:
+                  - /url: https://www.jlc.com/factory-live?jspm=pcb.hm.c-ftr.t-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1183]:
+                - link "领券中心" [ref=e1184] [cursor=pointer]:
+                  - /url: https://www.jlc.com/coupons?jspm=pcb.hm.c-ftr.t-1-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1185]:
+                - link "金豆商城" [ref=e1186] [cursor=pointer]:
+                  - /url: https://activity.jlc.com/?jspm=pcb.hm.c-ftr.t-1-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e1187]:
+            - heading "关于我们" [level=3] [ref=e1188]
+            - list [ref=e1189]:
+              - listitem [ref=e1190]:
+                - link "企业动态" [ref=e1191] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/m7.html?jspm=pcb.hm.c-ftr.t-2-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1192]:
+                - link "视频中心" [ref=e1193] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/p_v_27.html?jspm=pcb.hm.c-ftr.t-2-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1194]:
+                - link "联系我们" [ref=e1195] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/1/vcontact.html?jspm=pcb.hm.c-ftr.t-2-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1196]:
+                - link "加入我们" [ref=e1197] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/recruitment?jspm=pcb.hm.c-ftr.t-2-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e1198]:
+            - heading "帮助中心" [level=3] [ref=e1199]
+            - list [ref=e1200]:
+              - listitem [ref=e1201]:
+                - link "服务指引" [ref=e1202] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/p/serviceGuide?jspm=pcb.hm.c-ftr.t-3-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1203]:
+                - link "帮助文档" [ref=e1204] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/serviceGuide/PCB400001?jspm=pcb.hm.c-ftr.t-3-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1205]:
+                - link "阻抗计算" [ref=e1206] [cursor=pointer]:
+                  - /url: https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew?jspm=pcb.hm.c-ftr.t-3-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+              - listitem [ref=e1207]:
+                - link "下单助手" [ref=e1208] [cursor=pointer]:
+                  - /url: https://www.jlc.com/portal/appDownloadsWithConfig.html?jspm=pcb.hm.c-ftr.t-3-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e1209]:
+            - heading "联系我们" [level=3] [ref=e1210]
+            - list [ref=e1211]:
+              - listitem [ref=e1212]: 服务热线：150-7448-1235
+              - listitem [ref=e1213]: 服务时间：周一至周六 9:00-18:00
+              - listitem [ref=e1214]: 联系地址：中国·深圳
+              - listitem [ref=e1215]: 深圳市福田区莲花街道景华社区商报路2号奥林匹克大厦27层
+        - generic [ref=e1216]:
+          - generic [ref=e1218]:
+            - img "抖音号" [ref=e1220]
+            - generic [ref=e1221]: 抖音号
+          - generic [ref=e1223]:
+            - img "微信公众号" [ref=e1225]
+            - generic [ref=e1226]: 微信公众号
+      - separator [ref=e1227]
+      - navigation [ref=e1228]:
+        - generic [ref=e1229]:
+          - heading "电子产业" [level=3] [ref=e1230]
+          - list [ref=e1231]:
+            - listitem [ref=e1232]:
+              - link "嘉立创PCB" [ref=e1233] [cursor=pointer]:
+                - /url: https://www.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1234]:
+              - link "嘉立创优选" [ref=e1235] [cursor=pointer]:
+                - /url: https://www.jlc-yx.com/?jlcGroup_source=jlc
+            - listitem [ref=e1236]:
+              - link "嘉立创SMT" [ref=e1237] [cursor=pointer]:
+                - /url: https://www.jlc-smt.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1238]:
+              - link "嘉立创FPC" [ref=e1239] [cursor=pointer]:
+                - /url: https://www.jlc-fpc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1240]:
+              - link "嘉立创钢网" [ref=e1241] [cursor=pointer]:
+                - /url: https://www.jlc-gw.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1242]:
+              - link "嘉立创发热片" [ref=e1243] [cursor=pointer]:
+                - /url: https://www.jlc-drm.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1244]:
+              - link "纸盒包装定制" [ref=e1245] [cursor=pointer]:
+                - /url: https://www.jlc-zh.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1246]:
+              - link "立创商城" [ref=e1247] [cursor=pointer]:
+                - /url: https://www.szlcsc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-7&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1248]:
+              - link "ZXHPCB" [ref=e1249] [cursor=pointer]:
+                - /url: https://www.zxhgroup.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-0-8&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e1250]:
+          - heading "机械产业" [level=3] [ref=e1251]
+          - list [ref=e1252]:
+            - listitem [ref=e1253]:
+              - link "嘉立创FA" [ref=e1254] [cursor=pointer]:
+                - /url: https://www.jlcfa.com/?i=G3&jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1255]:
+              - link "嘉立创3D" [ref=e1256] [cursor=pointer]:
+                - /url: https://www.jlc-3dp.cn/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1257]:
+              - link "嘉立创CNC" [ref=e1258] [cursor=pointer]:
+                - /url: https://www.jlc-cnc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1259]:
+              - link "嘉立创钣金" [ref=e1260] [cursor=pointer]:
+                - /url: https://www.jlc-bj.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1261]:
+              - link "MRO商城" [ref=e1262] [cursor=pointer]:
+                - /url: https://mro.szlcsc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1263]:
+              - link "铝合金壳体" [ref=e1264] [cursor=pointer]:
+                - /url: https://ke.jlcfa.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1265]:
+              - link "面板定制" [ref=e1266] [cursor=pointer]:
+                - /url: https://www.szlcmb.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1267]:
+              - link "手板复模" [ref=e1268] [cursor=pointer]:
+                - /url: https://www.jlc-fm.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-1-7&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e1269]:
+          - heading "工业软件" [level=3] [ref=e1270]
+          - list [ref=e1271]:
+            - listitem [ref=e1272]:
+              - link "嘉立创EDA" [ref=e1273] [cursor=pointer]:
+                - /url: https://lceda.cn/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1274]:
+              - link "嘉立创Ican" [ref=e1275] [cursor=pointer]:
+                - /url: https://ican.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1276]:
+              - link "嘉立创CAM" [ref=e1277] [cursor=pointer]:
+                - /url: https://www.jlc-cam.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1278]:
+              - link "嘉立创DFM" [ref=e1279] [cursor=pointer]:
+                - /url: https://www.jlc-dfm.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1280]:
+              - link "3D模型查看器" [ref=e1281] [cursor=pointer]:
+                - /url: https://3d-viewer.jlc.com/?chn_id=A5&jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1282]:
+              - link "嘉立创云ERP" [ref=e1283] [cursor=pointer]:
+                - /url: https://www.jlc-erp.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1284]:
+              - link "嘉立创ECAD" [ref=e1285] [cursor=pointer]:
+                - /url: https://www.jlc-ecad.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1286]:
+              - link "嘉立创云CAD" [ref=e1287] [cursor=pointer]:
+                - /url: https://www.jlc-cad.com/home?spm=CloudCAD.Data.page.enter&promotion=Jlc_ecology&jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-2-7&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e1288]:
+          - heading "其他服务" [level=3] [ref=e1289]
+          - list [ref=e1290]:
+            - listitem [ref=e1291]:
+              - link "嘉立创社区" [ref=e1292] [cursor=pointer]:
+                - /url: https://www.jlc-bbs.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1293]:
+              - link "硬创社" [ref=e1294] [cursor=pointer]:
+                - /url: https://www.jlc-ycs.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-1&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1295]:
+              - link "开源硬件平台" [ref=e1296] [cursor=pointer]:
+                - /url: https://oshwhub.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-2&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1297]:
+              - link "嘉立创Layout" [ref=e1298] [cursor=pointer]:
+                - /url: https://www.jlc-layout.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-3&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1299]:
+              - link "第三方服务" [ref=e1300] [cursor=pointer]:
+                - /url: https://fuwu.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-4&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1301]:
+              - link "Forface 3D" [ref=e1302] [cursor=pointer]:
+                - /url: https://www.forface3d.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-5&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+            - listitem [ref=e1303]:
+              - link "开放平台" [ref=e1304] [cursor=pointer]:
+                - /url: https://open.jlc.com/?jlcGroup_source=jlc&jspm=pcb.hm.c-ftr.v-3-6&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+      - separator [ref=e1305]
+      - generic [ref=e1306]:
+        - img "嘉立创" [ref=e1307]
+        - generic [ref=e1308]:
+          - heading "关于嘉立创" [level=3] [ref=e1309]
+          - link "集团介绍" [ref=e1310] [cursor=pointer]:
+            - /url: https://www.jlcgroup.cn/?jspm=pcb.hm.c-ftr.jlcg&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+          - generic [ref=e1311]: 丨
+          - generic [ref=e1312]: CEO邮箱
+        - generic [ref=e1313]:
+          - heading "投资者关系联络方式" [level=3] [ref=e1314]
+          - generic [ref=e1315]: IR电话 0755-83456516
+          - generic [ref=e1316]: IR邮箱securities@sz-jlc.com
+          - generic [ref=e1317]: 媒体沟通：pr@jlc.com
+      - generic [ref=e1318]:
+        - generic [ref=e1319]: © 2026 深圳嘉立创科技集团股份有限公司 - 版权所有
+        - link "粤ICP备11084592号" [ref=e1321] [cursor=pointer]:
+          - /url: https://beian.miit.gov.cn/#/Integrated/recordQuery
+        - link "粤公网安备 44030402003736号" [ref=e1323] [cursor=pointer]:
+          - /url: http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=44030402003736
+        - link "增值电信业务经营许可证粤B2-20201198" [ref=e1325] [cursor=pointer]:
+          - /url: https://www.jlc.com/portal/pdf/030613462843_1.pdf?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - link "ISO/IEC" [ref=e1327] [cursor=pointer]:
+          - /url: https://static.jlc.com/doc/isoiec/last/jlc-iso-iec-27001-27701-certificate.pdf?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - link "营业执照" [ref=e1329] [cursor=pointer]:
+          - /url: /portal/businessLicence.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - generic [ref=e1330]: "|"
+        - link "隐私政策" [ref=e1332] [cursor=pointer]:
+          - /url: https://passport.jlc.com/privacy?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - link "用户协议" [ref=e1334] [cursor=pointer]:
+          - /url: https://passport.jlc.com/agreement?type=0&jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+        - link "站点地图" [ref=e1336] [cursor=pointer]:
+          - /url: https://www.jlc.com/download/sitemap.xml?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVVZWQ1ZWVDtWKAkaExQVTU5BEBMRWQsCBEoFGAxRDQlbBwIMSQwL
+    - generic [ref=e1338] [cursor=pointer]:
+      - generic [ref=e1339]: 小程序
+      - generic [ref=e1345]:
+        - img "AI客服" [ref=e1347]
+        - generic [ref=e1348]: AI客服
+      - generic [ref=e1350]: 电话
+      - generic [ref=e1356]: 更多
+    - region "Notifications alt+T"
+  - alert [ref=e1361]

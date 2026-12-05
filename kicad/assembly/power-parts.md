@@ -1,6 +1,6 @@
-# Option B · power and external USB sourcing
+# J-terminal · power and external USB sourcing
 
-**Enclosure interface, top view:** In the D-rear release the board and case centres coincide. The soldered [GCT USB4105-GF-A, C3020560](https://www.lcsc.com/product-detail/C3020560.html) is at board-local (0, −38.825) mm, 180°. Its 8.94 mm metal face and the tab edge are at board y=−42.50 (case Y=+42.50), flush with the actual rear wall. Each lip corner has 0.83 mm nominal lateral margin. Plug centre is approximately 1.65 mm above the carrier **top face**; router, placement and enclosure tolerances still apply. H2 is at case (+5.20,+21.85), below the removable rear card reader. See [board profile and drill margins](../README.md#装配边界). Block the MCU's live native receptacle; only J8 is external.
+**Enclosure interface, top view:** The board and case centres coincide. [GCT USB4105-GF-A, C3020560](https://www.lcsc.com/product-detail/C3020560.html) is at board-local (0, −38.025) mm, 180°. Its 8.94 mm metal face and tab edge are at board y=−41.70 (case Y=+41.70), nominally flush with the lower case's flat USB surround. The skirt runs uninterrupted above it. Each lip corner has 0.83 mm nominal lateral margin to the tab. Plug centre is approximately 1.65 mm above carrier **top**; manufacturing tolerances still apply. See [drill margins](../README.md#装配边界). The MCU's native socket stays internal.
 
 **Isolation boundary:** the archived Waveshare drawing shows Port1 VBUS (“USB VCC”) wired to `5V` and LDO VIN. The internal receptacle is therefore live whenever J1-1 is supplied. It must not be used while the module is fitted. Battery isolation applies to the **external** J8. U2 isolates J8 VBUS; U4 opens the data lines when battery is selected.
 

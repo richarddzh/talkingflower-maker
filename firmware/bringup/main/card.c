@@ -76,4 +76,6 @@ void card_test(bool write_file)
     else raw_read(host, &dev);
     err = spi_bus_free(dev.host_id);
     if (err != ESP_OK) printf("SD bus release FAILED: %s\n", esp_err_to_name(err));
+    ESP_ERROR_CHECK(gpio_set_level(PIN_TF_CS, 1));
+    ESP_ERROR_CHECK(gpio_set_direction(PIN_TF_CS, GPIO_MODE_OUTPUT));
 }

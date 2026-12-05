@@ -1,0 +1,1430 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e6]:
+    - generic [ref=f3e7]:
+      - generic [ref=f3e8]:
+        - generic [ref=f3e9]:
+          - generic [ref=f3e11]: SMT下单
+          - generic [ref=f3e12]: 12143559A Y5
+        - generic "flower-revI-prototype" [ref=f3e13]
+      - generic [ref=f3e14]:
+        - generic [ref=f3e15]:
+          - generic [ref=f3e16]: 网络支付总费用
+          - generic [ref=f3e17]: (仅供参考)
+          - text: ：
+        - generic [ref=f3e18]:
+          - generic [ref=f3e19]: ￥554.67
+          - generic [ref=f3e20]: "[明细]"
+      - generic [ref=f3e22]:
+        - button "更多操作" [ref=f3e24] [cursor=pointer]
+        - generic [ref=f3e27]:
+          - generic [ref=f3e28]:
+            - generic [ref=f3e29]: 下单帮助：
+            - generic [ref=f3e31]: 易佳玉
+          - generic [ref=f3e33]: "13530773369"
+          - generic [ref=f3e37] [cursor=pointer]:
+            - generic [ref=f3e39]: 微信咨询
+            - paragraph [ref=f3e42]: 添加企业微信，一对一专属服务
+        - generic [ref=f3e43] [cursor=pointer]: 切到简易模式
+    - generic [ref=f3e44]:
+      - generic [ref=f3e45]:
+        - generic [ref=f3e48]:
+          - generic [ref=f3e49]:
+            - generic [ref=f3e50]:
+              - generic [ref=f3e51]:
+                - generic [ref=f3e52]: 贴片数量
+                - generic [ref=f3e54]:
+                  - generic [ref=f3e55] [cursor=pointer]: 5片全贴
+                  - generic [ref=f3e56]: 2片贴3片不贴
+              - generic [ref=f3e57]:
+                - generic [ref=f3e58]: 贴装、焊接层
+                - generic [ref=f3e59]:
+                  - generic [ref=f3e60]: 顶层 + 底层
+                  - generic [ref=f3e63]: 仅顶层
+                  - generic [ref=f3e66]: 仅底层
+              - generic [ref=f3e69]:
+                - generic [ref=f3e70]:
+                  - text: 产品类型
+                  - link [ref=f3e71] [cursor=pointer]:
+                    - /url: https://www.jlc.com/portal/server_guide_30669.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                    - img "产品类型说明" [ref=f3e72]
+                - generic [ref=f3e74]:
+                  - generic [ref=f3e75]:
+                    - generic [ref=f3e76] [cursor=pointer]: 经济型(预估价:￥554.67)
+                    - img "推荐" [ref=f3e77]
+                  - generic [ref=f3e79]:
+                    - generic [ref=f3e80]:
+                      - text: 分板定位孔
+                      - link [ref=f3e81] [cursor=pointer]:
+                        - /url: https://www.jlc.com/portal/t6i10051.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                        - img "分板定位孔说明" [ref=f3e82]
+                      - text: ：
+                    - generic [ref=f3e83]:
+                      - generic [ref=f3e84]: 嘉立创添加
+                      - button [ref=f3e85]
+                  - generic [ref=f3e86]: 标准型(预估价:￥654.67)
+              - generic [ref=f3e88]:
+                - generic [ref=f3e90]:
+                  - generic [ref=f3e91]: SMT生产时间
+                  - link "规则说明" [ref=f3e92] [cursor=pointer]:
+                    - /url: https://www.jlc.com/portal/server_guide_35491.html?jlc_vid=RwNaVQVfT1FeBVYDFABXBlVURlkMBQIEEllaVQJVElIxVlNfQlhaVlxURlRdVDsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBCksJBQULFTsOAxUeFF5JWBYZEEoMGwJDFAkSWQIBClsMGlwdChBIGBMK
+                - generic [ref=f3e93]: 生产时间3天
+              - generic [ref=f3e98]:
+                - generic [ref=f3e99]: 坐标文件生成方式
+                - generic [ref=f3e103]:
+                  - generic [ref=f3e104] [cursor=pointer]: 拼板
+                  - generic [ref=f3e105] [cursor=pointer]: 单板
+              - generic [ref=f3e106]:
+                - generic [ref=f3e107]: 拼板信息
+                - generic [ref=f3e108]:
+                  - paragraph [ref=f3e109]: 尺寸：5.98 * 7.06 CM
+                  - paragraph [ref=f3e110]: 拼板：1 * 1
+                  - paragraph [ref=f3e111]: 小片：5 PCS
+            - generic [ref=f3e112]:
+              - generic [ref=f3e113]: 收起
+              - img "arrowSvg" [ref=f3e114]
+          - generic [ref=f3e115]:
+            - button [ref=f3e117] [cursor=pointer]:
+              - generic [ref=f3e118]:
+                - text: BOM
+                - img "change" [ref=f3e119]
+                - text: 详情模式
+            - generic [ref=f3e120]:
+              - generic [ref=f3e121] [cursor=pointer]: 全部元件(29)
+              - generic [ref=f3e122] [cursor=pointer]: 私有库存(0)
+              - generic [ref=f3e123] [cursor=pointer]: 信用库存(0)
+              - generic [ref=f3e124] [cursor=pointer]: 嘉立创库存(27)
+              - generic [ref=f3e125]: 不贴的元件(2)
+              - generic [ref=f3e127]:
+                - generic [ref=f3e128]:
+                  - generic [ref=f3e129] [cursor=pointer]: 搜全部
+                  - generic [ref=f3e130] [cursor=pointer]: 搜位号
+                - textbox "可搜索位号、封装、器件编号、基础库、扩展库等" [ref=f3e131]
+                - img [ref=f3e132] [cursor=pointer]
+              - button "新增物料信息" [ref=f3e133] [cursor=pointer]
+            - generic [ref=f3e134]:
+              - table [ref=f3e136]:
+                - rowgroup [ref=f3e148]:
+                  - row [ref=f3e149]:
+                    - columnheader "核对进度 2/29" [ref=f3e150]:
+                      - generic [ref=f3e151]:
+                        - checkbox [ref=f3e153] [cursor=pointer]
+                        - generic [ref=f3e155]:
+                          - text: 核对进度
+                          - generic [ref=f3e156]: 2/29
+                    - columnheader "顶层位号" [ref=f3e157]
+                    - columnheader "底层位号" [ref=f3e159]
+                    - columnheader "器件名称" [ref=f3e161]
+                    - columnheader "器件封装" [ref=f3e163]
+                    - columnheader "器件编号" [ref=f3e165]
+                    - columnheader "库类型" [ref=f3e167]
+                    - columnheader "用量" [ref=f3e169]
+                    - columnheader "私有库存" [ref=f3e171]
+                    - columnheader "操作" [ref=f3e172]
+              - generic [ref=f3e173]:
+                - paragraph [ref=f3e174]: 使用嘉立创库存的元器件(27)
+                - table [ref=f3e175]:
+                  - rowgroup [ref=f3e187]:
+                    - row [ref=f3e188]:
+                      - cell [ref=f3e189]:
+                        - checkbox [ref=f3e194] [cursor=pointer]
+                        - img "editIcon" [ref=f3e196] [cursor=pointer]
+                      - cell "R5、R8 2个器件" [ref=f3e197]:
+                        - paragraph [ref=f3e198]:
+                          - generic [ref=f3e199]: R5
+                          - generic [ref=f3e200]: 、R8
+                        - paragraph [ref=f3e201]:
+                          - generic [ref=f3e202]: 2个器件
+                      - cell [ref=f3e205]
+                      - cell [ref=f3e206]:
+                        - generic [ref=f3e208] [cursor=pointer]:
+                          - paragraph [ref=f3e209]: 厚膜电阻 10kΩ ±1% 125mW
+                          - paragraph [ref=f3e210]: 0805W8F1002T5E10k1%
+                      - cell [ref=f3e211]:
+                        - generic [ref=f3e213] [cursor=pointer]:
+                          - paragraph [ref=f3e214]: "0805"
+                          - paragraph [ref=f3e215]: Resistor_SMD:R_0805_2012Metric
+                      - cell [ref=f3e216]:
+                        - generic [ref=f3e218] [cursor=pointer]:
+                          - paragraph [ref=f3e219]: C17414
+                          - paragraph [ref=f3e220]: C17414
+                          - paragraph [ref=f3e221]: C编号匹配
+                      - cell [ref=f3e222]:
+                        - paragraph [ref=f3e225] [cursor=pointer]: 基础库
+                      - cell "使用：4 库存： 43002148 单价：￥0.0189" [ref=f3e226]:
+                        - paragraph [ref=f3e227]: 使用：4
+                        - paragraph [ref=f3e228]:
+                          - generic [ref=f3e229]: 库存：
+                          - generic [ref=f3e230]: "43002148"
+                        - paragraph [ref=f3e231]: 单价：￥0.0189
+                      - cell "买1盘，立省 ￥0.040 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e232]:
+                        - generic [ref=f3e233]:
+                          - generic [ref=f3e234]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e235]: ￥0.040
+                            - img "提示" [ref=f3e237]
+                          - generic [ref=f3e238]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e239]: ￥300
+                        - generic [ref=f3e240]: 立即购买整盘
+                      - cell [ref=f3e241]:
+                        - button "替换" [ref=f3e242] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e243]
+                        - button "删除" [ref=f3e244] [cursor=pointer]
+                    - row [ref=f3e245]:
+                      - cell [ref=f3e246]:
+                        - checkbox [ref=f3e251] [cursor=pointer]
+                        - img "editIcon" [ref=f3e253] [cursor=pointer]
+                      - cell "C16 1个器件" [ref=f3e254]:
+                        - paragraph [ref=f3e255]:
+                          - generic [ref=f3e256]: C16
+                        - paragraph [ref=f3e257]:
+                          - generic [ref=f3e258]: 1个器件
+                      - cell [ref=f3e261]
+                      - cell [ref=f3e262]:
+                        - generic [ref=f3e264] [cursor=pointer]:
+                          - paragraph [ref=f3e265]: 10uF ±10% 25V
+                          - paragraph [ref=f3e266]: CL21A106KAYNNNE10uF25VX5R
+                      - cell [ref=f3e267]:
+                        - generic [ref=f3e269] [cursor=pointer]:
+                          - paragraph [ref=f3e270]: "0805"
+                          - paragraph [ref=f3e271]: Capacitor_SMD:C_0805_2012Metric
+                      - cell [ref=f3e272]:
+                        - generic [ref=f3e274] [cursor=pointer]:
+                          - paragraph [ref=f3e275]: C15850
+                          - paragraph [ref=f3e276]: C15850
+                          - paragraph [ref=f3e277]: C编号匹配
+                      - cell [ref=f3e278]:
+                        - paragraph [ref=f3e281] [cursor=pointer]: 基础库
+                      - cell "使用：2 库存： 9178956 单价：￥0.186" [ref=f3e282]:
+                        - paragraph [ref=f3e283]: 使用：2
+                        - paragraph [ref=f3e284]:
+                          - generic [ref=f3e285]: 库存：
+                          - generic [ref=f3e286]: "9178956"
+                        - paragraph [ref=f3e287]: 单价：￥0.186
+                      - cell "买1盘，立省 ￥0.182 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e288]:
+                        - generic [ref=f3e289]:
+                          - generic [ref=f3e290]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e291]: ￥0.182
+                            - img "提示" [ref=f3e293]
+                          - generic [ref=f3e294]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e295]: ￥300
+                        - generic [ref=f3e296]: 立即购买整盘
+                      - cell [ref=f3e297]:
+                        - button "替换" [ref=f3e298] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e299]
+                        - button "删除" [ref=f3e300] [cursor=pointer]
+                    - row [ref=f3e301]:
+                      - cell [ref=f3e302]:
+                        - checkbox [ref=f3e306] [cursor=pointer]
+                        - img "editIcon" [ref=f3e308] [cursor=pointer]
+                      - cell "U1 1个器件" [ref=f3e309]:
+                        - paragraph [ref=f3e310]:
+                          - generic [ref=f3e311]: U1
+                        - paragraph [ref=f3e312]:
+                          - generic [ref=f3e313]: 1个器件
+                      - cell [ref=f3e316]
+                      - cell [ref=f3e317]:
+                        - generic [ref=f3e319] [cursor=pointer]:
+                          - paragraph [ref=f3e320]: 降压型 2A 3.8V~32V
+                          - paragraph [ref=f3e321]: AP63200WU-7adjustable3.3V
+                      - cell [ref=f3e322]:
+                        - generic [ref=f3e324] [cursor=pointer]:
+                          - paragraph [ref=f3e325]: TSOT-23-6
+                          - paragraph [ref=f3e326]: Package_TO_SOT_SMD:TSOT-23-6
+                      - cell [ref=f3e327]:
+                        - generic [ref=f3e329] [cursor=pointer]:
+                          - paragraph [ref=f3e330]: C2071868
+                          - paragraph [ref=f3e331]: C2071868
+                          - paragraph [ref=f3e332]: C编号匹配
+                      - cell [ref=f3e333]:
+                        - paragraph [ref=f3e336] [cursor=pointer]: 扩展库
+                      - cell "使用：5 库存： 3572 单价：￥7.15" [ref=f3e337]:
+                        - paragraph [ref=f3e338]: 使用：5
+                        - paragraph [ref=f3e339]:
+                          - generic [ref=f3e340]: 库存：
+                          - generic [ref=f3e341]: "3572"
+                        - paragraph [ref=f3e342]: 单价：￥7.15
+                      - cell "买1盘，立省 ￥16.660 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e343]:
+                        - generic [ref=f3e344]:
+                          - generic [ref=f3e345]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e346]: ￥16.660
+                            - img "提示" [ref=f3e348]
+                          - generic [ref=f3e349]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e350]: ￥300
+                        - generic [ref=f3e351]: 立即购买整盘
+                      - cell [ref=f3e352]:
+                        - button "替换" [ref=f3e353] [cursor=pointer]
+                        - button "邮寄" [ref=f3e355] [cursor=pointer]
+                        - button "删除" [ref=f3e356] [cursor=pointer]
+                    - row [ref=f3e357]:
+                      - cell [ref=f3e358]:
+                        - checkbox [ref=f3e362] [cursor=pointer]
+                        - img "editIcon" [ref=f3e364] [cursor=pointer]
+                      - cell "L2 1个器件" [ref=f3e365]:
+                        - paragraph [ref=f3e366]:
+                          - generic [ref=f3e367]: L2
+                        - paragraph [ref=f3e368]:
+                          - generic [ref=f3e369]: 1个器件
+                      - cell [ref=f3e372]
+                      - cell [ref=f3e373]:
+                        - generic [ref=f3e375] [cursor=pointer]:
+                          - paragraph [ref=f3e376]: 4.7uH ±20% 6A
+                          - paragraph [ref=f3e377]: SRP5030T-4R7M4.7uH
+                      - cell [ref=f3e378]:
+                        - generic [ref=f3e380] [cursor=pointer]:
+                          - paragraph [ref=f3e381]: SMD,5.7x5.2mm
+                          - paragraph [ref=f3e382]: Inductor_SMD:L_Bourns_SRP5030T
+                      - cell [ref=f3e383]:
+                        - generic [ref=f3e385] [cursor=pointer]:
+                          - paragraph [ref=f3e386]: C2045677
+                          - paragraph [ref=f3e387]: C2045677
+                          - paragraph [ref=f3e388]: C编号匹配
+                      - cell [ref=f3e389]:
+                        - paragraph [ref=f3e392] [cursor=pointer]: 扩展库
+                      - cell "使用：2 库存： 59 单价：￥8.91" [ref=f3e393]:
+                        - paragraph [ref=f3e394]: 使用：2
+                        - paragraph [ref=f3e395]:
+                          - generic [ref=f3e396]: 库存：
+                          - generic [ref=f3e397]: "59"
+                        - paragraph [ref=f3e398]: 单价：￥8.91
+                      - cell "买1盘，约省 ￥8.040 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e399]:
+                        - generic [ref=f3e400]:
+                          - generic [ref=f3e401]:
+                            - text: 买1盘，约省
+                            - generic [ref=f3e402]: ￥8.040
+                            - img "提示" [ref=f3e404]
+                          - generic [ref=f3e405]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e406]: ￥300
+                        - generic [ref=f3e407]: 立即购买整盘
+                      - cell [ref=f3e408]:
+                        - button "替换" [ref=f3e409] [cursor=pointer]
+                        - button "邮寄" [ref=f3e411] [cursor=pointer]
+                        - button "删除" [ref=f3e412] [cursor=pointer]
+                    - row [ref=f3e413]:
+                      - cell [ref=f3e414]:
+                        - checkbox [ref=f3e418] [cursor=pointer]
+                        - img "editIcon" [ref=f3e420] [cursor=pointer]
+                      - cell "R6、R7 2个器件" [ref=f3e421]:
+                        - paragraph [ref=f3e422]:
+                          - generic [ref=f3e423]: R6
+                          - generic [ref=f3e424]: 、R7
+                        - paragraph [ref=f3e425]:
+                          - generic [ref=f3e426]: 2个器件
+                      - cell [ref=f3e429]
+                      - cell [ref=f3e430]:
+                        - generic [ref=f3e432] [cursor=pointer]:
+                          - paragraph [ref=f3e433]: 厚膜电阻 5.1kΩ ±1% 100mW
+                          - paragraph [ref=f3e434]: 0603WAF5101T5E5.1k1%
+                      - cell [ref=f3e435]:
+                        - generic [ref=f3e437] [cursor=pointer]:
+                          - paragraph [ref=f3e438]: "0603"
+                          - paragraph [ref=f3e439]: Resistor_SMD:R_0603_1608Metric
+                      - cell [ref=f3e440]:
+                        - generic [ref=f3e442] [cursor=pointer]:
+                          - paragraph [ref=f3e443]: C23186
+                          - paragraph [ref=f3e444]: C23186
+                          - paragraph [ref=f3e445]: C编号匹配
+                      - cell [ref=f3e446]:
+                        - paragraph [ref=f3e449] [cursor=pointer]: 基础库
+                      - cell "使用：4 库存： 17176782 单价：￥0.0088" [ref=f3e450]:
+                        - paragraph [ref=f3e451]: 使用：4
+                        - paragraph [ref=f3e452]:
+                          - generic [ref=f3e453]: 库存：
+                          - generic [ref=f3e454]: "17176782"
+                        - paragraph [ref=f3e455]: 单价：￥0.0088
+                      - cell "买1盘，立省 ￥0.016 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e456]:
+                        - generic [ref=f3e457]:
+                          - generic [ref=f3e458]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e459]: ￥0.016
+                            - img "提示" [ref=f3e461]
+                          - generic [ref=f3e462]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e463]: ￥300
+                        - generic [ref=f3e464]: 立即购买整盘
+                      - cell [ref=f3e465]:
+                        - button "替换" [ref=f3e466] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e467]
+                        - button "删除" [ref=f3e468] [cursor=pointer]
+                    - row [ref=f3e469]:
+                      - cell [ref=f3e470]:
+                        - checkbox [ref=f3e474] [cursor=pointer]
+                        - img "editIcon" [ref=f3e476] [cursor=pointer]
+                      - cell "U3 1个器件" [ref=f3e477]:
+                        - paragraph [ref=f3e478]:
+                          - generic [ref=f3e479]: U3
+                        - paragraph [ref=f3e480]:
+                          - generic [ref=f3e481]: 1个器件
+                      - cell [ref=f3e484]
+                      - cell [ref=f3e485]:
+                        - generic [ref=f3e487] [cursor=pointer]:
+                          - paragraph [ref=f3e488]: 降压型 2A 3.8V~32V
+                          - paragraph [ref=f3e489]: AP63205WU-7fixed5V
+                      - cell [ref=f3e490]:
+                        - generic [ref=f3e492] [cursor=pointer]:
+                          - paragraph [ref=f3e493]: TSOT-23-6
+                          - paragraph [ref=f3e494]: Package_TO_SOT_SMD:TSOT-23-6
+                      - cell [ref=f3e495]:
+                        - generic [ref=f3e497] [cursor=pointer]:
+                          - paragraph [ref=f3e498]: C2071056
+                          - paragraph [ref=f3e499]: C2071056
+                          - paragraph [ref=f3e500]: C编号匹配
+                      - cell [ref=f3e501]:
+                        - paragraph [ref=f3e504] [cursor=pointer]: 扩展库
+                      - cell "使用：2 库存： 43057 单价：￥2.83" [ref=f3e505]:
+                        - paragraph [ref=f3e506]: 使用：2
+                        - paragraph [ref=f3e507]:
+                          - generic [ref=f3e508]: 库存：
+                          - generic [ref=f3e509]: "43057"
+                        - paragraph [ref=f3e510]: 单价：￥2.83
+                      - cell "买1盘，立省 ￥2.900 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e511]:
+                        - generic [ref=f3e512]:
+                          - generic [ref=f3e513]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e514]: ￥2.900
+                            - img "提示" [ref=f3e516]
+                          - generic [ref=f3e517]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e518]: ￥300
+                        - generic [ref=f3e519]: 立即购买整盘
+                      - cell [ref=f3e520]:
+                        - button "替换" [ref=f3e521] [cursor=pointer]
+                        - button "邮寄" [ref=f3e523] [cursor=pointer]
+                        - button "删除" [ref=f3e524] [cursor=pointer]
+                    - row [ref=f3e525]:
+                      - cell [ref=f3e526]:
+                        - checkbox [ref=f3e530] [cursor=pointer]
+                        - img "editIcon" [ref=f3e532] [cursor=pointer]
+                      - cell "J6、J7 2个器件" [ref=f3e533]:
+                        - paragraph [ref=f3e534]:
+                          - generic [ref=f3e535]: J6
+                          - generic [ref=f3e536]: 、J7
+                        - paragraph [ref=f3e537]:
+                          - generic [ref=f3e538]: 2个器件
+                      - cell [ref=f3e541]
+                      - cell [ref=f3e542]:
+                        - generic [ref=f3e544] [cursor=pointer]:
+                          - paragraph [ref=f3e545]: 1x3P 间距:2.54mm 直插 【插件】
+                          - paragraph [ref=f3e546]: PM254-1-03-Z-8.51x3socket
+                      - cell [ref=f3e547]:
+                        - generic [ref=f3e549] [cursor=pointer]:
+                          - paragraph [ref=f3e550]: 插件,P=2.54mm
+                          - paragraph [ref=f3e551]: Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical
+                      - cell [ref=f3e552]:
+                        - generic [ref=f3e554] [cursor=pointer]:
+                          - paragraph [ref=f3e555]: C2897366
+                          - paragraph [ref=f3e556]: C2897366
+                          - paragraph [ref=f3e557]: C编号匹配
+                      - cell [ref=f3e558]:
+                        - generic [ref=f3e560] [cursor=pointer]:
+                          - paragraph [ref=f3e561]: 扩展库
+                          - paragraph [ref=f3e562]: (插装)
+                      - cell "使用：6 库存： 23311 单价：￥0.66" [ref=f3e563]:
+                        - paragraph [ref=f3e564]: 使用：6
+                        - paragraph [ref=f3e565]:
+                          - generic [ref=f3e566]: 库存：
+                          - generic [ref=f3e567]: "23311"
+                        - paragraph [ref=f3e568]: 单价：￥0.66
+                      - cell "买1盘，立省 ￥1.713 提示 立即购买整盘" [ref=f3e569]:
+                        - generic [ref=f3e571]:
+                          - text: 买1盘，立省
+                          - generic [ref=f3e572]: ￥1.713
+                          - img "提示" [ref=f3e574]
+                        - generic [ref=f3e575]: 立即购买整盘
+                      - cell [ref=f3e576]:
+                        - button "替换" [ref=f3e577] [cursor=pointer]
+                        - button "邮寄" [ref=f3e579] [cursor=pointer]
+                        - button "删除" [ref=f3e580] [cursor=pointer]
+                    - row [ref=f3e581]:
+                      - cell [ref=f3e582]:
+                        - checkbox [ref=f3e586] [cursor=pointer]
+                        - img "editIcon" [ref=f3e588] [cursor=pointer]
+                      - cell "SW1 1个器件" [ref=f3e589]:
+                        - paragraph [ref=f3e590]:
+                          - generic [ref=f3e591]: SW1
+                        - paragraph [ref=f3e592]:
+                          - generic [ref=f3e593]: 1个器件
+                      - cell [ref=f3e596]
+                      - cell [ref=f3e597]:
+                        - generic [ref=f3e599] [cursor=pointer]:
+                          - paragraph [ref=f3e600]: 水晶轴
+                          - paragraph [ref=f3e601]: 28115181DMlinearPCB-mountswitch
+                      - cell [ref=f3e602]:
+                        - generic [ref=f3e604] [cursor=pointer]:
+                          - paragraph [ref=f3e605]: 插件
+                          - paragraph [ref=f3e606]: Flower:SW_SAMZO_28115181DM
+                      - cell [ref=f3e607]:
+                        - generic [ref=f3e609] [cursor=pointer]:
+                          - paragraph [ref=f3e610]: C47121944
+                          - paragraph [ref=f3e611]: C47121944
+                          - paragraph [ref=f3e612]: C编号匹配
+                      - cell [ref=f3e613]:
+                        - generic [ref=f3e615] [cursor=pointer]:
+                          - paragraph [ref=f3e616]: 扩展库
+                          - paragraph [ref=f3e617]: (插装)
+                      - cell "使用：2 库存： 530 单价：￥3.202" [ref=f3e618]:
+                        - paragraph [ref=f3e619]: 使用：2
+                        - paragraph [ref=f3e620]:
+                          - generic [ref=f3e621]: 库存：
+                          - generic [ref=f3e622]: "530"
+                        - paragraph [ref=f3e623]: 单价：￥3.202
+                      - cell "买1盘，约省 ￥3.040 提示 立即购买整盘" [ref=f3e624]:
+                        - generic [ref=f3e626]:
+                          - text: 买1盘，约省
+                          - generic [ref=f3e627]: ￥3.040
+                          - img "提示" [ref=f3e629]
+                        - generic [ref=f3e630]: 立即购买整盘
+                      - cell [ref=f3e631]:
+                        - button "替换" [ref=f3e632] [cursor=pointer]
+                        - button "邮寄" [ref=f3e634] [cursor=pointer]
+                        - button "删除" [ref=f3e635] [cursor=pointer]
+                    - row [ref=f3e636]:
+                      - cell [ref=f3e637]:
+                        - checkbox [ref=f3e641] [cursor=pointer]
+                        - img "editIcon" [ref=f3e643] [cursor=pointer]
+                      - cell "C18 1个器件" [ref=f3e644]:
+                        - paragraph [ref=f3e645]:
+                          - generic [ref=f3e646]: C18
+                        - paragraph [ref=f3e647]:
+                          - generic [ref=f3e648]: 1个器件
+                      - cell [ref=f3e651]
+                      - cell [ref=f3e652]:
+                        - generic [ref=f3e654] [cursor=pointer]:
+                          - paragraph [ref=f3e655]: 100uF ±10% 16V
+                          - paragraph [ref=f3e656]: TAJD107K016RNJ100uF16VpolarizedSYS
+                      - cell [ref=f3e657]:
+                        - generic [ref=f3e659] [cursor=pointer]:
+                          - paragraph [ref=f3e660]: CASE-D-7343-31(mm)
+                          - paragraph [ref=f3e661]: Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D
+                      - cell [ref=f3e662]:
+                        - generic [ref=f3e664] [cursor=pointer]:
+                          - paragraph [ref=f3e665]: C7223
+                          - paragraph [ref=f3e666]: C7223
+                          - paragraph [ref=f3e667]: C编号匹配
+                      - cell [ref=f3e668]:
+                        - paragraph [ref=f3e671] [cursor=pointer]: 扩展库
+                      - cell "使用：5 库存： 109931 单价：￥3.76" [ref=f3e672]:
+                        - paragraph [ref=f3e673]: 使用：5
+                        - paragraph [ref=f3e674]:
+                          - generic [ref=f3e675]: 库存：
+                          - generic [ref=f3e676]: "109931"
+                        - paragraph [ref=f3e677]: 单价：￥3.76
+                      - cell "买1盘，立省 ￥8.358 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e678]:
+                        - generic [ref=f3e679]:
+                          - generic [ref=f3e680]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e681]: ￥8.358
+                            - img "提示" [ref=f3e683]
+                          - generic [ref=f3e684]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e685]: ￥300
+                        - generic [ref=f3e686]: 立即购买整盘
+                      - cell [ref=f3e687]:
+                        - button "替换" [ref=f3e688] [cursor=pointer]
+                        - button "邮寄" [ref=f3e690] [cursor=pointer]
+                        - button "删除" [ref=f3e691] [cursor=pointer]
+                    - row [ref=f3e692]:
+                      - cell [ref=f3e693]:
+                        - checkbox [ref=f3e697] [cursor=pointer]
+                        - img "editIcon" [ref=f3e699] [cursor=pointer]
+                      - cell "C9 1个器件" [ref=f3e700]:
+                        - paragraph [ref=f3e701]:
+                          - generic [ref=f3e702]: C9
+                        - paragraph [ref=f3e703]:
+                          - generic [ref=f3e704]: 1个器件
+                      - cell [ref=f3e707]
+                      - cell [ref=f3e708]:
+                        - generic [ref=f3e710] [cursor=pointer]:
+                          - paragraph [ref=f3e711]: 100pF ±5% 50V
+                          - paragraph [ref=f3e712]: CL10C101JB8NNNC100pFC0G
+                      - cell [ref=f3e713]:
+                        - generic [ref=f3e715] [cursor=pointer]:
+                          - paragraph [ref=f3e716]: "0603"
+                          - paragraph [ref=f3e717]: Capacitor_SMD:C_0603_1608Metric
+                      - cell [ref=f3e718]:
+                        - generic [ref=f3e720] [cursor=pointer]:
+                          - paragraph [ref=f3e721]: C14858
+                          - paragraph [ref=f3e722]: C14858
+                          - paragraph [ref=f3e723]: C编号匹配
+                      - cell [ref=f3e724]:
+                        - paragraph [ref=f3e727] [cursor=pointer]: 基础库
+                      - cell "使用：2 库存： 5112583 单价：￥0.0513" [ref=f3e728]:
+                        - paragraph [ref=f3e729]: 使用：2
+                        - paragraph [ref=f3e730]:
+                          - generic [ref=f3e731]: 库存：
+                          - generic [ref=f3e732]: "5112583"
+                        - paragraph [ref=f3e733]: 单价：￥0.0513
+                      - cell "买1盘，立省 ￥0.042 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e734]:
+                        - generic [ref=f3e735]:
+                          - generic [ref=f3e736]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e737]: ￥0.042
+                            - img "提示" [ref=f3e739]
+                          - generic [ref=f3e740]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e741]: ￥300
+                        - generic [ref=f3e742]: 立即购买整盘
+                      - cell [ref=f3e743]:
+                        - button "替换" [ref=f3e744] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e745]
+                        - button "删除" [ref=f3e746] [cursor=pointer]
+                    - row [ref=f3e747]:
+                      - cell [ref=f3e748]:
+                        - checkbox [ref=f3e752] [cursor=pointer]
+                        - img "editIcon" [ref=f3e754] [cursor=pointer]
+                      - cell "J8 1个器件" [ref=f3e755]:
+                        - paragraph [ref=f3e756]:
+                          - generic [ref=f3e757]: J8
+                        - paragraph [ref=f3e758]:
+                          - generic [ref=f3e759]: 1个器件
+                      - cell [ref=f3e762]
+                      - cell [ref=f3e763]:
+                        - generic [ref=f3e765] [cursor=pointer]:
+                          - paragraph [ref=f3e766]: Type-C 母 卧贴
+                          - paragraph [ref=f3e767]: USB4105-GF-AType-CfemaleUSB2
+                      - cell [ref=f3e768]:
+                        - generic [ref=f3e770] [cursor=pointer]:
+                          - paragraph [ref=f3e771]: SMD
+                          - paragraph [ref=f3e772]: Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal
+                      - cell [ref=f3e773]:
+                        - generic [ref=f3e775] [cursor=pointer]:
+                          - paragraph [ref=f3e776]: C3020560
+                          - paragraph [ref=f3e777]: C3020560
+                          - paragraph [ref=f3e778]: C编号匹配
+                      - cell [ref=f3e779]:
+                        - paragraph [ref=f3e782] [cursor=pointer]: 扩展库
+                      - cell "使用：2 库存： 3204 单价：￥6.24" [ref=f3e783]:
+                        - paragraph [ref=f3e784]: 使用：2
+                        - paragraph [ref=f3e785]:
+                          - generic [ref=f3e786]: 库存：
+                          - generic [ref=f3e787]: "3204"
+                        - paragraph [ref=f3e788]: 单价：￥6.24
+                      - cell "买1盘，约省 ￥5.760 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e789]:
+                        - generic [ref=f3e790]:
+                          - generic [ref=f3e791]:
+                            - text: 买1盘，约省
+                            - generic [ref=f3e792]: ￥5.760
+                            - img "提示" [ref=f3e794]
+                          - generic [ref=f3e795]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e796]: ￥300
+                        - generic [ref=f3e797]: 立即购买整盘
+                      - cell [ref=f3e798]:
+                        - button "替换" [ref=f3e799] [cursor=pointer]
+                        - button "邮寄" [ref=f3e801] [cursor=pointer]
+                        - button "删除" [ref=f3e802] [cursor=pointer]
+                    - row [ref=f3e803]:
+                      - cell [ref=f3e804]:
+                        - checkbox [ref=f3e808] [cursor=pointer]
+                        - img "editIcon" [ref=f3e810] [cursor=pointer]
+                      - cell "C6、C11、C17 3个器件" [ref=f3e811]:
+                        - paragraph [ref=f3e812]:
+                          - generic [ref=f3e813]: C6
+                          - generic [ref=f3e814]: 、C11
+                          - generic [ref=f3e815]: 、C17
+                        - paragraph [ref=f3e816]:
+                          - generic [ref=f3e817]: 3个器件
+                      - cell [ref=f3e820]
+                      - cell [ref=f3e821]:
+                        - generic [ref=f3e823] [cursor=pointer]:
+                          - paragraph [ref=f3e824]: 100nF ±10% 50V
+                          - paragraph [ref=f3e825]: CC0603KRX7R9BB104100nF50VX7R
+                      - cell [ref=f3e826]:
+                        - generic [ref=f3e828] [cursor=pointer]:
+                          - paragraph [ref=f3e829]: "0603"
+                          - paragraph [ref=f3e830]: Capacitor_SMD:C_0603_1608Metric
+                      - cell [ref=f3e831]:
+                        - generic [ref=f3e833] [cursor=pointer]:
+                          - paragraph [ref=f3e834]: C14663
+                          - paragraph [ref=f3e835]: C14663
+                          - paragraph [ref=f3e836]: C编号匹配
+                      - cell [ref=f3e837]:
+                        - paragraph [ref=f3e840] [cursor=pointer]: 基础库
+                      - cell "使用：6 库存： 43431003 单价：￥0.029" [ref=f3e841]:
+                        - paragraph [ref=f3e842]: 使用：6
+                        - paragraph [ref=f3e843]:
+                          - generic [ref=f3e844]: 库存：
+                          - generic [ref=f3e845]: "43431003"
+                        - paragraph [ref=f3e846]: 单价：￥0.029
+                      - cell "买1盘，立省 ￥0.070 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e847]:
+                        - generic [ref=f3e848]:
+                          - generic [ref=f3e849]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e850]: ￥0.070
+                            - img "提示" [ref=f3e852]
+                          - generic [ref=f3e853]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e854]: ￥300
+                        - generic [ref=f3e855]: 立即购买整盘
+                      - cell [ref=f3e856]:
+                        - button "替换" [ref=f3e857] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e858]
+                        - button "删除" [ref=f3e859] [cursor=pointer]
+                    - row [ref=f3e860]:
+                      - cell [ref=f3e861]:
+                        - checkbox [ref=f3e865] [cursor=pointer]
+                        - img "editIcon" [ref=f3e867] [cursor=pointer]
+                      - cell "D1 1个器件" [ref=f3e868]:
+                        - paragraph [ref=f3e869]:
+                          - generic [ref=f3e870]: D1
+                        - paragraph [ref=f3e871]:
+                          - generic [ref=f3e872]: 1个器件
+                      - cell [ref=f3e875]
+                      - cell [ref=f3e876]:
+                        - generic [ref=f3e878] [cursor=pointer]:
+                          - paragraph [ref=f3e879]: 单向ESD 5.25V截止 峰值脉冲电流：5A
+                          - paragraph [ref=f3e880]: USBLC6-2SC6USBESD
+                      - cell [ref=f3e881]:
+                        - generic [ref=f3e883] [cursor=pointer]:
+                          - paragraph [ref=f3e884]: SOT-23-6L
+                          - paragraph [ref=f3e885]: Package_TO_SOT_SMD:SOT-23-6
+                      - cell [ref=f3e886]:
+                        - generic [ref=f3e888] [cursor=pointer]:
+                          - paragraph [ref=f3e889]: C7519
+                          - paragraph [ref=f3e890]: C7519
+                          - paragraph [ref=f3e891]: C编号匹配
+                      - cell [ref=f3e892]:
+                        - paragraph [ref=f3e895] [cursor=pointer]: 扩展库
+                      - cell "使用：5 库存： 46613 单价：￥0.929" [ref=f3e896]:
+                        - paragraph [ref=f3e897]: 使用：5
+                        - paragraph [ref=f3e898]:
+                          - generic [ref=f3e899]: 库存：
+                          - generic [ref=f3e900]: "46613"
+                        - paragraph [ref=f3e901]: 单价：￥0.929
+                      - cell "买1盘，立省 ￥2.305 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e902]:
+                        - generic [ref=f3e903]:
+                          - generic [ref=f3e904]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e905]: ￥2.305
+                            - img "提示" [ref=f3e907]
+                          - generic [ref=f3e908]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e909]: ￥300
+                        - generic [ref=f3e910]: 立即购买整盘
+                      - cell [ref=f3e911]:
+                        - button "替换" [ref=f3e912] [cursor=pointer]
+                        - button "邮寄" [ref=f3e914] [cursor=pointer]
+                        - button "删除" [ref=f3e915] [cursor=pointer]
+                    - row [ref=f3e916]:
+                      - cell [ref=f3e917]:
+                        - checkbox [ref=f3e921] [cursor=pointer]
+                        - img "editIcon" [ref=f3e923] [cursor=pointer]
+                      - cell "J1、J2 2个器件" [ref=f3e924]:
+                        - paragraph [ref=f3e925]:
+                          - generic [ref=f3e926]: J1
+                          - generic [ref=f3e927]: 、J2
+                        - paragraph [ref=f3e928]:
+                          - generic [ref=f3e929]: 2个器件
+                      - cell [ref=f3e932]
+                      - cell [ref=f3e933]:
+                        - generic [ref=f3e935] [cursor=pointer]:
+                          - paragraph [ref=f3e936]: 1x9P 间距:2.54mm 直插 【插件】
+                          - paragraph [ref=f3e937]: PM254-1-09-Z-8.51x9socket
+                      - cell [ref=f3e938]:
+                        - generic [ref=f3e940] [cursor=pointer]:
+                          - paragraph [ref=f3e941]: 插件,P=2.54mm
+                          - paragraph [ref=f3e942]: Flower:PinSocket_1x09_P2.54mm_Vertical_CloseFit
+                      - cell [ref=f3e943]:
+                        - generic [ref=f3e945] [cursor=pointer]:
+                          - paragraph [ref=f3e946]: C2897372
+                          - paragraph [ref=f3e947]: C2897372
+                          - paragraph [ref=f3e948]: C编号匹配
+                      - cell [ref=f3e949]:
+                        - generic [ref=f3e951] [cursor=pointer]:
+                          - paragraph [ref=f3e952]: 扩展库
+                          - paragraph [ref=f3e953]: (插装)
+                      - cell "使用：4 库存： 11372 单价：￥1.157" [ref=f3e954]:
+                        - paragraph [ref=f3e955]: 使用：4
+                        - paragraph [ref=f3e956]:
+                          - generic [ref=f3e957]: 库存：
+                          - generic [ref=f3e958]: "11372"
+                        - paragraph [ref=f3e959]: 单价：￥1.157
+                      - cell "买1盘，立省 ￥1.802 提示 立即购买整盘" [ref=f3e960]:
+                        - generic [ref=f3e962]:
+                          - text: 买1盘，立省
+                          - generic [ref=f3e963]: ￥1.802
+                          - img "提示" [ref=f3e965]
+                        - generic [ref=f3e966]: 立即购买整盘
+                      - cell [ref=f3e967]:
+                        - button "替换" [ref=f3e968] [cursor=pointer]
+                        - button "邮寄" [ref=f3e970] [cursor=pointer]
+                        - button "删除" [ref=f3e971] [cursor=pointer]
+                    - row [ref=f3e972]:
+                      - cell [ref=f3e973]:
+                        - checkbox [ref=f3e977] [cursor=pointer]
+                        - img "editIcon" [ref=f3e979] [cursor=pointer]
+                      - cell "C14、C15 2个器件" [ref=f3e980]:
+                        - paragraph [ref=f3e981]:
+                          - generic [ref=f3e982]: C14
+                          - generic [ref=f3e983]: 、C15
+                        - paragraph [ref=f3e984]:
+                          - generic [ref=f3e985]: 2个器件
+                      - cell [ref=f3e988]
+                      - cell [ref=f3e989]:
+                        - generic [ref=f3e991] [cursor=pointer]:
+                          - paragraph [ref=f3e992]: 1uF ±10% 16V
+                          - paragraph [ref=f3e993]: CL10B105KO8NNNC1uF16VX7R
+                      - cell [ref=f3e994]:
+                        - generic [ref=f3e996] [cursor=pointer]:
+                          - paragraph [ref=f3e997]: "0603"
+                          - paragraph [ref=f3e998]: Capacitor_SMD:C_0603_1608Metric
+                      - cell [ref=f3e999]:
+                        - generic [ref=f3e1001] [cursor=pointer]:
+                          - paragraph [ref=f3e1002]: C59782
+                          - paragraph [ref=f3e1003]: C59782
+                          - paragraph [ref=f3e1004]: C编号匹配
+                      - cell [ref=f3e1005]:
+                        - paragraph [ref=f3e1008] [cursor=pointer]: 扩展库
+                      - cell "使用：20 库存： 434223 单价：￥0.0505" [ref=f3e1009]:
+                        - paragraph [ref=f3e1010]: 使用：20
+                        - paragraph [ref=f3e1011]:
+                          - generic [ref=f3e1012]: 库存：
+                          - generic [ref=f3e1013]: "434223"
+                        - paragraph [ref=f3e1014]: 单价：￥0.0505
+                      - cell "买1盘，立省 ￥0.506 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1015]:
+                        - generic [ref=f3e1016]:
+                          - generic [ref=f3e1017]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1018]: ￥0.506
+                            - img "提示" [ref=f3e1020]
+                          - generic [ref=f3e1021]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1022]: ￥300
+                        - generic [ref=f3e1023]: 立即购买整盘
+                      - cell [ref=f3e1024]:
+                        - button "替换" [ref=f3e1025] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1027] [cursor=pointer]
+                        - button "删除" [ref=f3e1028] [cursor=pointer]
+                    - row [ref=f3e1029]:
+                      - cell [ref=f3e1030]:
+                        - checkbox [ref=f3e1034] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1036] [cursor=pointer]
+                      - cell "J3 1个器件" [ref=f3e1037]:
+                        - paragraph [ref=f3e1038]:
+                          - generic [ref=f3e1039]: J3
+                        - paragraph [ref=f3e1040]:
+                          - generic [ref=f3e1041]: 1个器件
+                      - cell [ref=f3e1044]
+                      - cell [ref=f3e1045]:
+                        - generic [ref=f3e1047] [cursor=pointer]:
+                          - paragraph [ref=f3e1048]: 1x7P 间距:2.54mm 直插 【插件】
+                          - paragraph [ref=f3e1049]: PM254-1-07-Z-8.51x7socket
+                      - cell [ref=f3e1050]:
+                        - generic [ref=f3e1052] [cursor=pointer]:
+                          - paragraph [ref=f3e1053]: 插件,P=2.54mm
+                          - paragraph [ref=f3e1054]: Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical
+                      - cell [ref=f3e1055]:
+                        - generic [ref=f3e1057] [cursor=pointer]:
+                          - paragraph [ref=f3e1058]: C2897370
+                          - paragraph [ref=f3e1059]: C2897370
+                          - paragraph [ref=f3e1060]: C编号匹配
+                      - cell [ref=f3e1061]:
+                        - generic [ref=f3e1063] [cursor=pointer]:
+                          - paragraph [ref=f3e1064]: 扩展库
+                          - paragraph [ref=f3e1065]: (插装)
+                      - cell "使用：2 库存： 7703 单价：￥0.974" [ref=f3e1066]:
+                        - paragraph [ref=f3e1067]: 使用：2
+                        - paragraph [ref=f3e1068]:
+                          - generic [ref=f3e1069]: 库存：
+                          - generic [ref=f3e1070]: "7703"
+                        - paragraph [ref=f3e1071]: 单价：￥0.974
+                      - cell "买1盘，立省 ￥0.728 提示 立即购买整盘" [ref=f3e1072]:
+                        - generic [ref=f3e1074]:
+                          - text: 买1盘，立省
+                          - generic [ref=f3e1075]: ￥0.728
+                          - img "提示" [ref=f3e1077]
+                        - generic [ref=f3e1078]: 立即购买整盘
+                      - cell [ref=f3e1079]:
+                        - button "替换" [ref=f3e1080] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1082] [cursor=pointer]
+                        - button "删除" [ref=f3e1083] [cursor=pointer]
+                    - row [ref=f3e1084]:
+                      - cell [ref=f3e1085]:
+                        - checkbox [ref=f3e1089] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1091] [cursor=pointer]
+                      - cell "R4 1个器件" [ref=f3e1092]:
+                        - paragraph [ref=f3e1093]:
+                          - generic [ref=f3e1094]: R4
+                        - paragraph [ref=f3e1095]:
+                          - generic [ref=f3e1096]: 1个器件
+                      - cell [ref=f3e1099]
+                      - cell [ref=f3e1100]:
+                        - generic [ref=f3e1102] [cursor=pointer]:
+                          - paragraph [ref=f3e1103]: 厚膜电阻 30kΩ ±1% 100mW
+                          - paragraph [ref=f3e1104]: 0603WAF3002T5E30k1%
+                      - cell [ref=f3e1105]:
+                        - generic [ref=f3e1107] [cursor=pointer]:
+                          - paragraph [ref=f3e1108]: "0603"
+                          - paragraph [ref=f3e1109]: Resistor_SMD:R_0603_1608Metric
+                      - cell [ref=f3e1110]:
+                        - generic [ref=f3e1112] [cursor=pointer]:
+                          - paragraph [ref=f3e1113]: C22984
+                          - paragraph [ref=f3e1114]: C22984
+                          - paragraph [ref=f3e1115]: C编号匹配
+                      - cell [ref=f3e1116]:
+                        - paragraph [ref=f3e1119] [cursor=pointer]: 基础库
+                      - cell "使用：2 库存： 1565087 单价：￥0.01" [ref=f3e1120]:
+                        - paragraph [ref=f3e1121]: 使用：2
+                        - paragraph [ref=f3e1122]:
+                          - generic [ref=f3e1123]: 库存：
+                          - generic [ref=f3e1124]: "1565087"
+                        - paragraph [ref=f3e1125]: 单价：￥0.01
+                      - cell "买1盘，立省 ￥0.009 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1126]:
+                        - generic [ref=f3e1127]:
+                          - generic [ref=f3e1128]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1129]: ￥0.009
+                            - img "提示" [ref=f3e1131]
+                          - generic [ref=f3e1132]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1133]: ￥300
+                        - generic [ref=f3e1134]: 立即购买整盘
+                      - cell [ref=f3e1135]:
+                        - button "替换" [ref=f3e1136] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e1137]
+                        - button "删除" [ref=f3e1138] [cursor=pointer]
+                    - row [ref=f3e1139]:
+                      - cell [ref=f3e1140]:
+                        - checkbox [ref=f3e1144] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1146] [cursor=pointer]
+                      - cell "J4 1个器件" [ref=f3e1147]:
+                        - paragraph [ref=f3e1148]:
+                          - generic [ref=f3e1149]: J4
+                        - paragraph [ref=f3e1150]:
+                          - generic [ref=f3e1151]: 1个器件
+                      - cell [ref=f3e1154]
+                      - cell [ref=f3e1155]:
+                        - generic [ref=f3e1157] [cursor=pointer]:
+                          - paragraph [ref=f3e1158]: 1x6P 间距:2.54mm 直插 【插件】
+                          - paragraph [ref=f3e1159]: PM254-1-06-Z-8.51x6socket
+                      - cell [ref=f3e1160]:
+                        - generic [ref=f3e1162] [cursor=pointer]:
+                          - paragraph [ref=f3e1163]: 插件,P=2.54mm
+                          - paragraph [ref=f3e1164]: Flower:PinSocket_1x06_P2.54mm_Vertical_CloseFit
+                      - cell [ref=f3e1165]:
+                        - generic [ref=f3e1167] [cursor=pointer]:
+                          - paragraph [ref=f3e1168]: C2897369
+                          - paragraph [ref=f3e1169]: C2897369
+                          - paragraph [ref=f3e1170]: C编号匹配
+                      - cell [ref=f3e1171]:
+                        - generic [ref=f3e1173] [cursor=pointer]:
+                          - paragraph [ref=f3e1174]: 扩展库
+                          - paragraph [ref=f3e1175]: (插装)
+                      - cell "使用：2 库存： 18681 单价：￥0.811" [ref=f3e1176]:
+                        - paragraph [ref=f3e1177]: 使用：2
+                        - paragraph [ref=f3e1178]:
+                          - generic [ref=f3e1179]: 库存：
+                          - generic [ref=f3e1180]: "18681"
+                        - paragraph [ref=f3e1181]: 单价：￥0.811
+                      - cell "买1盘，立省 ￥0.800 提示 立即购买整盘" [ref=f3e1182]:
+                        - generic [ref=f3e1184]:
+                          - text: 买1盘，立省
+                          - generic [ref=f3e1185]: ￥0.800
+                          - img "提示" [ref=f3e1187]
+                        - generic [ref=f3e1188]: 立即购买整盘
+                      - cell [ref=f3e1189]:
+                        - button "替换" [ref=f3e1190] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1192] [cursor=pointer]
+                        - button "删除" [ref=f3e1193] [cursor=pointer]
+                    - row [ref=f3e1194]:
+                      - cell [ref=f3e1195]:
+                        - checkbox [ref=f3e1199] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1201] [cursor=pointer]
+                      - cell "U2 1个器件" [ref=f3e1202]:
+                        - paragraph [ref=f3e1203]:
+                          - generic [ref=f3e1204]: U2
+                        - paragraph [ref=f3e1205]:
+                          - generic [ref=f3e1206]: 1个器件
+                      - cell [ref=f3e1209]
+                      - cell [ref=f3e1210]:
+                        - generic [ref=f3e1212] [cursor=pointer]:
+                          - paragraph [ref=f3e1213]: 具有手动和优先级切换功能的1.6V至5.5V、2.5A低IQ电源多路复用器
+                          - paragraph [ref=f3e1214]: TPS2116DRLRprioritymux
+                      - cell [ref=f3e1215]:
+                        - generic [ref=f3e1217] [cursor=pointer]:
+                          - paragraph [ref=f3e1218]: SOT-583
+                          - paragraph [ref=f3e1219]: Package_TO_SOT_SMD:SOT-583-8
+                      - cell [ref=f3e1220]:
+                        - generic [ref=f3e1222] [cursor=pointer]:
+                          - paragraph [ref=f3e1223]: C3235557
+                          - paragraph [ref=f3e1224]: C3235557
+                          - paragraph [ref=f3e1225]: C编号匹配
+                      - cell [ref=f3e1226]:
+                        - generic [ref=f3e1228] [cursor=pointer]:
+                          - paragraph [ref=f3e1229]: 扩展库
+                          - paragraph [ref=f3e1230]: 共享
+                      - cell "使用：2 库存： 2740 单价：￥1.479013" [ref=f3e1231]:
+                        - paragraph [ref=f3e1232]: 使用：2
+                        - paragraph [ref=f3e1233]:
+                          - generic [ref=f3e1234]: 库存：
+                          - generic [ref=f3e1235]: "2740"
+                        - paragraph [ref=f3e1236]: 单价：￥1.479013
+                      - cell "再送换料费券：￥300 立即购买整盘" [ref=f3e1237]:
+                        - generic [ref=f3e1239]:
+                          - text: 再送换料费券：
+                          - generic [ref=f3e1240]: ￥300
+                        - generic [ref=f3e1241]: 立即购买整盘
+                      - cell [ref=f3e1242]:
+                        - button "替换" [ref=f3e1243] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1245] [cursor=pointer]
+                        - button "删除" [ref=f3e1246] [cursor=pointer]
+                    - row [ref=f3e1247]:
+                      - cell [ref=f3e1248]:
+                        - checkbox [ref=f3e1252] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1254] [cursor=pointer]
+                      - cell "Q1 1个器件" [ref=f3e1255]:
+                        - paragraph [ref=f3e1256]:
+                          - generic [ref=f3e1257]: Q1
+                        - paragraph [ref=f3e1258]:
+                          - generic [ref=f3e1259]: 1个器件
+                      - cell [ref=f3e1262]
+                      - cell [ref=f3e1263]:
+                        - generic [ref=f3e1265] [cursor=pointer]:
+                          - paragraph [ref=f3e1266]: AO3401A
+                          - paragraph [ref=f3e1267]: AO3401AP-channelMOSFET
+                      - cell [ref=f3e1268]:
+                        - generic [ref=f3e1270] [cursor=pointer]:
+                          - paragraph [ref=f3e1271]: SOT-23
+                          - paragraph [ref=f3e1272]: Package_TO_SOT_SMD:SOT-23
+                      - cell [ref=f3e1273]:
+                        - generic [ref=f3e1275] [cursor=pointer]:
+                          - paragraph [ref=f3e1276]: C15127
+                          - paragraph [ref=f3e1277]: C15127
+                          - paragraph [ref=f3e1278]: C编号匹配
+                      - cell [ref=f3e1279]:
+                        - paragraph [ref=f3e1282] [cursor=pointer]: 基础库
+                      - cell "使用：2 库存： 852898 单价：￥0.501" [ref=f3e1283]:
+                        - paragraph [ref=f3e1284]: 使用：2
+                        - paragraph [ref=f3e1285]:
+                          - generic [ref=f3e1286]: 库存：
+                          - generic [ref=f3e1287]: "852898"
+                        - paragraph [ref=f3e1288]: 单价：￥0.501
+                      - cell "买1盘，立省 ￥0.470 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1289]:
+                        - generic [ref=f3e1290]:
+                          - generic [ref=f3e1291]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1292]: ￥0.470
+                            - img "提示" [ref=f3e1294]
+                          - generic [ref=f3e1295]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1296]: ￥300
+                        - generic [ref=f3e1297]: 立即购买整盘
+                      - cell [ref=f3e1298]:
+                        - button "替换" [ref=f3e1299] [cursor=pointer]
+                        - button "邮寄" [disabled] [ref=f3e1300]
+                        - button "删除" [ref=f3e1301] [cursor=pointer]
+                    - row [ref=f3e1302]:
+                      - cell [ref=f3e1303]:
+                        - checkbox [ref=f3e1307] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1309] [cursor=pointer]
+                      - cell "L1 1个器件" [ref=f3e1310]:
+                        - paragraph [ref=f3e1311]:
+                          - generic [ref=f3e1312]: L1
+                        - paragraph [ref=f3e1313]:
+                          - generic [ref=f3e1314]: 1个器件
+                      - cell [ref=f3e1317]
+                      - cell [ref=f3e1318]:
+                        - generic [ref=f3e1320] [cursor=pointer]:
+                          - paragraph [ref=f3e1321]: 6.8uH ±20% 4.3A
+                          - paragraph [ref=f3e1322]: SRP5030T-6R8M6.8uH
+                      - cell [ref=f3e1323]:
+                        - generic [ref=f3e1325] [cursor=pointer]:
+                          - paragraph [ref=f3e1326]: SMD,5.7x5.2mm
+                          - paragraph [ref=f3e1327]: Inductor_SMD:L_Bourns_SRP5030T
+                      - cell [ref=f3e1328]:
+                        - generic [ref=f3e1330] [cursor=pointer]:
+                          - paragraph [ref=f3e1331]: C1329837
+                          - paragraph [ref=f3e1332]: C1329837
+                          - paragraph [ref=f3e1333]: C编号匹配
+                      - cell [ref=f3e1334]:
+                        - paragraph [ref=f3e1337] [cursor=pointer]: 扩展库
+                      - cell "使用：2 库存： 1336 单价：￥8.77" [ref=f3e1338]:
+                        - paragraph [ref=f3e1339]: 使用：2
+                        - paragraph [ref=f3e1340]:
+                          - generic [ref=f3e1341]: 库存：
+                          - generic [ref=f3e1342]: "1336"
+                        - paragraph [ref=f3e1343]: 单价：￥8.77
+                      - cell "买1盘，约省 ￥8.440 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1344]:
+                        - generic [ref=f3e1345]:
+                          - generic [ref=f3e1346]:
+                            - text: 买1盘，约省
+                            - generic [ref=f3e1347]: ￥8.440
+                            - img "提示" [ref=f3e1349]
+                          - generic [ref=f3e1350]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1351]: ￥300
+                        - generic [ref=f3e1352]: 立即购买整盘
+                      - cell [ref=f3e1353]:
+                        - button "替换" [ref=f3e1354] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1356] [cursor=pointer]
+                        - button "删除" [ref=f3e1357] [cursor=pointer]
+                    - row [ref=f3e1358]:
+                      - cell [ref=f3e1359]:
+                        - checkbox [ref=f3e1363] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1365] [cursor=pointer]
+                      - cell "C7、C8、C12、C13 4个器件" [ref=f3e1366]:
+                        - paragraph [ref=f3e1367]:
+                          - generic [ref=f3e1368]: C7
+                          - generic [ref=f3e1369]: 、C8
+                          - generic [ref=f3e1370]: 、C12
+                          - generic [ref=f3e1371]: 、C13
+                        - paragraph [ref=f3e1372]:
+                          - generic [ref=f3e1373]: 4个器件
+                      - cell [ref=f3e1376]
+                      - cell [ref=f3e1377]:
+                        - generic [ref=f3e1379] [cursor=pointer]:
+                          - paragraph [ref=f3e1380]: 22uF ±10% 16V
+                          - paragraph [ref=f3e1381]: CL32B226KOJNNNE22uF16VX7R
+                      - cell [ref=f3e1382]:
+                        - generic [ref=f3e1384] [cursor=pointer]:
+                          - paragraph [ref=f3e1385]: "1210"
+                          - paragraph [ref=f3e1386]: Capacitor_SMD:C_1210_3225Metric
+                      - cell [ref=f3e1387]:
+                        - generic [ref=f3e1389] [cursor=pointer]:
+                          - paragraph [ref=f3e1390]: C55530
+                          - paragraph [ref=f3e1391]: C55530
+                          - paragraph [ref=f3e1392]: C编号匹配
+                      - cell [ref=f3e1393]:
+                        - paragraph [ref=f3e1396] [cursor=pointer]: 扩展库
+                      - cell "使用：10 库存： 163852 单价：￥0.722" [ref=f3e1397]:
+                        - paragraph [ref=f3e1398]: 使用：10
+                        - paragraph [ref=f3e1399]:
+                          - generic [ref=f3e1400]: 库存：
+                          - generic [ref=f3e1401]: "163852"
+                        - paragraph [ref=f3e1402]: 单价：￥0.722
+                      - cell "买1盘，立省 ￥3.282 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1403]:
+                        - generic [ref=f3e1404]:
+                          - generic [ref=f3e1405]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1406]: ￥3.282
+                            - img "提示" [ref=f3e1408]
+                          - generic [ref=f3e1409]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1410]: ￥300
+                        - generic [ref=f3e1411]: 立即购买整盘
+                      - cell [ref=f3e1412]:
+                        - button "替换" [ref=f3e1413] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1415] [cursor=pointer]
+                        - button "删除" [ref=f3e1416] [cursor=pointer]
+                    - row [ref=f3e1417]:
+                      - cell [ref=f3e1418]:
+                        - checkbox [ref=f3e1422] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1424] [cursor=pointer]
+                      - cell "R3 1个器件" [ref=f3e1425]:
+                        - paragraph [ref=f3e1426]:
+                          - generic [ref=f3e1427]: R3
+                        - paragraph [ref=f3e1428]:
+                          - generic [ref=f3e1429]: 1个器件
+                      - cell [ref=f3e1432]
+                      - cell [ref=f3e1433]:
+                        - generic [ref=f3e1435] [cursor=pointer]:
+                          - paragraph [ref=f3e1436]: 厚膜电阻 62kΩ ±1% 100mW
+                          - paragraph [ref=f3e1437]: 0603WAF6202T5E62k1%
+                      - cell [ref=f3e1438]:
+                        - generic [ref=f3e1440] [cursor=pointer]:
+                          - paragraph [ref=f3e1441]: "0603"
+                          - paragraph [ref=f3e1442]: Resistor_SMD:R_0603_1608Metric
+                      - cell [ref=f3e1443]:
+                        - generic [ref=f3e1445] [cursor=pointer]:
+                          - paragraph [ref=f3e1446]: C23221
+                          - paragraph [ref=f3e1447]: C23221
+                          - paragraph [ref=f3e1448]: C编号匹配
+                      - cell "扩展库 (免换料费 提示 )" [ref=f3e1449]:
+                        - generic [ref=f3e1450]:
+                          - paragraph [ref=f3e1452] [cursor=pointer]: 扩展库
+                          - paragraph [ref=f3e1454]:
+                            - generic [ref=f3e1455]: (免换料费
+                            - img "提示" [ref=f3e1456]
+                            - generic [ref=f3e1457]: )
+                      - cell "使用：20 库存： 164765 单价：￥0.0168" [ref=f3e1458]:
+                        - paragraph [ref=f3e1459]: 使用：20
+                        - paragraph [ref=f3e1460]:
+                          - generic [ref=f3e1461]: 库存：
+                          - generic [ref=f3e1462]: "164765"
+                        - paragraph [ref=f3e1463]: 单价：￥0.0168
+                      - cell "买1盘，立省 ￥0.126 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1464]:
+                        - generic [ref=f3e1465]:
+                          - generic [ref=f3e1466]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1467]: ￥0.126
+                            - img "提示" [ref=f3e1469]
+                          - generic [ref=f3e1470]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1471]: ￥300
+                        - generic [ref=f3e1472]: 立即购买整盘
+                      - cell [ref=f3e1473]:
+                        - button "替换" [ref=f3e1474] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1476] [cursor=pointer]
+                        - button "删除" [ref=f3e1477] [cursor=pointer]
+                    - row [ref=f3e1478]:
+                      - cell [ref=f3e1479]:
+                        - checkbox [ref=f3e1483] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1485] [cursor=pointer]
+                      - cell "F1 1个器件" [ref=f3e1486]:
+                        - paragraph [ref=f3e1487]:
+                          - generic [ref=f3e1488]: F1
+                        - paragraph [ref=f3e1489]:
+                          - generic [ref=f3e1490]: 1个器件
+                      - cell [ref=f3e1493]
+                      - cell [ref=f3e1494]:
+                        - generic [ref=f3e1496] [cursor=pointer]:
+                          - paragraph [ref=f3e1497]: 16V 1.5A 1812自恢复
+                          - paragraph [ref=f3e1498]: 1812L150/16DR1.5A16V
+                      - cell [ref=f3e1499]:
+                        - generic [ref=f3e1501] [cursor=pointer]:
+                          - paragraph [ref=f3e1502]: "1812"
+                          - paragraph [ref=f3e1503]: Fuse:Fuse_1812_4532Metric
+                      - cell [ref=f3e1504]:
+                        - generic [ref=f3e1506] [cursor=pointer]:
+                          - paragraph [ref=f3e1507]: C207070
+                          - paragraph [ref=f3e1508]: C207070
+                          - paragraph [ref=f3e1509]: C编号匹配
+                      - cell [ref=f3e1510]:
+                        - paragraph [ref=f3e1513] [cursor=pointer]: 扩展库
+                      - cell "使用：5 库存： 1191 单价：￥0.771" [ref=f3e1514]:
+                        - paragraph [ref=f3e1515]: 使用：5
+                        - paragraph [ref=f3e1516]:
+                          - generic [ref=f3e1517]: 库存：
+                          - generic [ref=f3e1518]: "1191"
+                        - paragraph [ref=f3e1519]: 单价：￥0.771
+                      - cell "买1盘，约省 ￥1.470 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1520]:
+                        - generic [ref=f3e1521]:
+                          - generic [ref=f3e1522]:
+                            - text: 买1盘，约省
+                            - generic [ref=f3e1523]: ￥1.470
+                            - img "提示" [ref=f3e1525]
+                          - generic [ref=f3e1526]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1527]: ￥300
+                        - generic [ref=f3e1528]: 立即购买整盘
+                      - cell [ref=f3e1529]:
+                        - button "替换" [ref=f3e1530] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1532] [cursor=pointer]
+                        - button "删除" [ref=f3e1533] [cursor=pointer]
+                    - row [ref=f3e1534]:
+                      - cell [ref=f3e1535]:
+                        - checkbox [ref=f3e1539] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1541] [cursor=pointer]
+                      - cell "U4 1个器件" [ref=f3e1542]:
+                        - paragraph [ref=f3e1543]:
+                          - generic [ref=f3e1544]: U4
+                        - paragraph [ref=f3e1545]:
+                          - generic [ref=f3e1546]: 1个器件
+                      - cell [ref=f3e1549]
+                      - cell [ref=f3e1550]:
+                        - generic [ref=f3e1552] [cursor=pointer]:
+                          - paragraph [ref=f3e1553]: 74LVC2G66DC-Q100H
+                          - paragraph [ref=f3e1554]: 74LVC2G66DC-Q100Hdualbilateralswitch
+                      - cell [ref=f3e1555]:
+                        - generic [ref=f3e1557] [cursor=pointer]:
+                          - paragraph [ref=f3e1558]: VSSOP-8-0.5mm
+                          - paragraph [ref=f3e1559]: Package_SO:VSSOP-8_2.3x2mm_P0.5mm
+                      - cell [ref=f3e1560]:
+                        - generic [ref=f3e1562] [cursor=pointer]:
+                          - paragraph [ref=f3e1563]: C548668
+                          - paragraph [ref=f3e1564]: C548668
+                          - paragraph [ref=f3e1565]: C编号匹配
+                      - cell [ref=f3e1566]:
+                        - paragraph [ref=f3e1569] [cursor=pointer]: 扩展库
+                      - cell "使用：5 库存： 805 单价：￥5.09" [ref=f3e1570]:
+                        - paragraph [ref=f3e1571]: 使用：5
+                        - paragraph [ref=f3e1572]:
+                          - generic [ref=f3e1573]: 库存：
+                          - generic [ref=f3e1574]: "805"
+                        - paragraph [ref=f3e1575]: 单价：￥5.09
+                      - cell "买1盘，约省 ￥12.000 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1576]:
+                        - generic [ref=f3e1577]:
+                          - generic [ref=f3e1578]:
+                            - text: 买1盘，约省
+                            - generic [ref=f3e1579]: ￥12.000
+                            - img "提示" [ref=f3e1581]
+                          - generic [ref=f3e1582]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1583]: ￥300
+                        - generic [ref=f3e1584]: 立即购买整盘
+                      - cell [ref=f3e1585]:
+                        - button "替换" [ref=f3e1586] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1588] [cursor=pointer]
+                        - button "删除" [ref=f3e1589] [cursor=pointer]
+                    - row [ref=f3e1590]:
+                      - cell [ref=f3e1591]:
+                        - checkbox [ref=f3e1595] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1597] [cursor=pointer]
+                      - cell "C5、C10 2个器件" [ref=f3e1598]:
+                        - paragraph [ref=f3e1599]:
+                          - generic [ref=f3e1600]: C5
+                          - generic [ref=f3e1601]: 、C10
+                        - paragraph [ref=f3e1602]:
+                          - generic [ref=f3e1603]: 2个器件
+                      - cell [ref=f3e1606]
+                      - cell [ref=f3e1607]:
+                        - generic [ref=f3e1609] [cursor=pointer]:
+                          - paragraph [ref=f3e1610]: 10uF ±10% 25V
+                          - paragraph [ref=f3e1611]: CL31B106KAHNNNE10uF25VX7R
+                      - cell [ref=f3e1612]:
+                        - generic [ref=f3e1614] [cursor=pointer]:
+                          - paragraph [ref=f3e1615]: "1206"
+                          - paragraph [ref=f3e1616]: Capacitor_SMD:C_1206_3216Metric
+                      - cell [ref=f3e1617]:
+                        - generic [ref=f3e1619] [cursor=pointer]:
+                          - paragraph [ref=f3e1620]: C14860
+                          - paragraph [ref=f3e1621]: C14860
+                          - paragraph [ref=f3e1622]: C编号匹配
+                      - cell [ref=f3e1623]:
+                        - paragraph [ref=f3e1626] [cursor=pointer]: 扩展库
+                      - cell "使用：15 库存： 1571020 单价：￥0.689" [ref=f3e1627]:
+                        - paragraph [ref=f3e1628]: 使用：15
+                        - paragraph [ref=f3e1629]:
+                          - generic [ref=f3e1630]: 库存：
+                          - generic [ref=f3e1631]: "1571020"
+                        - paragraph [ref=f3e1632]: 单价：￥0.689
+                      - cell "买1盘，立省 ￥4.650 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1633]:
+                        - generic [ref=f3e1634]:
+                          - generic [ref=f3e1635]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1636]: ￥4.650
+                            - img "提示" [ref=f3e1638]
+                          - generic [ref=f3e1639]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1640]: ￥300
+                        - generic [ref=f3e1641]: 立即购买整盘
+                      - cell [ref=f3e1642]:
+                        - button "替换" [ref=f3e1643] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1645] [cursor=pointer]
+                        - button "删除" [ref=f3e1646] [cursor=pointer]
+                    - row [ref=f3e1647]:
+                      - cell [ref=f3e1648]:
+                        - checkbox [ref=f3e1652] [cursor=pointer]
+                        - img "editIcon" [ref=f3e1654] [cursor=pointer]
+                      - cell "R2 1个器件" [ref=f3e1655]:
+                        - paragraph [ref=f3e1656]:
+                          - generic [ref=f3e1657]: R2
+                        - paragraph [ref=f3e1658]:
+                          - generic [ref=f3e1659]: 1个器件
+                      - cell [ref=f3e1662]
+                      - cell [ref=f3e1663]:
+                        - generic [ref=f3e1665] [cursor=pointer]:
+                          - paragraph [ref=f3e1666]: 厚膜电阻 196kΩ ±1% 100mW
+                          - paragraph [ref=f3e1667]: 0603WAF1963T5E196k1%
+                      - cell [ref=f3e1668]:
+                        - generic [ref=f3e1670] [cursor=pointer]:
+                          - paragraph [ref=f3e1671]: "0603"
+                          - paragraph [ref=f3e1672]: Resistor_SMD:R_0603_1608Metric
+                      - cell [ref=f3e1673]:
+                        - generic [ref=f3e1675] [cursor=pointer]:
+                          - paragraph [ref=f3e1676]: C22930
+                          - paragraph [ref=f3e1677]: C22930
+                          - paragraph [ref=f3e1678]: C编号匹配
+                      - cell [ref=f3e1679]:
+                        - paragraph [ref=f3e1682] [cursor=pointer]: 扩展库
+                      - cell "使用：20 库存： 39293 单价：￥0.0162" [ref=f3e1683]:
+                        - paragraph [ref=f3e1684]: 使用：20
+                        - paragraph [ref=f3e1685]:
+                          - generic [ref=f3e1686]: 库存：
+                          - generic [ref=f3e1687]: "39293"
+                        - paragraph [ref=f3e1688]: 单价：￥0.0162
+                      - cell "买1盘，立省 ￥0.120 提示 再送换料费券：￥300 立即购买整盘" [ref=f3e1689]:
+                        - generic [ref=f3e1690]:
+                          - generic [ref=f3e1691]:
+                            - text: 买1盘，立省
+                            - generic [ref=f3e1692]: ￥0.120
+                            - img "提示" [ref=f3e1694]
+                          - generic [ref=f3e1695]:
+                            - text: 再送换料费券：
+                            - generic [ref=f3e1696]: ￥300
+                        - generic [ref=f3e1697]: 立即购买整盘
+                      - cell [ref=f3e1698]:
+                        - button "替换" [ref=f3e1699] [cursor=pointer]
+                        - button "邮寄" [ref=f3e1701] [cursor=pointer]
+                        - button "删除" [ref=f3e1702] [cursor=pointer]
+                - paragraph [ref=f3e1703]: 标记为不贴的元器件(2)
+                - table [ref=f3e1704]:
+                  - rowgroup [ref=f3e1716]:
+                    - row [ref=f3e1717]:
+                      - cell "1" [ref=f3e1718]
+                      - cell "J10 1个器件" [ref=f3e1721]:
+                        - paragraph [ref=f3e1722]:
+                          - generic [ref=f3e1723]: J10
+                        - paragraph [ref=f3e1724]:
+                          - generic [ref=f3e1725] [cursor=pointer]: 1个器件
+                      - cell [ref=f3e1727]
+                      - cell [ref=f3e1728]:
+                        - paragraph [ref=f3e1730] [cursor=pointer]: 1715721MKDS2-pole5.08mmscrewclamp
+                      - cell [ref=f3e1731]:
+                        - paragraph [ref=f3e1733] [cursor=pointer]: TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal
+                      - cell [ref=f3e1734]:
+                        - button "手动匹配器件(免费)" [ref=f3e1735] [cursor=pointer]
+                    - row [ref=f3e1736]:
+                      - cell "2" [ref=f3e1737]
+                      - cell [ref=f3e1740]
+                      - cell [ref=f3e1741]
+                      - cell [ref=f3e1742]:
+                        - paragraph [ref=f3e1744] [cursor=pointer]: Comment
+                      - cell [ref=f3e1745]:
+                        - paragraph [ref=f3e1747] [cursor=pointer]: Footprint
+                      - cell [ref=f3e1748]:
+                        - button "手动匹配器件(免费)" [ref=f3e1749] [cursor=pointer]
+                - generic [ref=f3e1750]: 注：系统只会读取第一张工作表（如Sheet1），若您的Excel文件中包含多个工作表，建议仅保留一个，其他全部删除。
+        - generic "关闭左侧栏" [ref=f3e1821] [cursor=pointer]
+      - generic [ref=f3e1809]:
+        - generic [ref=f3e1811]:
+          - list [ref=f3e1813]:
+            - listitem "撤销(Ctrl+Z)"
+            - listitem "重做(Ctrl+Y)"
+            - listitem [ref=f3e1754] [cursor=pointer]
+            - listitem "放大(A)" [ref=f3e1755] [cursor=pointer]
+            - listitem "缩小(Z)" [ref=f3e1757] [cursor=pointer]
+            - listitem "适应选中"
+            - listitem "自适应窗口(K)" [ref=f3e1759] [cursor=pointer]
+            - listitem [ref=f3e1761] [cursor=pointer]
+            - listitem "自动对齐" [ref=f3e1762] [cursor=pointer]
+            - listitem "板子翻转" [ref=f3e1764] [cursor=pointer]
+            - listitem "整体逆时针旋转"
+            - listitem "整体顺时针旋转"
+            - listitem "独立逆时针旋转"
+            - listitem "独立顺时针旋转"
+            - listitem "旋转角度" [ref=f3e1766] [cursor=pointer]:
+              - textbox [ref=f3e1768]: "90"
+            - listitem [ref=f3e1769] [cursor=pointer]
+            - listitem "导出图片" [ref=f3e1770] [cursor=pointer]
+            - listitem "修复板框" [ref=f3e1772] [cursor=pointer]
+            - listitem "设置" [ref=f3e1774] [cursor=pointer]
+          - generic [ref=f3e1776]:
+            - button "预览不正常？" [ref=f3e1777] [cursor=pointer]
+            - generic [ref=f3e1778]:
+              - generic [ref=f3e1779]: 顶层
+              - generic [ref=f3e1780]: 底层
+        - generic [ref=f3e1816]:
+          - generic [ref=f3e1817]:
+            - generic [ref=f3e1781]:
+              - generic [ref=f3e1782]:
+                - checkbox "选中顶层器件" [ref=f3e1784]
+                - generic [ref=f3e1785]: 选中顶层器件
+              - generic [ref=f3e1786]:
+                - text: 切换单位：
+                - generic [ref=f3e1787]:
+                  - radio [checked] [ref=f3e1788]
+                  - text: mm
+                - generic [ref=f3e1789]:
+                  - radio [ref=f3e1790]
+                  - text: mil
+            - generic [ref=f3e1791]:
+              - generic "2D(2)" [ref=f3e1792]: 2D
+              - generic "3D(3)" [ref=f3e1793]: 3D
+            - generic:
+              - generic "上(Up)" [ref=f3e1794] [cursor=pointer]
+              - generic "下(Down)" [ref=f3e1796] [cursor=pointer]
+              - generic "左(Left)" [ref=f3e1798] [cursor=pointer]
+              - generic "右(Right)" [ref=f3e1800] [cursor=pointer]
+          - generic [ref=f3e1819]:
+            - generic [ref=f3e1820]: 没有选中任何器件。
+            - generic [ref=f3e1802]:
+              - generic [ref=f3e1803] [cursor=pointer]: 下载结果(PDF)
+              - generic "存档当前操作(Ctrl+S)" [ref=f3e1805]: 存档当前操作
+              - generic [ref=f3e1806]: 备料完成，下一步
+  - alert [ref=f3e1807]

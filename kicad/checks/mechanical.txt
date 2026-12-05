@@ -1,13 +1,14 @@
-Centred on fixed case, +Y down on board, +Y rear in case. Flat rear y=-20.8 mm except at H2.
-Routed outline: 59.80 x 54.55 mm; area 2830 mm² before drills.
+Centred on case, +Y down on board, +Y rear in case. Flat rear y=-16.5 mm; no mounting tab.
+Routed outline: 59.80 x 45.40 mm; area 2589 mm² before drills.
 13 x 17 mm clear rectangle: x=12.5..25.5, board y=-28.5..-11.5; open right; inside radius 1.2 mm.
-H1 (-20.00,6.00); H2 (5.20,-21.85); H3 (14.40,11.50); SW1 (2.20,20.00); J6 (27.50,15.46); J7 (19.88,15.46); J4 (-13.00,-6.15); J10 (-23.80,-16.00)
-Prototype Low-cost PCB; saved Board SHA256: 895c95e87b8b0d0391c4e5018791514d13436ea38b05200a086618f87b7c4eaf
+H2 centre to routed edge: 4.50 mm.
+H1 (-20.00,6.00); H2 (5.20,-12.00); H3 (14.40,11.50); SW1 (2.20,20.00); J6 (27.50,15.46); J7 (19.88,15.46); J4 (4.60,6.60); J10 (-13.30,24.00)
+Prototype Low-cost PCB; saved Board SHA256: faf81584e0fd1dfde3524e0e0fda5edec45a492c45b8365d62d1a065bc02b34a
 Two copper layers; 0 SMT placements, 8 THT placements, 41 soldered through pads.
-5V: trace copper sum 77.76 mm (F/B 77.76/0.00); vias 0; excludes pad/via barrels and module PCB.
-3V3: trace copper sum 69.08 mm (F/B 40.21/28.87); vias 2; excludes pad/via barrels and module PCB.
-BCLK: trace copper sum 77.25 mm (F/B 77.25/0.00); vias 0; excludes pad/via barrels and module PCB.
-WS: trace copper sum 83.21 mm (F/B 54.06/29.15); vias 2; excludes pad/via barrels and module PCB.
-AMP_DIN: trace copper sum 47.57 mm (F/B 24.92/22.65); vias 1; excludes pad/via barrels and module PCB.
-MIC_SD: trace copper sum 35.32 mm (F/B 30.82/4.50); vias 2; excludes pad/via barrels and module PCB.
-TF_CLK: trace copper sum 37.76 mm (F/B 34.58/3.18); vias 2; excludes pad/via barrels and module PCB.
+5V: trace copper sum 106.79 mm (F/B 106.79/0.00); vias 0; excludes pad/via barrels and module PCB.
+3V3: trace copper sum 62.55 mm (F/B 40.51/22.04); vias 2; excludes pad/via barrels and module PCB.
+BCLK: trace copper sum 94.65 mm (F/B 52.36/42.29); vias 2; excludes pad/via barrels and module PCB.
+WS: trace copper sum 79.08 mm (F/B 49.72/29.36); vias 1; excludes pad/via barrels and module PCB.
+AMP_DIN: trace copper sum 46.38 mm (F/B 36.30/10.08); vias 3; excludes pad/via barrels and module PCB.
+MIC_SD: trace copper sum 35.02 mm (F/B 3.83/31.19); vias 1; excludes pad/via barrels and module PCB.
+TF_CLK: trace copper sum 60.27 mm (F/B 30.62/29.66); vias 1; excludes pad/via barrels and module PCB.

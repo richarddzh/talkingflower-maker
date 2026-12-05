@@ -257,11 +257,12 @@ sx,sy=0,22
 seat_z=pcb_top+13+1.5+7.2+.5
 assert sy-10.1>0, "entire speaker must be in the rear semicircle"
 for dx,dy in [(15.45,0),(-15.45,0),(0,10.45),(0,-10.45)]:
-    assert not hits(lid,(sx+dx,sy+dy,lz(36)),(sx+dx,sy+dy,lz(seat_z-.1)))
+    assert not hits(lid,(sx+dx,sy+dy,lz(36)),(sx+dx,sy+dy,lz(seat_z-.1))),("speaker insertion",dx,dy)
 for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
     z=lz(seat_z-1)
     roots=hits(lid,(sx,sy,z),(sx+30*dx,sy+30*dy,z))
     assert roots and abs(roots[0]*30-(15.8 if dx else 10.8))<.04
+clear_box(lid,(-12,0,lz(50.85)),(16,30,lz(seat_z-1.7)),"continuous under-hood cavity")
 voice_x,voice_y,mount_z=2.5,23.5,seat_z+4.5
 horn_scale=.86
 for j in range(24):
@@ -517,9 +518,14 @@ for solid,dz in ((body,0),(lid,lz(0))):
         for p,q in zip(pts,pts[1:]):
             clear_box(solid,tuple(min(u,v)-1.5+d for u,v,d in zip(p,q,(0,0,dz))),
                       tuple(max(u,v)+1.5+d for u,v,d in zip(p,q,(0,0,dz))),"3 mm cable through stepped rear exit")
-clear_box(lid,(cx-5,-.5,lz(43.3)),(cx+5,7,lz(47.8)),"slim native USB overmould envelope")
+plug_y=cy+11.75
+for solid,dz in ((body,0),(lid,lz(0))):
+    clear_box(solid,(cx-5,plug_y,43.3+dz),(cx+5,plug_y+12,47.8+dz),"10 x 12 x 4.5 mm native USB plug")
 print("Mapped 3 mm cable and slim plug envelopes; actual plug and bend radius require trial fit.")
 check_lid_fasteners(body,lid)
+old_h2=(5.2,21.85)
+assert abs(anchors["H2"][1]-12)<.002
+assert not hits(body,(*old_h2,22.0),(*old_h2,30.0)), "Old PCB nut pillar still present"
 for x,y in (anchors[r] for r in ("H1","H2","H3")):
     assert not hits(body,(x,y,28),(x,y,47))
     assert hits(body,(x+3,y,28),(x+3,y,47))
@@ -597,13 +603,18 @@ for i in range(16):
 for x,y in carrier["pads"]["J6"]+carrier["pads"]["J7"]:
     clear_stack("mic individual protruding solder/pin",x,y,.95,.95,mic_board+2.5,.9)
 tx,ty=anchors["J10"]
-clear_stack("C8465 battery terminal and joining lug",tx+.5,ty-2.84,5.0,5.38,14.07,1.5)
-for y in (ty,ty-5.08):
-    # The 7 mm stripped end goes into the terminal, not into the space
-    # outside it. Check the last straight portion of the flexible lead.
+clear_stack("short KF350 terminal",tx+1.75,ty+.05,3.95,3.45,8.8,1.5)
+for x in (tx,tx+3.5):
+    # Check the final 3 mm of flexible lead before the front-facing entry.
     for solid,dz in ((body,0),(lid,lz(0))):
-        clear_box(solid,(tx-8.5,y-1.0,35+dz),(tx-4.5,y+1.0,36.8+dz),"left-hand terminal wire entry")
-clear_stack("TF+socket",anchors["J4"][0]+7.75,anchors["J4"][1]+6.35,9.25,9.25,13,1.2)
+        clear_box(solid,(x-1,ty-6.4,33.6+dz),(x+1,ty-3.4,35.6+dz),"front-facing terminal wire entry")
+tf_x,tf_y=anchors["J4"][0]-6.35,anchors["J4"][1]+7.75
+clear_stack("TF+socket",tf_x,tf_y,9.25,9.25,13,1.2)
+hx,hy=anchors["H2"]
+# The card slot can overhang the screw in plan; its lower face must clear the head.
+clear_box(body,(hx-2.5,hy-2.5,29.32),(hx+2.5,hy+2.5,pcb_top+2.5),"rear PCB screw head above the new column")
+assert pcb_top+2.5<pcb_top+socket_max+2.55-2, "TF lip above the rear screw head"
+clear_box(body,(tf_x-6,tf_y+9,37),(tf_x+6,tf_y+28,44),"rear-facing TF card removal with lid off")
 # Lowest face of the speaker behind the shoulder, not merely the plastic roof.
 seat_hits=hits(lid,(sx-14.4,sy,0),(sx-14.4,sy,60))
 actual_seat=assembled_lid_z(seat_hits[0]*60)

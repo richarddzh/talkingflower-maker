@@ -22,7 +22,8 @@ def export(part, target, *args):
 
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--piece", choices=("body", "lid", "horn"), help="Only refresh this printable part and the previews")
+parser.add_argument("--piece", action="append", choices=("body", "lid", "horn"),
+                    help="Refresh only this printable part and the previews; repeat for multiple parts")
 parser.add_argument("--guide-only", action="store_true", help="Render just the assembly guide views (no mesh export)")
 parser.add_argument("--previews-only", action="store_true", help="Refresh all views without rewriting any print files")
 args=parser.parse_args()
@@ -55,5 +56,5 @@ views=[("assembly","assembly","65,0,22"), ("front","assembly","79,0,0"),
                            ("exploded","exploded","67,0,36"), *guide_views]
 with ThreadPoolExecutor(max_workers=3) as pool:
     if not (args.guide_only or args.previews_only):
-        list(pool.map(print_piece,[args.piece] if args.piece else ("body","lid","horn")))
+        list(pool.map(print_piece,args.piece or ("body","lid","horn")))
     list(pool.map(lambda v:render(*v), guide_views if args.guide_only else views))

@@ -14,7 +14,7 @@ import pcbnew as k
 from mechanical import geometry, point
 from pin_guide import write as write_pin_guide
 from profile_geometry import MODULE
-from generate import REVISION
+from generate import LEGENDS, REVISION
 
 root = Path(__file__).resolve().parent
 pcb = root / "flower.kicad_pcb"
@@ -48,19 +48,19 @@ def header(ref,x,y,dx,dy,*nets):
         assert abs(p-complex(x+i*dx,y+i*dy))<.002,(ref,i+1,p)
 
 
-header("J1",-28.12,2.20,0,2.54,"5V","GND","3V3","KEY","TF_CS","","TF_CLK","BCLK","WS")
-header("J2",-12.88,2.20,0,2.54,"TF_MOSI","TF_MISO","","","","","","MIC_SD","AMP_DIN")
-header("J3",25.5,6.12,0,-2.54,"WS","BCLK","AMP_DIN","","","GND","5V")
-header("J4",-13,-6.15,0,-2.54,"3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND")
+header("J1",-28.22,-2.3,0,2.54,"5V","GND","3V3","KEY","TF_CS","","TF_CLK","BCLK","WS")
+header("J2",-12.98,-2.3,0,2.54,"TF_MOSI","TF_MISO","","","","","","MIC_SD","AMP_DIN")
+header("J3",26.3,6.12,0,-2.54,"WS","BCLK","AMP_DIN","5V","5V","GND","5V")
+header("J4",4.6,6.6,-2.54,0,"3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND")
 header("J6",27.5,15.46,0,2.54,"BCLK","WS","GND")
 header("J7",19.88,15.46,0,2.54,"MIC_SD","3V3","GND")
 top=[t for t in board.GetDrawings() if isinstance(t,k.PCB_TEXT) and t.GetLayer()==k.F_SilkS]
-for ref,legend in [("J1","5V GND 3V3 IO0 IO1 IO2 IO3 IO4 IO5"),("J2","IO21 IO20 IO19 IO18 IO10 IO9 IO8 IO7 IO6"),
-                   ("J3","LRC BCLK DIN GAIN SD GND VIN"),("J4","3V3 CS MOSI CLK MISO GND"),
-                   ("J6","SCK WS L/R"),("J7","SD VDD GND")]:
-    for i,name in enumerate(legend.split(),1):
+for ref,(legend,_) in LEGENDS.items():
+    for i,name in enumerate(legend,1):
         p=point(parts[ref].FindPadByNumber(str(i)).GetPosition())
-        assert any(t.GetText()==name and abs(point(t.GetPosition())-p)<6 for t in top),(ref,i,name)
+        deltas=(point(t.GetPosition())-p for t in top if t.GetText()==name)
+        assert any(abs(d.real)<(1 if ref=="J4" else 7)
+                   and abs(d.imag)<(7 if ref=="J4" else 1) for d in deltas),(ref,i,name)
 check("SW1","GND","KEY")
 mechanical_log=StringIO()
 with redirect_stdout(mechanical_log):
@@ -75,9 +75,9 @@ with redirect_stdout(mechanical_log):
         print(f"{n}: trace copper sum {sum(lengths):.2f} mm (F/B {lengths[0]:.2f}/{lengths[1]:.2f}); "
               f"vias {sum(isinstance(t,k.PCB_VIA) for t in tracks)}; excludes pad/via barrels and module PCB.")
 print(mechanical_log.getvalue(),end="")
-header("J10",-23.8,-16,0,5.08,"5V","GND")
-assert parts["J10"].GetFPIDAsString() == "Flower:WJ500V_5.08_2P"
-assert all(p.GetDrillSize() == k.VECTOR2I(k.FromMM(1.5),k.FromMM(1.5))
+header("J10",-13.3,24,3.5,0,"5V","GND")
+assert parts["J10"].GetFPIDAsString() == "Flower:KF350_3.5_2P"
+assert all(p.GetDrillSize() == k.VECTOR2I(k.FromMM(1),k.FromMM(1))
            for p in parts["J10"].Pads())
 assert all("PinSocket" in f.GetFPIDAsString() for r,f in parts.items() if r.startswith("J") and r!="J10")
 for ref in ("H1","H2","H3"):

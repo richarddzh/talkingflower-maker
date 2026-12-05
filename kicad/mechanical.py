@@ -2,7 +2,7 @@
 import math
 
 import pcbnew as k
-from profile_geometry import H3, MODULE, POSTS, REAR, STEP_RADIUS, STEP_X, STEP_Y, SW1_Y, passive_profile
+from profile_geometry import H2, H3, MODULE, POSTS, REAR, STEP_RADIUS, STEP_X, STEP_Y, SW1_Y, passive_profile
 
 
 def point(v):
@@ -54,8 +54,8 @@ def geometry(board, overlay=False):
     chain=profile.COutline(0)
     vertices=[point(chain.CPoint(i)) for i in range(chain.PointCount())]
     area=abs(sum((a.conjugate()*b).imag for a,b in zip(vertices,vertices[1:]+vertices[:1])))/2
-    assert area<2900, "Excess board area at the trimmed rear"
-    for ref,p in {"H1":-20+6j,"H2":5.2-21.85j,"H3":complex(*H3),"SW1":complex(2.2,SW1_Y),
+    assert area<2670 and abs(min(p.imag for p in vertices)-REAR)<.002, "Rear edge must be flat with no mounting tab"
+    for ref,p in {"H1":-20+6j,"H2":complex(*H2),"H3":complex(*H3),"SW1":complex(2.2,SW1_Y),
                   "J6":27.5+15.46j,"J7":19.88+15.46j}.items():
         assert abs(at(ref)-p)<.002,ref
         if ref.startswith("H"):
@@ -72,22 +72,25 @@ def geometry(board, overlay=False):
     assert p.imag<=center.imag or p.real>=center.real or abs(p-center)<r-.05
 
     mic=(pad("J6",2)+pad("J7",2))/2
-    terminal=fp["J10"].GetBoundingBox(False,False)
-    t0,t1=point(terminal.GetOrigin()),point(terminal.GetEnd())
+    terminal=(pad("J10",1)+pad("J10",2))/2
+    tf=(pad("J4",1)+pad("J4",6))/2
     parts={
         "C3":rect(pad("J1",1)+complex(7.62,10.16),18,23.5),
         "amp":rect((pad("J3",1)+pad("J3",7))/2-7.5,20,18.5),
-        "TF":rect((pad("J4",1)+pad("J4",6))/2+7.75,18.5,18.5),
-        "TF lip":rect((pad("J4",1)+pad("J4",6))/2+12.25,16,14.5),
+        "TF":rect(tf-7.75j,18.5,18.5),
+        "TF lip":rect(tf-12.25j,14.5,16),
         "key":rect(at("SW1"),18.3,18.3),
         "mic":rect(mic,16,16),
-        "J10":(t0.real,t0.imag,t1.real,t1.imag),
+        "J10":rect(terminal-.05j,7.9,6.9),
     }
     for name,box in parts.items():
         assert gap(MODULE,box)>.5, f"power module/{name}"
     for ref,others in (("TF",("J10","amp","C3","key")),("TF lip",("amp","C3")),("J10",("C3","key"))):
         for other in others:
             assert gap(parts[ref],parts[other])>.5, f"{ref}/{other}"
+    c3=parts["C3"]
+    plug=rect(complex((c3[0]+c3[2])/2,c3[1]-6),10,12)
+    assert gap(plug,parts["J10"])>.5 and gap(plug,parts["TF"])>.5, "Native plug insertion path"
     if overlay:
         def vec(z):
             return k.VECTOR2I(k.FromMM(100+z.real),k.FromMM(100+z.imag))
@@ -103,7 +106,7 @@ def geometry(board, overlay=False):
                 s.SetWidth(k.FromMM(.12))
                 board.Add(s)
 
-        for box in (*parts.values(),rect(-22j,30.2,20.2),MODULE):
+        for box in (*parts.values(),rect(-22j,30.2,20.2),MODULE,plug):
             draw_box(box)
         for center,radius in [(p,3.65) for p in POSTS]+[(mic,8)]:
             s=k.PCB_SHAPE(board)
@@ -116,7 +119,8 @@ def geometry(board, overlay=False):
     else:
         width=max(p.real for p in vertices)-min(p.real for p in vertices)
         height=max(p.imag for p in vertices)-min(p.imag for p in vertices)
-        print(f"Centred on fixed case, +Y down on board, +Y rear in case. Flat rear y={REAR:g} mm except at H2.")
+        print(f"Centred on case, +Y down on board, +Y rear in case. Flat rear y={REAR:g} mm; no mounting tab.")
         print(f"Routed outline: {width:.2f} x {height:.2f} mm; area {area:.0f} mm² before drills.")
         print(f"13 x 17 mm clear rectangle: x={x}..{X}, board y={y}..{Y}; open right; inside radius {r:g} mm.")
+        print(f"H2 centre to routed edge: {outline_clearance(at('H2'),vertices):.2f} mm.")
         print("; ".join(f"{ref} ({at(ref).real:.2f},{at(ref).imag:.2f})" for ref in ("H1","H2","H3","SW1","J6","J7","J4","J10")))

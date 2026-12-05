@@ -3,5 +3,5 @@ PM254-1-09-Z-8.5 1x9 socket,"J1,J2",Flower:PinSocket_1x09_P2.54mm_Vertical_Close
 PM254-1-07-Z-8.5 1x7 socket,J3,Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical,C2897370
 PM254-1-06-Z-8.5 1x6 socket,J4,Flower:PinSocket_1x06_P2.54mm_Vertical_CloseFit,C2897369
 PM254-1-03-Z-8.5 1x3 socket,"J6,J7",Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical,C2897366
-WJ500V-5.08-2P,J10,Flower:WJ500V_5.08_2P,C8465
+KF350-3.5-2P,J10,Flower:KF350_3.5_2P,C474892
 28115181DM linear PCB-mount switch,SW1,Flower:SW_SAMZO_28115181DM,C47121944

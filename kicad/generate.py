@@ -8,30 +8,30 @@ from pathlib import Path
 
 import pcbnew as k
 from mechanical import geometry
-from profile_geometry import H3, SW1_Y, passive_profile, passive_routable
+from profile_geometry import H2, H3, SW1_Y, passive_profile, passive_routable
 
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\footprints"))
 BOARD = HERE / "flower.kicad_pcb"
 REVISION = "Low-cost PCB"
-HOLES = [(-20, 6), (5.2, -21.85), H3]
-RF = (-26.12, 19.4, -14.92, 40)
+HOLES = [(-20, 6), H2, H3]
+RF = (-26.22, 14.9, -15.02, 40)
 LAYERS = (k.F_Cu, k.B_Cu)
 SOCKETS = {
-    "J1": (-28.12, 2.20, 0, "ESP32-C3 left", ("5V", "GND", "3V3", "KEY", "TF_CS", "", "TF_CLK", "BCLK", "WS")),
-    "J2": (-12.88, 2.20, 0, "ESP32-C3 right", ("TF_MOSI", "TF_MISO", "", "", "", "", "", "MIC_SD", "AMP_DIN")),
-    "J3": (25.5, 6.12, 180, "MAX98357A", ("WS", "BCLK", "AMP_DIN", "", "", "GND", "5V")),
-    "J4": (-13, -6.15, 180, "V474 microSD", ("3V3", "TF_CS", "TF_MOSI", "TF_CLK", "TF_MISO", "GND")),
+    "J1": (-28.22, -2.3, 0, "ESP32-C3 left", ("5V", "GND", "3V3", "KEY", "TF_CS", "", "TF_CLK", "BCLK", "WS")),
+    "J2": (-12.98, -2.3, 0, "ESP32-C3 right", ("TF_MOSI", "TF_MISO", "", "", "", "", "", "MIC_SD", "AMP_DIN")),
+    "J3": (26.3, 6.12, 180, "MAX98357A", ("WS", "BCLK", "AMP_DIN", "5V", "5V", "GND", "5V")),
+    "J4": (4.6, 6.6, 270, "V474 microSD", ("3V3", "TF_CS", "TF_MOSI", "TF_CLK", "TF_MISO", "GND")),
     "J6": (27.5, 15.46, 0, "INMP441 SCK / WS / L/R", ("BCLK", "WS", "GND")),
     "J7": (19.88, 15.46, 0, "INMP441 SD / VDD / GND", ("MIC_SD", "3V3", "GND")),
 }
 LEGENDS = {
-    "J1": ("5V GND 3V3 IO0 IO1 IO2 IO3 IO4 IO5", (1, -1)),
-    "J2": ("IO21 IO20 IO19 IO18 IO10 IO9 IO8 IO7 IO6", (-1, 1)),
-    "J3": ("LRC BCLK DIN GAIN SD GND VIN", (1, -1)),
-    "J4": ("3V3 CS MOSI CLK MISO GND", (1, -1)),
-    "J6": ("SCK WS L/R", (1, -1)),
-    "J7": ("SD VDD GND", (-1, 1)),
+    "J1": (("5V IN","GND","3V3","IO0","IO1","IO2","IO3","IO4","IO5"), (1, -1)),
+    "J2": (("IO21","IO20","IO19","IO18","IO10","IO9","IO8","IO7","IO6"), (-1, 1)),
+    "J3": (("LRC IO5","BCLK IO4","DIN IO6","GAIN 5V","SD 5V","GND","VIN 5V"), (-1, 1)),
+    "J4": (("3V3","CS IO1","MOSI IO21","CLK IO3","MISO IO20","GND"), (1, -1)),
+    "J6": (("IO4","IO5","GND"), (-1, 1)),
+    "J7": (("IO7","3V3","GND"), (-1, 1)),
 }
 mm = k.FromMM
 
@@ -140,23 +140,35 @@ def build():
             lib = "Flower"
         part(ref, lib, name, value, x, y, angle, pins)
     part("SW1", "Flower", "SW_SAMZO_28115181DM", "SAMZO single MX-style key", 2.2, SW1_Y, 0, ("GND", "KEY"))
-    part("J10", "Flower", "WJ500V_5.08_2P", "WJ500V-5.08-2P / 5V GND", -23.8, -16, 270, ("5V", "GND"))
+    part("J10", "Flower", "KF350_3.5_2P", "KF350-3.5-2P / 5V GND", -13.3, 24.0, 0, ("5V", "GND"))
     for label, x, y in (("J3 MAX98357A",16.5,2.4),
-                        ("TF CARD >",-4.8,-19.5),
+                        ("TF CARD",-1.9,-5.7),
                         ("INMP441",24.2,24),("J6",27.5,11.9),("J7",19.88,11.9),
-                        ("J10 +5V",-24,-19.65),("GND",-24,-6.8),("SW1 MX KEY",3,11.05)):
+                        ("+5V",-13.3,19.65),("GND",-9.65,19.65),("J10",-11.55,28.25),("SW1 MX KEY",5,11.05)):
         add_text(b, label, x, y)
-    obstacles = [f.GetBoundingBox(False, False) for f in footprints.values()]
+    obstacles = []
+    for ref,f in footprints.items():
+        if ref.startswith("H"):
+            p=f.GetPosition()
+            obstacles.append(k.BOX2I(k.VECTOR2I(p.x-mm(2.55),p.y-mm(2.55)),k.VECTOR2I(mm(5.1),mm(5.1))))
+        else:
+            obstacles.append(f.GetBoundingBox(False, False))
     obstacles += [t.GetBoundingBox() for t in b.GetDrawings() if t.GetLayer() == k.F_SilkS]
     for ref in ("J6", "J7", "J3", "J4", "J1", "J2"):
         labels, sides = LEGENDS[ref]
-        for i, label in enumerate(labels.split(), 1):
+        for i, label in enumerate(labels, 1):
             x, y = xy(footprints[ref].FindPadByNumber(str(i)).GetPosition())
             t = add_text(b, label, x, y)
-            for angle, dy, gap, sign in ((a,d,g,s) for a in (0,90) for d in (0,-.55,.55,-.85,.85)
-                                         for g in (1.85,2.1,2.4,2.8,3.2,3.7) for s in sides):
+            horizontal_row = ref == "J4"
+            for angle, delta, gap, sign in ((a,d,g,s) for a in ((90,0) if horizontal_row else (0,90))
+                                         for d in (0,-.55,.55,-.85,.85)
+                                         for g in (1.55,1.7,1.85,2.1,2.4,2.8,3.2,3.7) for s in sides):
                 t.SetTextAngle(k.EDA_ANGLE(angle, k.DEGREES_T))
-                t.SetPosition(pos(x+sign*(gap+t.GetBoundingBox().GetWidth()/2e6), y+dy))
+                box = t.GetBoundingBox()
+                if horizontal_row:
+                    t.SetPosition(pos(x+delta,y-sign*(gap+box.GetHeight()/2e6)))
+                else:
+                    t.SetPosition(pos(x+sign*(gap+box.GetWidth()/2e6),y+delta))
                 box = t.GetBoundingBox()
                 box.Inflate(mm(.14))
                 if any(box.Intersects(other) for other in obstacles) or not all(
@@ -171,7 +183,16 @@ def build():
 
     route(b, footprints, nets)
     geometry(b, overlay=True)
-    zone([(-40,-40),(40,-40),(40,40),(-40,40)], k.B_Cu)
+    # Tie the two return paths around the crossed TF and audio traces.
+    for x,y in ((-14.5,4),(-7.5,14.5)):
+        via = k.PCB_VIA(b)
+        via.SetPosition(pos(x,y))
+        via.SetWidth(mm(.75))
+        via.SetDrill(mm(.35))
+        via.SetNet(nets["GND"])
+        b.Add(via)
+    for layer in LAYERS:
+        zone([(-40,-40),(40,-40),(40,40),(-40,40)], layer)
     k.ZONE_FILLER(b).Fill(b.Zones())
     k.SaveBoard(str(BOARD), b)
     libs = sorted({str(f.GetFPID().GetLibNickname()) for f in footprints.values()})
@@ -281,8 +302,8 @@ def route(board, footprints, nets):
                 for i in range(samples+1):
                     mark(layer,cells(x+(X-x)*i/samples,y+(Y-y)*i/samples,width/2+.42),name)
 
-    for name,width in (("5V",.9),("3V3",.55),("TF_MOSI",.25),("TF_MISO",.25),("TF_CLK",.25),
-                       ("TF_CS",.25),("BCLK",.25),("WS",.25),("AMP_DIN",.25),("MIC_SD",.25),("KEY",.25)):
+    for name,width in (("5V",.9),("WS",.25),("BCLK",.25),("3V3",.55),("TF_MOSI",.25),
+                       ("TF_MISO",.25),("TF_CLK",.25),("TF_CS",.25),("AMP_DIN",.25),("MIC_SD",.25),("KEY",.25)):
         remaining = pads[name][:]
         connected = [remaining.pop()]
         while remaining:

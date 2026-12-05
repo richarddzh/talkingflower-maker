@@ -33,7 +33,7 @@ holes=[for(p=board_holes) on_board(p)];
 key=pcb_SW1;
 mic=(pads_J6[1]+pads_J7[1])/2;
 c3_at=pads_J1[0]+[7.62,-10.16];
-tf_at=(pads_J4[0]+pads_J4[5])/2+[7.75,0];
+tf_at=(pads_J4[0]+pads_J4[5])/2+[0,7.75];
 speaker_at=[0,22];
 voice=[2.5,23.5];
 horn_yaw=0;
@@ -275,6 +275,13 @@ module shared_hood(){
         at(hood_center,hood_top-eps) rounded(hood_size.x-2*bevel,hood_size.y-2*bevel,3.5-bevel,eps);
     }
 }
+module speaker_seat_stock(){
+    at(speaker_at,seat-1.6) rounded(34.4,24.4,2,1.6+eps);
+    hull(){
+        at(speaker_at,seat-eps) rounded(34.4,24.4,2,eps);
+        at(voice,horn_mount-eps) cylinder(r=11.6,h=amp_port_roof-horn_mount+2*eps);
+    }
+}
 module face(){
     difference(){
         union(){
@@ -287,17 +294,18 @@ module face(){
             }
             for(i=lid_indices) lid_insert(i);
             shared_hood();
-            at(speaker_at,seat-3) rounded(34.4,24.4,2,3+eps);
         }
-        at(amp_port,-eps) rounded(10.2,12.6,1.4,amp_port_roof+eps);
-        at(speaker_at,-eps) {
-            w=speaker.x+2*speaker_gap; h=speaker.y+2*speaker_gap;
-            // Clear the complete insertion path, including the underside of
-            // the neighbouring key dish, not only the part above the flat lid.
-            translate([0,0,-4]) rounded(w,h,1,4+seat+2*eps);
-            hull(){translate([0,0,-4]) rounded(w+1.6,h+1.6,1.4,eps); translate([0,0,1.2]) rounded(w,h,1,eps);}
+        // A single cavity under the hood leaves only the sealed acoustic
+        // transition and a shallow speaker rim attached to the roof.
+        difference(){
+            at(hood_center+[0,.35],joint-eps)
+                rounded(hood_size.x-2*panel,hood_size.y-2*panel,1.1,amp_port_roof-joint+eps);
+            speaker_seat_stock();
         }
+        at(speaker_at,seat-1.6-eps)
+            rounded(speaker.x+2*speaker_gap,speaker.y+2*speaker_gap,1,1.6+2*eps);
         speaker_plenum();
+        at(tf_at+[0,-9.25],pcb_top-rim-eps) rounded(19.2,1.8,.4,14.4+eps);
         socket_d=horn_od*horn_scale+.6;
         at(voice,horn_mount-eps) cylinder(d=17*horn_scale,h=2.4*horn_scale);
         at(voice,horn_mount) cylinder(d=socket_d,h=horn_spigot*horn_scale+.1);
@@ -414,8 +422,8 @@ module electronics(){
     color([.67,.24,.21]) at(c3_at+[0,-10.65],11.7) rounded(7,1.9,.2,1.8);
     color(pale) at(amp_port,11.7) rounded(5.5,6.6,.6,6.2);
     // The V474 pins project from its metal-slot side: white pin labels face up.
-    color([.65,.65,.62]) at(tf_at+[4.5,0],9.2) cube([16,14.5,1.8],center=true);
-    color(pale) at(tf_at+[-2,0],11.72) linear_extrude(.12) text("V474",size=1.6);
+    color([.65,.65,.62]) at(tf_at+[0,4.5],9.2) cube([14.5,16,1.8],center=true);
+    color(pale) at(tf_at+[0,-2],11.72) linear_extrude(.12) text("V474",size=1.6,halign="center");
     color([.18,.31,.35]) at(mic,10.1) difference(){
         cylinder(d=14,h=1);
         cylinder(d=1.3,h=1.1);
@@ -423,29 +431,28 @@ module electronics(){
     for(p=concat(pads_J6,pads_J7))
         color([.65,.67,.67]) at(p,11.1) cylinder(d1=1.6,d2=.5,h=2.5);
     color(dark) at(key,1.6) rounded(15.6,15.6,1,11.5);
-    // Rotation follows the PCB: the two inlets face the left-hand wire slot.
-    at(pcb_J10,1.6) rotate([0,0,90]) translate([-2.84,-.5,0]){
+    // The short terminal's row is horizontal; wire entries face the front.
+    at(pcb_J10,1.6) translate([1.75,0,0]){
         color([.12,.45,.24]) difference(){
-            rounded(10.76,10,.3,14.07);
-            for(x=[-2.24,2.84]){
-                translate([x,1,12.67]) cylinder(d=3.5,h=1.5);
-                translate([x,5.1,4.7]) rotate([90,0,0]) cylinder(d=3,h=4);
+            rounded(7,6.9,.3,8.8);
+            for(x=[-1.75,1.75]){
+                translate([x,0,7.4]) cylinder(d=2.6,h=1.5);
+                translate([x,-3.6,3.7]) rotate([-90,0,0]) cylinder(d=2.6,h=4);
             }
         }
-        for(x=[-2.24,2.84]) color([.66,.68,.67]) translate([x,1,12.77]) difference(){
-            cylinder(d=3,h=.65);
-            translate([-2,-.25,.25]) cube([4,.5,.5]);
+        for(x=[-1.75,1.75]) color([.66,.68,.67]) translate([x,0,7.5]) difference(){
+            cylinder(d=2.5,h=.6);
+            translate([-1.4,-.2,.25]) cube([2.8,.4,.5]);
         }
     }
 }
 module harness(){
     for(i=[0:1]) {
-        terminal_y=pcb_J10.y-5.08*i;
+        terminal_x=pcb_J10.x+3.5*i;
         // Only the external module's regulated output to J10 is shown.
-        pts=[[19-i,24+i,pcb_z+3],[11,29+i,pcb_z+3],[0,33+i,pcb_z+4],
-             [-14,32+i,pcb_z+5],[-25,27+i,pcb_z+5],[-32,20+i,pcb_z+6.3],
-             [-33.8-i*.7,terminal_y-2.5,pcb_z+6.3],
-             [-31.3-i*.5,terminal_y,pcb_z+6.3],[pcb_J10.x-4.45,terminal_y,pcb_z+6.3]];
+        pts=[[19-i,24+i,pcb_z+3],[27+i,13+i,pcb_z+3],[32+i,-2,pcb_z+4],
+             [25+i,-24,pcb_z+4],[11,-31-i,pcb_z+4],[-5,-32-i,pcb_z+5.3],
+             [terminal_x,-31,pcb_z+5.3],[terminal_x,pcb_J10.y-3.45,pcb_z+5.3]];
         color(i?dark:[.8,.12,.08]) for(j=[1:len(pts)-1]) hull(){
             translate(pts[j-1]) sphere(d=1.4,$fn=14);
             translate(pts[j]) sphere(d=1.4,$fn=14);
@@ -468,7 +475,7 @@ module assembly(gap=0){
 module sound_half(){intersection(){children(); translate([-90,-80,-10]) cube([voice.x+90,160,210]);}}
 module usb_example(){
     // Schematic cable preview only; mated plug and bend radius require trial fit.
-    pts=[[c3_at.x,c3_at.y+13,45.55],[c3_at.x,12,45.55],[-19,27,42],
+    pts=[[c3_at.x,c3_at.y+13,45.55],[c3_at.x,18,45.55],[-19,27,42],
          [-8,34,40],[-5,37,38.8],[-4.5,38.35,38.1],[1,38.35,33.2],
          [4,39,usb_z],[5,42,usb_z],[5,55,usb_z]];
     color(dark) for(i=[1:len(pts)-1]) hull(){

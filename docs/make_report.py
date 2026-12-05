@@ -17,7 +17,7 @@ photos = [
     ("models/renders/side.png","03","侧面轮廓","电池盒不再占用圆柱舱高度。脚以上侧壁 28.1 mm，含脚、不含盖板为 47.6 mm。"),
     ("models/renders/rear.png","04","电池仓","电池盒滑盖从正后方退出；软数据线从同侧上方的原开口引出。"),
     ("models/renders/exploded.png","05","装配顺序","从下到上是电池盒、基座、载板及单键、扬声器、前盖、号筒。商品模块为尺寸示意。"),
-    ("models/renders/wiring.png","06","J10 进线","红黑线示意端子方向。实际电池先接外部稳压模块，不得直接接 J10。"),
+    ("models/renders/wiring.png","06","矮端子从前进线","左正右地。电池先接外部稳压模块，不得直接接 J10。"),
     ("models/renders/soundpath.png","07","打开的声道","深色为扬声器包络。硬边框胶粘，振膜朝 27 × 17 mm 开窗，经 Ø17 喉口通往中空花冠。剖切仅用于展示。"),
     ("kicad/renders/top.png","08","载板元件面","只有排母、机械轴、J10 三类焊位，右后方为电源模块避让缺口。"),
     ("kicad/renders/bottom.png","09","载板焊点面","只有铜、丝印、过孔和通孔焊点，没有元件。引脚名称和 GPIO 按焊盘对位。"),
@@ -25,7 +25,7 @@ photos = [
 ]
 piece_views = {
     "底座":[("body-inside","开口朝上","三根矮柱固定 PCB，壳壁内侧留出上盖长柱的直落空间。"),("body-bottom","翻面看电池仓","电池盒纵向粘贴，滑动盖可以向正后方平推到底。"),("body-side","侧看桌面支撑","电池舱下裙圆滑内收，四角保留壁厚，后方不挡滑盖。")],
-    "前盖":[("lid-outer","正面","只有按键下沉；喇叭与白色插座共用一个规则圆角矩形凸台。"),("lid-inner","翻面看胶位","31.6 × 21.6 mm 凹位装薄喇叭，发声面向上；仅左右两处盲孔装合盖螺母。"),("lid-edge","侧面","外裙下包 7.6 mm，经过 USB 上方仍连续，不带细长吊耳。")],
+    "前盖":[("lid-outer","正面","喇叭和功放插座共用一个凸台。"),("lid-inner","连通空腔与浅胶槽","喇叭发声面朝上，31.6 × 21.6 mm 胶槽只包 1.6 mm 深；插座与线束在下面的连通空腔内布置。"),("lid-edge","侧面","外裙下包 7.6 mm，经过 USB 上方仍连续，不带细长吊耳。")],
     "号筒":[("horn-mouth","正对花冠","浅六瓣开口朝听者。"),("horn-profile","侧面看弯道","细颈很短，声道由底部快速展开。"),("horn-throat","根部蝴蝶结","宽圆叶片与号筒一体打印，不侵入声道；Ø15.14 mm 小端进定位圈，只在外圈点胶。")],
 }
 
@@ -129,7 +129,7 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "sections":"".join(photo((f"models/renders/{v}-section.svg",n,title,caption))
                              for v,n,title,caption in [("acoustic","A–A","声路截面：后方喇叭与偏心短喉",f"名义胶肩 Z{SEAT:.2f}、号筒安装面 Z{MOUNT:.2f}；喉口向右后微偏仍在声窗上方。塑料与花筒轮廓来自导出网格。"),
                                  ("key","B–B","按键截面：低键沿，常规可更换帽","尺寸按已装配的普通 1u 键帽估算；图示松手及按到底的最坏组合。"),
-                                 ("service","C–C","服务截面：底部沉孔与后孔","底壳和盖板未改。后孔改走软线，载板不装 USB 元件。"),
+                                 ("service","C–C","服务截面：底部沉孔与后孔","下壳只移动一处内部螺母柱。后孔走软线，载板不装 USB 元件。"),
                                  ("skirt","D–D","外包裙边：整段较细的底壳","裙边内径 Ø81.00，底壳整段 Ø80.40，上盖外径 Ø83.40。")]),
                   "multiview":"".join(f'<h3>{part}</h3><div class="grid">'+
                           "".join(photo((f"models/renders/{v}.png",part,t,c)) for v,t,c in views)+"</div>"
@@ -138,7 +138,7 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "battery_view":photo(("models/renders/battery-service.png","维护","电池盖朝正后方完整退出","底座正面和两侧均不留退盖口。先松装电池盒，按实际滑动方向对准 USB，再粘固定背板。")),
                   "key_view":photo(("models/renders/key-service.png","行程","自备常规 1u 键帽：左松手、右触底","示意包络不是打印件。浅色是实际下沉盖面，图中按 10 mm 帽高、3 mm 啮合、4.3 mm 全行程显示。")),
                   "usb":photo(("models/renders/usb-service.png","USB","原生口与后孔走线","薄头软数据线直插微雪；先断开 J10。路径为示意，实际插头与弯曲半径需试配。")),
-                  "tf":photo(("assets/references/tf-v474-guide.svg","TF","只用一条排母 J4","左图按 V474 背面白字取向，右图为装板后朝向。方形焊盘始终为 3V3。")),
+                  "tf":photo(("assets/references/tf-v474-guide.svg","TF","横置读卡器，卡口朝后","右端方形焊盘为 3.3 V；左端为地。")),
                   "files":"".join(link(*p) for p in files),
                   "bom":bom_html,"bom_summary":bom_summary}.items():
     template=template.replace("{{"+tag+"}}",value)

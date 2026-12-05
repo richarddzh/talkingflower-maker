@@ -6,11 +6,9 @@ RADIUS=38.0
 POSTS=(complex(35.1,5.1),complex(-35.1,5.1))
 SIDE=29.9
 FRONT=28.9
-REAR=-20.8
-REAR_SCREW_LAND=-25.65
-RAMP_START=-4.5
-RAMP_END=1.5
+REAR=-16.5
 SW1_Y=20
+H2=(5.2,-12)
 H3=(14.4,11.5)
 BLEND=3.
 STEP_X=11.5
@@ -45,10 +43,10 @@ def fillet(prev,p,nxt,r):
 
 
 def passive_profile():
-    rear=[-SIDE+10j,complex(-SIDE,REAR),complex(RAMP_START,REAR),complex(RAMP_END,REAR_SCREW_LAND),
-          complex(STEP_X,REAR_SCREW_LAND),complex(STEP_X,STEP_Y),complex(SIDE,STEP_Y),SIDE+10j]
+    rear=[-SIDE+10j,complex(-SIDE,REAR),complex(STEP_X,REAR),
+          complex(STEP_X,STEP_Y),complex(SIDE,STEP_Y),SIDE+10j]
     rounds=[fillet(a,b,c,r) for (a,b,c),r in zip(zip(rear,rear[1:],rear[2:]),
-                                                (BLEND,3.,3.,2.,STEP_RADIUS,BLEND))]
+                                                (BLEND,2.,STEP_RADIUS,BLEND))]
     shapes=[rounds[0]]
     for curve in rounds[1:]:
         shapes += [(shapes[-1][-1],None,curve[0]),curve]
@@ -63,13 +61,12 @@ def passive_profile():
 
 
 def passive_routable(x,y,margin):
-    rear=REAR+(REAR_SCREW_LAND-REAR)*max(0,min(1,(x-margin-RAMP_START)/(RAMP_END-RAMP_START)))
-    if not (math.hypot(x,y)<=RADIUS-margin and abs(x)<=SIDE-margin and rear+margin<=y<=FRONT-margin):
+    if not (math.hypot(x,y)<=RADIUS-margin and abs(x)<=SIDE-margin and REAR+margin<=y<=FRONT-margin):
         return False
     if x>STEP_X-margin and y<STEP_Y+margin:
         return False
     for X,Y,r,side in ((-SIDE+BLEND,REAR+BLEND,BLEND,-1),
-                       (STEP_X-2,REAR_SCREW_LAND+2,2,1),
+                       (STEP_X-2,REAR+2,2,1),
                        (SIDE-BLEND,STEP_Y+BLEND,BLEND,1)):
         if side*(x-X)>0 and y<Y and math.hypot(x-X,y-Y)>r-margin:
             return False

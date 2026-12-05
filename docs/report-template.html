@@ -21,21 +21,21 @@ footer,code{overflow-wrap:anywhere}
 <body><main>
 <nav><b>TALKING FLOWER</b><a href="#sections">剖面</a><a href="#power">供电</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#files">文件</a></nav>
 <section class="twocol"><div><h1>掌上留声机 · 低成本电路板</h1>
-<p>已打印的盖板与下壳沿用，喇叭、按钮、麦克风和定位孔不动。花筒根部两侧叶片更大、更圆；原插脚与声道不变。</p>
-<p>读卡器和 5 V 端子下移，切平背部并去掉缺口右侧尖角；板框 59.80 × 54.55 mm，板材面积减少约 17%。</p>
+<p>上沿切平，板宽不变，板框缩到 59.80 × 45.40 mm。后固定孔和下壳螺母柱同步移位；按钮、喇叭、麦克风和下面两个固定孔不动。</p>
+<p>读卡器横放、卡口朝后；功放往右，矮端子横放于按钮左侧。ESP32 原生 USB 朝后，保留软线插头空间。盖板下面为连通空腔，喇叭仅保留 1.6 mm 浅胶槽。</p>
 <p>整机高 {{height}} mm · 双层 PCB · 零 SMT · 外接稳压 5 V</p>{{cam_status}}</div>{{hero}}</section>
 <section id="sections"><h2>剖面与尺寸</h2>
 <p>桌面 Z=0，载板元件面 Z=30.9，喇叭承肩 Z{{seat}}，花筒安装面 Z{{mount}}。塑料截面取自实际 STL，元件与导线为装配包络或示意。</p>
 <div class="grid">{{sections}}</div>{{footprint}}</section>
 <section id="power"><h2>供电与烧录</h2>
-<p>外部稳压 5 V 由 J10 直接送微雪与功放。微雪模块的 3V3 输出只供 TF 和麦克风。载板不稳压、不限流，也不做 USB 切换。</p>
+<p>外部稳压 5 V 由 J10 直接送微雪和功放；微雪模块的 3.3 V 输出只给读卡器和麦克风。载板不稳压、不限流，也不做 USB 切换。<a href="../kicad/README.md#供电与烧录">各模块的规格、电源脚与来源</a>。</p>
 <p class="alert"><b>接电脑前，从 J10 物理断开外部 5 V。</b>微雪原生 USB 的 VBUS 与模块的 5V 引脚同网。不要将原始电池接到 J10，也不要让两个电源并供。</p>
 <p>板图右上缺口保留完整 13 × 17 mm 平面给自备供电模块。用薄头软数据线直插微雪，从旧后孔引出；绕过孔内台阶，合盖前确认不夹线。</p>
 <div class="twocol">{{usb}}{{battery_view}}</div></section>
 <section><h2>整机与装配预览</h2><div class="grid">{{gallery}}</div></section>
-<section><h2>本轮只需打印花筒</h2><p>下壳和盖板无需重印。方键朝后，先无胶直插到底；不要让支撑或胶堵住声道。</p>{{multiview}}</section>
+<section><h2>新板配新版下壳与盖板</h2><p>花筒不变，方键朝后，先无胶试插；不要让支撑或胶堵住声道。</p>{{multiview}}</section>
 <section id="build"><h2>试装与首件</h2>
-<ol><li>按 100% 打印孔位图，先锁 H1–H3，再插排母模块。TF 卡座朝下且卡口向右，方脚为 3V3；麦克风孔朝盖板。</li>
+<ol><li>按 100% 打印孔位图，先锁 H1–H3，再插排母模块。读卡器金属卡座朝下、卡口朝后，右端方脚为 3.3 V；麦克风孔朝盖板。</li>
 <li>喇叭仍装原盖板，开孔面朝上；硬框点胶，差分输出两线都不接地。用自备键帽确认按到底仍可正常回弹。</li>
 <li>用冷压端头把外部模块稳压 5 V 接入 J10。先限流试通电，测 5 V、3.3 V，再逐项试读卡、按键、录音、低音量播放。</li>
 <li>量实物线头、检查弯线并单独试原生 USB 烧录。实际试配合格后才从底部锁盖。详见<a href="../firmware/bringup/README.md">固件首测</a>与<a href="../kicad/checks/electrical-audit.md">电路首件检查</a>。</li></ol>

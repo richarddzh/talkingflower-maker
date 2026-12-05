@@ -58,6 +58,7 @@ static void info(void)
     else printf("FLASH size: %s\n", esp_err_to_name(err));
     printf("ESP32-C3 native USB Serial/JTAG; KEY GPIO0 now %s\n",
            gpio_get_level(PIN_KEY) ? "released/high" : "pressed/low");
+    puts("Carrier: amplifier VIN/GAIN/SD tied to 5V; TF and microphone run from module 3V3.");
 }
 
 static void key_test(void)

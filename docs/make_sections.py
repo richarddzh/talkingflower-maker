@@ -354,8 +354,14 @@ def legend(sheet, x, y, parts, extras=()):
 
 def tf_position():
     pads=json.loads((MODELS.parent/"kicad/checks/case-interface.json").read_bytes())["pads"]["J4"]
-    return (pads[0][0]+pads[-1][0])/2+7.75,(pads[0][1]+pads[-1][1])/2
-PORT_XY = (11.95,1.55)
+    return (pads[0][0]+pads[-1][0])/2,(pads[0][1]+pads[-1][1])/2+7.75
+
+
+def amp_port_position():
+    pads=json.loads((MODELS.parent/"kicad/checks/case-interface.json").read_bytes())["pads"]["J3"]
+    return (pads[0][0]+pads[-1][0])/2-13.55,(pads[0][1]+pads[-1][1])/2+.05
+
+
 PORT_HALF_Y = 5.5
 COMMON_TOP = 50.7
 
@@ -363,7 +369,7 @@ COMMON_TOP = 50.7
 def acoustic(meshes):
     sx,sy = SPEAKER
     vx,vy = THROAT
-    amp_x,amp_y = PORT_XY
+    amp_x,amp_y = amp_port_position()
     centre = {k:m.section(0,vx) for k,m in meshes.items()}
     width_cut = {k:m.section(1,sy) for k,m in meshes.items()}
     amp_cut = {k:m.section(0,amp_x) for k,m in meshes.items()}
@@ -431,32 +437,34 @@ def acoustic(meshes):
     s.text(131, 796, "← 前方  −Y", 15, MUTED)
     s.text(511, 796, "+Y  后方 →", 15, MUTED, "end")
     v.scale_bar(266, 792)
-    s.panel(590,132,820,359,"02  /  扬声器、短声腔与读卡器",f"Y = {sy:+.2f}　沿 X–Z 横剖；出声面朝上，四周硬框承重。")
+    s.panel(590,132,820,359,"02  /  扬声器与浅胶槽",f"Y = {sy:+.2f}　沿 X–Z 横剖；出声面朝上，四周硬框承重。")
     v = View(s,5.25,905-sx*5.25,466+PCB*5.25)
     s.begin_clip((607,200,784,275))
     v.grid(-42,29,59,80)
     for part in ("body","lid","horn"):
         v.mesh(width_cut[part],part)
     draw_board(v,outlines,1,sy)
-    v.box(tf_x-9.25,PCB,tf_x+9.25,PCB+13,FIT,"#f7f0fa")
+    if abs(sy-tf_y)<=9.25:
+        v.box(tf_x-9.25,PCB,tf_x+9.25,PCB+13,FIT,"#f7f0fa")
     v.box(sx-15.1,back,sx+15.1,SEAT-.5,SPEC,"#fff4e3")
     for x in (sx-15.1,sx+13.5):
         v.box(x,SEAT-.5,x+1.6,SEAT,SPEC,SPEC,"")
     s.end_clip()
     s.text(*v.pt(sx,back+3.3),"扬声器  +Z",17,SPEC,"middle",700)
-    s.text(*v.pt(tf_x,PCB+5.4),"TF",17,FIT,"middle",700)
+    if abs(sy-tf_y)<=9.25:
+        s.text(*v.pt(tf_x,PCB+5.4),"TF",17,FIT,"middle",700)
     s.hdim(v.pt(sx-15.1,SEAT-.5),v.pt(sx+15.1,SEAT-.5),v.pt(0,MOUNT+6)[1],"30.2")
     s.vdim(v.pt(sx+15.1,back),v.pt(sx+15.1,SEAT-.5),1010,"7.2",side=1)
-    s.vdim(v.pt(tf_x-9.25,PCB),v.pt(tf_x-9.25,PCB+13),743,"13")
-    gap_x = v.pt(sx-13.5,back)[0]
-    s.arrow((gap_x,v.pt(0,back)[1]),(gap_x,v.pt(0,PCB+13)[1]),both=True,size=3)
-    s.call((gap_x,v.pt(0,(back+PCB+13)/2)[1]),(799,365),612,f"净空 {real_gap:.2f}")
+    if abs(sy-tf_y)<=9.25:
+        gap_x = v.pt(sx-13.5,back)[0]
+        s.arrow((gap_x,v.pt(0,back)[1]),(gap_x,v.pt(0,PCB+13)[1]),both=True,size=3)
+        s.call((gap_x,v.pt(0,(back+PCB+13)/2)[1]),(799,365),612,f"净空 {real_gap:.2f}")
     s.arrow(v.pt(sx,SEAT),v.pt(sx,MOUNT),SPEC)
     s.text(1100,282,"H2030Y07　图纸",18,SPEC,weight=700,halo=True)
     s.text(1100,313,"30±0.2 × 20±0.2 × 7±0.2",17,SPEC,halo=True)
     s.text(1100,343,f"承肩   Z {SEAT:.2f}（STL {shoulder:.2f}）",17,halo=True)
     s.text(1100,372,f"安装基准   Z {MOUNT:.2f}",17,halo=True)
-    s.text(1100,401,"仅在硬框点胶，胶层 ≤0.50。",16,halo=True)
+    s.text(1100,401,"1.6 mm 浅槽；硬框点胶 ≤0.50。",16,halo=True)
     s.text(1100,430,f"声腔轴向深 {MOUNT-SEAT:.2f}；不横向导声。",16,halo=True)
     s.panel(590,503,820,331,"03  /  共用凸台下的白色插座",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；紫色虚线为接受包络，不是内部实物。")
     v = View(s,5.15,860-amp_y*5.15,792+PCB*5.15)
@@ -580,7 +588,7 @@ def fastener_profile(meshes, mx, y):
 def service(meshes):
     s = Sheet("03","C—C　底装紧固、外裙与后置 USB","维修剖面   /   方位及各自切面见图",
               "左右两个底装短螺丝的轴线均沿 +Z；正前方不设安装柱。两个 X–Z 剖面显示盖底的塑料长柱及短螺杆。"
-              "右图为原走线口中线剖面。上盖与下壳未改，软线绕过原承口内沿。")
+              "右图为原走线口中线剖面。后方螺母柱移位不改变后孔，软线绕过原承口内沿。")
     s.panel(30,132,845,486,"01  /  L2、L3　侧边短直螺丝","两处均从底面垂直锁入；下图同一倍率，只改变剖切位置。")
     legend(s,50,222,(("body","底座"),("lid","前盖及长柱")), (("M2.5 × 8 外形包络",SPEC,"5 3"),))
     reaches = []

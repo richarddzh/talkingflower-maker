@@ -17,7 +17,7 @@ def write(board,parts,path):
     labels={
         "J1":"5V GND 3V3/OUT IO0/KEY IO1/CS IO2/NC IO3/CLK IO4/BCLK IO5/WS".split(),
         "J2":"IO21/MOSI IO20/MISO IO19/NC IO18/NC IO10/NC IO9/NC IO8/NC IO7/MIC IO6/DIN".split(),
-        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/NC SD/NC GND VIN/5V".split(),
+        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/5V SD/5V GND VIN/5V".split(),
         "J4":"3V3 CS/IO1 MOSI/IO21 CLK/IO3 MISO/IO20 GND".split(),
         "J6":"SCK/IO4 WS/IO5 L/R/GND".split(), "J7":"SD/IO7 VDD/3V3 GND".split()}
     text(24,40,"元件面俯视｜从 PCB 正面插接，不是背面镜像",26)
@@ -43,15 +43,15 @@ def write(board,parts,path):
             text(x+8,y+5,txt,12,"white")
         else: text(x,y,txt,16,"white","middle")
     text(35,525,"方形为 1 脚；板框、孔和轴心取自当前 .kicad_pcb。",14)
-    panel(472,62,668,340,"对照板图自上而下读取（不是按编号强行排序）")
+    panel(472,62,668,340,"读卡器从左到右，其余模块从上到下")
     for x,ref in [(492,"J4"),(654,"J3"),(830,"J7"),(992,"J6")]:
         text(x,121,ref+{"J3":"　功放","J4":"　TF","J6":"　麦右","J7":"　麦左"}[ref],18)
-        pads=sorted(parts[ref].Pads(),key=lambda p:p.GetPosition().y)
+        pads=sorted(parts[ref].Pads(),key=lambda p:p.GetPosition().x if ref=="J4" else p.GetPosition().y)
         for i,p in enumerate(pads):
             n=int(p.GetNumber())
             text(x,156+i*33,f"#{n}  {labels[ref][n-1]}",15)
     panel(472,418,668,134,"装配方向")
-    text(488,479,"TF 方脚为 3V3，卡口向右。J3 方脚在下方，为 LRC。")
+    text(488,479,"TF 右端方脚为 3V3，卡口朝板图上方。J3 下方方脚是 LRC。")
     text(488,515,"麦克风看焊点/声孔面；SCK 与 SD 朝板图上方。")
     panel(20,568,1120,147,"J1 / J2　微雪 ESP32-C3-Zero-M（先断开 J10 外部电源，再接原生 USB）")
     for i,ref in enumerate(("J1","J2")):

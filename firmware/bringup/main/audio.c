@@ -53,24 +53,24 @@ static void stop(audio_bus_t *b)
     audio_idle();
 }
 
-static esp_err_t start(audio_bus_t *b, bool capture)
+static esp_err_t start(audio_bus_t *b, bool capture, unsigned rate)
 {
     i2s_chan_config_t chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     chan.dma_desc_num = DMA_COUNT;
     chan.dma_frame_num = BLOCK;
     chan.auto_clear = true; // Underrun must produce silence, never repeat previous audio.
     i2s_std_config_t std = {
-        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(RATE),
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(rate),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
         .gpio_cfg = {
             .mclk = I2S_GPIO_UNUSED, .bclk = PIN_BCLK, .ws = PIN_WS,
-            .dout = PIN_AMP_DIN, .din = PIN_MIC_SD,
+            .dout = PIN_AMP_DIN, .din = capture ? PIN_MIC_SD : I2S_GPIO_UNUSED,
         },
     };
-    esp_err_t err = i2s_new_channel(&chan, &b->tx, &b->rx);
+    esp_err_t err = i2s_new_channel(&chan, &b->tx, capture ? &b->rx : NULL);
     if (err == ESP_OK) err = i2s_channel_init_std_mode(b->tx, &std);
-    if (err == ESP_OK) err = i2s_channel_init_std_mode(b->rx, &std);
-    if (err == ESP_OK) err = gpio_set_pull_mode(PIN_MIC_SD, GPIO_PULLDOWN_ONLY);
+    if (err == ESP_OK && capture) err = i2s_channel_init_std_mode(b->rx, &std);
+    if (err == ESP_OK && capture) err = gpio_set_pull_mode(PIN_MIC_SD, GPIO_PULLDOWN_ONLY);
     if (err == ESP_OK && capture) {
         err = i2s_channel_enable(b->rx);
         b->rx_on = err == ESP_OK;
@@ -106,7 +106,7 @@ void audio_measure(bool voice)
     printf("MIC: %s; TX silent; 0.32 s settling then 1 s recording\n",
            voice ? "SPEAK NOW" : "STAY QUIET");
     audio_bus_t b = {0};
-    esp_err_t err = start(&b, true);
+    esp_err_t err = start(&b, true, RATE);
     // INMP441 can require 2^18 BCLK edges after startup. Discard 327680 edges.
     for (int i = 0; err == ESP_OK && i < 40; ++i) err = transfer(b.rx, true);
     for (int i = 0; err == ESP_OK && i < RATE; i += BLOCK) {
@@ -164,7 +164,7 @@ bool audio_play(bool use_recording)
     if (peak < MAX_OUT) peak = MAX_OUT;
 
     audio_bus_t b = {0};
-    esp_err_t err = start(&b, false); // RX remains stopped throughout playback.
+    esp_err_t err = start(&b, false, RATE);
     if (err == ESP_OK) err = gpio_set_level(PIN_AMP_SD, 1);
     for (int i = 0; err == ESP_OK && i < total; i += BLOCK) {
         for (int j = 0; j < BLOCK; ++j) {
@@ -183,4 +183,48 @@ bool audio_play(bool use_recording)
     else printf("TX sent. Did you hear %s? Type 'heard' or 'notheard'.\n",
                 use_recording ? "your words" : "the short tone");
     return err == ESP_OK;
+}
+
+static audio_bus_t media_bus;
+
+bool audio_pcm_start(unsigned rate)
+{
+    if (rate < 8000 || rate > 48000 || media_bus.tx) return false;
+    esp_err_t err = start(&media_bus, false, rate);
+    if (err == ESP_OK) err = gpio_set_level(PIN_AMP_SD, 1);
+    if (err != ESP_OK) printf("MEDIA I2S start: %s\n", esp_err_to_name(err));
+    return err == ESP_OK;
+}
+
+bool audio_pcm_write(const int16_t *pcm, size_t frames, unsigned channels)
+{
+    while (frames) {
+        size_t n = frames < BLOCK ? frames : BLOCK;
+        for (size_t j = 0; j < n; ++j) {
+            // A quarter of full scale keeps headroom while being audible.
+            frame[j][0] = (int32_t)pcm[j * channels] * 16384;
+            frame[j][1] = (int32_t)pcm[j * channels + channels - 1] * 16384;
+        }
+        size_t bytes = 0, expected = n * sizeof(frame[0]);
+        esp_err_t err = i2s_channel_write(media_bus.tx, frame, expected, &bytes, 250);
+        if (err != ESP_OK || bytes != expected) {
+            printf("MEDIA I2S write: %s (%u/%u bytes)\n", esp_err_to_name(err), (unsigned)bytes, (unsigned)expected);
+            return false;
+        }
+        pcm += n * channels;
+        frames -= n;
+    }
+    return true;
+}
+
+bool audio_pcm_finish(bool drain)
+{
+    bool ok = true;
+    if (drain && media_bus.tx_on) {
+        memset(frame, 0, sizeof(frame));
+        for (int i = 0; ok && i <= DMA_COUNT; ++i) ok = transfer(media_bus.tx, false) == ESP_OK;
+    }
+    stop(&media_bus);
+    media_bus = (audio_bus_t){0};
+    return ok;
 }

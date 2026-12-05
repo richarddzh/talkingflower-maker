@@ -3,7 +3,7 @@ Routed outline: 59.80 x 40.25 mm; area 2376 mm² before drills.
 13 x 17 mm clear rectangle behind PCB: x=12.5..25.5, board y=-28.5..-11.5.
 H2 centre to routed edge: 4.50 mm.
 H1 (-20.00,6.00); H2 (5.20,-6.85); H3 (14.40,11.50); SW1 (2.20,20.00); J6 (27.50,15.46); J7 (19.88,15.46); J4 (4.60,6.60); J10 (-13.30,24.00)
-Prototype Low-cost PCB; saved Board SHA256: c8ac4d9eb46abb46f16459085a6dfc299f2a7319357f95c638f57586552f2fb8
+Prototype Low-cost PCB; saved Board SHA256: 8511b0efd7935cdc0a0daf98e96774f22df609a84b186e9341f4f36fddfd9a65
 Two copper layers; 0 SMT placements and 8 through-hole placements (41 soldered through pads).
 5V: trace copper sum 100.28 mm (F/B 100.28/0.00); vias 0; excludes pad/via barrels and module PCB.
 3V3: trace copper sum 62.55 mm (F/B 43.69/18.86); vias 2; excludes pad/via barrels and module PCB.

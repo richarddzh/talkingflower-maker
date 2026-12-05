@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 import pcbnew as k
+from cat_silkscreen import add_cats
 from mechanical import geometry
 from profile_geometry import H2, H3, SW1_Y, passive_profile, passive_routable
 
@@ -185,6 +186,7 @@ def build():
             else:
                 raise ValueError(f"No legend space for {ref}-{i} {label}")
 
+    add_cats(b)
     route(b, footprints, nets)
     geometry(b, overlay=True)
     # Tie the two return paths around the crossed TF and audio traces.

@@ -91,7 +91,7 @@ static void key_test(void)
 static void help(void)
 {
     puts("Commands: info | key | sdread | sdwrite | mic quiet | mic voice | gain 9 | gain 12 | tone | play | heard | notheard | help");
-    puts("Boot is quiet. Only 'sdwrite' writes a NEW temporary file. Only 'tone' and 'play' send sound.");
+    puts("Media: wav | mp3 | tf wav | tf mp3 | led off | sdtrace. 'tf' creates and verifies a NEW temporary audio file.");
 }
 
 static void dispatch(const char *cmd)
@@ -105,9 +105,18 @@ static void dispatch(const char *cmd)
     }
     if (!strcmp(cmd, "help")) help();
     else if (!strcmp(cmd, "info")) info();
+    else if (!strcmp(cmd, "led off")) board_led_off();
     else if (!strcmp(cmd, "key")) key_test();
     else if (!strcmp(cmd, "sdread")) card_test(false);
+    else if (!strcmp(cmd, "sdtrace") || !strcmp(cmd, "sdtrace legacy")) card_trace(!strcmp(cmd, "sdtrace legacy"));
     else if (!strcmp(cmd, "sdwrite")) card_test(true);
+    else if (!strcmp(cmd, "wav") || !strcmp(cmd, "mp3") || !strcmp(cmd, "tf wav") || !strcmp(cmd, "tf mp3")) {
+        bool tf = !strncmp(cmd, "tf ", 3);
+        media_format_t format = !strcmp(cmd + (tf ? 3 : 0), "mp3") ? MEDIA_MP3 : MEDIA_WAV;
+        bool ok = tf ? card_media_test(format) : media_play(format, NULL);
+        awaiting_hearing = ok ? (tf ? (format == MEDIA_MP3 ? "TF MP3" : "TF WAV")
+                                   : (format == MEDIA_MP3 ? "flash MP3" : "flash WAV")) : NULL;
+    }
     else if (!strcmp(cmd, "mic quiet")) audio_measure(false);
     else if (!strcmp(cmd, "mic voice")) audio_measure(true);
     else if (!strcmp(cmd, "gain 9") || !strcmp(cmd, "gain 12")) {
@@ -136,6 +145,7 @@ void app_main(void)
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
     usb_serial_jtag_vfs_use_driver();
     setvbuf(stdout, NULL, _IONBF, 0);
+    board_led_off();
     boot_id = esp_random();
     info();
     help();

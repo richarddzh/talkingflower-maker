@@ -2,6 +2,8 @@
 
 **双层 1.6 mm，零贴片、8 个插件、41 个焊点。** [打板文件](fabrication/flower-low-cost-pcb.zip) · [1:1 孔位](assembly/fit-1to1.pdf) · [正面脚序](renders/front-pin-guide.svg) · [装配与询价](assembly/jlc-order.md)。
 
+[正面小猫丝印](renders/top.png)位于左上角，宽约 6.5 mm；[背面小猫丝印](renders/bottom.png)保持原位置和尺寸。两面都避开焊盘、安装孔和引脚标注。[原图](../assets/branding/cat-logo-original.png)单独原样保存。
+
 板框 **59.80 × 40.25 mm**、面积约 **23.8 cm²**。板宽不变，板高比上一版缩短 **5.15 mm**。整条后边是 **53.80 mm 长的直线**，两端接 R3 圆角，没有台阶。后固定孔 H2 移至 (5.20, −6.85)，离上沿 **4.50 mm**；[下壳](../models/body.3mf)的对应螺母柱同步移位。其他固定孔、元件位置和接线不动。
 
 上沿外的右后方保留完整 **13 × 17 mm** 电源模块空间，X=12.5…25.5、Y=−28.5…−11.5 mm（板中心为原点，Y 向下）；整块空间在板外，不再用局部缺口。模块、端子线和胶层的高度按[装配说明](../models/README.md)确认。

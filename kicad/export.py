@@ -11,6 +11,7 @@ import sys
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 import pcbnew as k
+from cat_silkscreen import verify_cats
 from mechanical import geometry, point
 from pin_guide import write as write_pin_guide
 from profile_geometry import MODULE
@@ -21,6 +22,7 @@ pcb = root / "flower.kicad_pcb"
 board = k.LoadBoard(str(pcb))
 revision = board.GetTitleBlock().GetRevision()
 assert revision == REVISION and board.GetCopperLayerCount() == 2
+verify_cats(board)
 cli = os.environ.get("KICAD_CLI", str(Path(sys.executable).with_name("kicad-cli.exe")))
 
 

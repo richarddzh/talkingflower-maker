@@ -321,13 +321,15 @@ def check_flower_profile(mesh):
     # First crossings at these undeformed bore stations also probe the bow roots.
     for z,bore in ((8,8.40),(9,8.78),(10,9.17),(11,9.57),(12,9.96),(13,10.34),(14,10.72),(15,11.08)):
         for side in (-1,1):
-            radii=[38*t for t in hits(mesh,(0,-1,z),(38*side,-1,z))]
+            radii=[46*t for t in hits(mesh,(0,-1,z),(46*side,-1,z))]
             assert radii and abs(radii[0]-bore)<.025,("bow intrudes into the bore",side,z,radii)
-            if z in (10,11,12,13):
-                assert 29<radii[-1]<35,("missing broad bow leaf",side,z,radii)
+            if z==13:
+                assert radii[-1]>33,("missing enlarged bow leaf",side,z,radii)
     for side in (-1,1):
-        crossings=[28*t for t in hits(mesh,(side*24,-1,0),(side*24,-1,28))]
-        assert len(crossings)==2 and (crossings[-1]-crossings[0])*horn_scale>=11.5,("bow leaf too narrow",side,crossings)
+        crossings=[31*t for t in hits(mesh,(side*25,-1,0),(side*25,-1,31))]
+        assert len(crossings)==2 and (crossings[-1]-crossings[0])*horn_scale>=15.5,("bow leaf too shallow",side,crossings)
+        tip=max(abs(x) for x,y,z in vertices if x*side>0 and 6<z<28 and -8<y<5)
+        assert tip*horn_scale>=32,("bow leaf too short",side,tip)
     for z in (.05,1.50,1.60,2.95):
         for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
             bores=[t*12 for t in hits(mesh,(0,0,z),(12*dx,12*dy,z))]
@@ -366,9 +368,8 @@ def check_flower_profile(mesh):
             rays=[hits(layer,p,tuple(k+50*sign*d for k,d in zip(p,u))) for sign in (-1,1)]
             assert all(len(ray)>=2 for ray in rays), ("Missing wall",t,i)
             diam.append(tuple(50*(rays[0][j]+rays[1][j]) for j in (0,1)))
-        if .05<=t<=.2:
-            # At the two ears evaluate flare from the other valley axes. All
-            # six inner ray measurements are still taken from the real bore.
+        if .05<=t<=.4:
+            # Use unaffected valley axes for the outer duct profile at the leaves.
             diam[0]=(diam[0][0],(diam[2][1]+diam[4][1])/2)
         sections.append(diam)
 
@@ -460,9 +461,6 @@ def check_horn_insertion():
 for x,y in [(-36.6,5),(-36.6,2),(-36.6,8),(-35.0,5)]:
     assert not hits(body,(x,y,18),(x,y,23))
 assert hits(body,(-34.2,5,18),(-34.2,5,23))
-face=41.7
-def port_xyz(x,r,z):
-    return x,r,z
 cx,cy=anchors['J1'][0]+7.62,anchors['J1'][1]-10.16
 assert hits(lid,(cx-6.02,cy+1.46,lz(37)),(cx-6.02,cy+1.46,lz(58))), "BOOT stays inside the closed lid"
 key_xy=anchors["SW1"]
@@ -507,35 +505,20 @@ def check_cover_lap():
 
 
 check_cover_lap()
-# Sweep the rectangular corners of a 13 x 7 mm straight Type-C overmould up
-# to the carrier J8 lip. The higher native C3 port must NOT be accessible.
-for x in (-6.5,0,6.5):
-    for z in (32.55-3.5,32.55,32.55+3.5):
-        assert not hits(body,port_xyz(x,55,z),port_xyz(x,face,z))
-        assert not hits(lid,port_xyz(x,55,lz(z)),port_xyz(x,face+.03,lz(z)))
-clear_box(body,(-6.5,face,29.05),(6.5,55,36.05),"fully mated Type-C overmould")
-assert hits(lid,(cx,55,lz(41.9)),(cx,cy+10,lz(41.9))) or hits(body,(cx,55,41.9),(cx,cy+10,41.9))
-# J8's 8.94 mm metal face uses the footprint datum, not the lid's tangent.
-# Check the supporting flat face across the full receptacle, and the two
-# solid cheeks alongside the plug. The skirt is a continuous rail above it.
-mouth=anchors["J8"][1]+3.675
-assert abs(mouth-face)<.001
-for x in (-4.47,0,4.47):
-    landing=hits(body,(x,50,27.8),(x,35,27.8))
-    assert landing and abs(50-15*landing[0]-mouth)<.025,("metal mouth / rear face",x,landing)
-for x in (-10.5,10.5):
-    shoulder=hits(body,(x,40,35),(x,40,37))
-    assert len(shoulder)==1 and abs(joint_z-skirt_drop-(35+2*shoulder[0])-.35)<.025
-    for z in (30,32.55,35.65):
-        cheek=hits(body,(x,50,z),(x,35,z))
-        assert len(cheek)==2 and 15*(cheek[-1]-cheek[0])>=4.8,("solid USB cheek",x,z,cheek)
-        assert abs(50-15*cheek[0]-mouth)<.025,("cheek coplanarity",x,z,cheek)
-for x in (-7.5,-4.47,0,4.47,7.5):
-    skirt=hits(lid,(x,45,lz(37.4)),(x,38,lz(37.4)))
-    assert len(skirt)==2 and 7*(skirt[1]-skirt[0])>=1.18,("continuous skirt above USB",x,skirt)
-clear_box(body,(-7,37.51,28.75),(7,mouth+.1,54),"tab insertion from above")
-clear_box(lid,(-13,40,lz(28)),(13,43,lz(36.4)),"no downward USB tabs")
-print(f"J8: flat rear datum at Y={mouth:.2f}; open-top cradle and unbroken skirt above the plug.")
+(x,y),(X,Y)=carrier["power_module_xy"]
+assert (X-x,Y-y)==(13,17)
+cable=[(-8,34,40),(-5,37,38.8),(-4.5,38.35,38.1),(1,38.35,33.2),
+       (4,39,32.55),(5,42,32.55),(5,55,32.55)]
+for solid,dz in ((body,0),(lid,lz(0))):
+    clear_box(solid,(x,y,29.3+dz),(X,Y,43.9+dz),"13 x 17 x 14.6 mm power module gauge")
+    for a,b in zip(cable,cable[1:]):
+        steps=int(hypot(*(v-u for u,v in zip(a,b)))/.3)+1
+        pts=[tuple(u+(v-u)*i/steps for u,v in zip(a,b)) for i in range(steps+1)]
+        for p,q in zip(pts,pts[1:]):
+            clear_box(solid,tuple(min(u,v)-1.5+d for u,v,d in zip(p,q,(0,0,dz))),
+                      tuple(max(u,v)+1.5+d for u,v,d in zip(p,q,(0,0,dz))),"3 mm cable through stepped rear exit")
+clear_box(lid,(cx-5,-.5,lz(43.3)),(cx+5,7,lz(47.8)),"slim native USB overmould envelope")
+print("Mapped 3 mm cable and slim plug envelopes; actual plug and bend radius require trial fit.")
 check_lid_fasteners(body,lid)
 for x,y in (anchors[r] for r in ("H1","H2","H3")):
     assert not hits(body,(x,y,28),(x,y,47))

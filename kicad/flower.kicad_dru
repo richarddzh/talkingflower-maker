@@ -1,9 +1,0 @@
-(version 1)
-
-(rule "VSSOP8 SOT765-1 land spacing"
-  (condition "A.Reference == 'U4' && B.Reference == 'U4' && A.Type == 'Pad' && B.Type == 'Pad'")
-  (constraint clearance (min 0.15mm)))
-
-(rule "GCT USB4105 nonplated locator to integral ground lands"
-  (condition "A.Reference == 'J8' && B.Reference == 'J8' && A.Type == 'Pad' && B.Type == 'Pad'")
-  (constraint hole_clearance (min 0.19mm)))

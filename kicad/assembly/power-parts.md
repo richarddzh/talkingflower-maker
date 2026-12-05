@@ -1,24 +1,5 @@
-# J-terminal · power and external USB sourcing
+# 供电和端头
 
-**Enclosure interface, top view:** The board and case centres coincide. [GCT USB4105-GF-A, C3020560](https://www.lcsc.com/product-detail/C3020560.html) is at board-local (0, −38.025) mm, 180°. Its 8.94 mm metal face and tab edge are at board y=−41.70 (case Y=+41.70), nominally flush with the lower case's flat USB surround. The skirt runs uninterrupted above it. Each lip corner has 0.83 mm nominal lateral margin to the tab. Plug centre is approximately 1.65 mm above carrier **top**; manufacturing tolerances still apply. See [drill margins](../README.md#装配边界). The MCU's native socket stays internal.
+唯一电源接插件是 J10，[WJ500V-5.08-2P（C8465）](https://www.lcsc.com/product-detail/C8465.html)，左侧进线、上方拧紧，沿用实体的两只 Ø1.50 mm 镀通孔。脚 1 为外部稳压 5 V，脚 2 为 GND。端子厂图标称剥线长 7 mm；软线配合线径和夹口选冷压管形端头，先实物确认金属管可插到底、塑领不挡、紧固后轻拉不脱。不要上锡后再压，也不要直接接电池正极。
 
-**Isolation boundary:** the archived Waveshare drawing shows Port1 VBUS (“USB VCC”) wired to `5V` and LDO VIN. The internal receptacle is therefore live whenever J1-1 is supplied. It must not be used while the module is fitted. Battery isolation applies to the **external** J8. U2 isolates J8 VBUS; U4 opens the data lines when battery is selected.
-
-| Ref | Orderable item and source | Function |
-|---|---|---|
-| U1 | [Diodes AP63200WU-7, C2071868](https://www.lcsc.com/product-detail/C2071868.html) | 500 kHz adjustable peripheral buck |
-| U2 | [TI TPS2116DRLR, C3235557](https://www.lcsc.com/product-detail/C3235557.html) | Reverse-blocking USB-first priority power mux |
-| U3 | [Diodes AP63205WU-7, C2071056](https://www.lcsc.com/product-detail/C2071056.html) | Fixed 5 V battery buck; enters dropout, never boosts |
-| U4 | [Nexperia 74LVC2G66DC-Q100H, C548668](https://www.lcsc.com/product-detail/C548668.html) | Bidirectional full-speed data gating on mux status |
-| D1 | [ST USBLC6-2SC6, C7519](https://www.lcsc.com/product-detail/C7519.html) | External data pair ESD return to J8 VBUS and GND |
-| L1 / L2 | [Bourns SRP5030T-6R8M, C1329837](https://www.lcsc.com/product-detail/C1329837.html) / [SRP5030T-4R7M, C2045677](https://www.lcsc.com/product-detail/C2045677.html) | 6.8 µH (4 A, Isat 4.3 A) / 4.7 µH (4.6 A, Isat 6 A); about 3 mm high |
-| R2 / R3 | [196 kΩ C22930](https://www.lcsc.com/product-detail/C22930.html) / [62 kΩ C23221](https://www.lcsc.com/product-detail/C23221.html) | U1 upper/lower divider |
-| C9 | [Samsung CL10C101JB8NNNC, C14858](https://www.lcsc.com/product-detail/C14858.html) | U1 feed-forward, 100 pF C0G |
-| R4 / R5 | [30 kΩ C22984](https://www.lcsc.com/product-detail/C22984.html) / [10 kΩ C17414](https://www.lcsc.com/product-detail/C17414.html) | U2 PR1 divider |
-| R6 / R7 | [5.1 kΩ C23186](https://www.lcsc.com/product-detail/C23186.html) | Independent Type-C Rd termination |
-| C14 / C15 | [Samsung CL10B105KO8NNNC, C59782](https://www.lcsc.com/product-detail/C59782.html) | U2 input bypass |
-| C18 | [Kyocera AVX TAJD107K016RNJ, C7223](https://www.lcsc.com/product-detail/C7223.html) | Polarized 100 µF / 16 V on SYS, band = positive |
-
-**Stock evidence (2026-11-28):** JLC's product-page structured records returned `InStock` for [U1](https://jlcpcb.com/partdetail/C2071868), [U2](https://jlcpcb.com/partdetail/C3235557), [U3](https://jlcpcb.com/partdetail/C2071056), [U4](https://jlcpcb.com/partdetail/C548668), [J8](https://jlcpcb.com/partdetail/C3020560), [D1](https://jlcpcb.com/partdetail/C7519), [L1](https://jlcpcb.com/partdetail/C1329837), [L2](https://jlcpcb.com/partdetail/C2045677), [C18](https://jlcpcb.com/partdetail/C7223) and the new feedback, bypass and CC passives. Sample `overseasStockCount`: U1 4,474; U2 54,262; U3 28,812; U4 805; J8 3,213; L1 1,336; L2 **61**. Overseas sourcing is **not** local assembly stock; some records showed zero local count. TI C181970 was `OutOfStock` and is **not** loaded. See the [original catalog-photo URLs](../../docs/catalog-images.csv), [GCT mechanical drawing](https://gct.co/files/drawings/usb4105.pdf), [TI mux datasheet](https://www.ti.com/lit/ds/symlink/tps2116.pdf), [Nexperia switch pin table](https://www.digikey.com/htmldatasheets/production/1320295/0/0/1/74lvc2g66-q100.html), [Bourns inductor table](https://www.digikey.com/htmldatasheets/production/1264804/0/0/1/srp5030t-series.html), and [Diodes converter tables 1 and 3](../../assets/references/ap63203.pdf).
-
-Re-check live stock, service tier, and placement preview before ordering. The BOM contains every loaded reference, including reused capacitor and resistor types. Request confirmation of the manufacturer's 0.15 mm VSSOP land spacing and 0.194 mm copper spacing to J8's nonplated locating pegs; all other copper and hole checks retain the wider project defaults. Both identical nine-way sockets J1/J2 and the six-way J4 use the project's close-fit THT housing footprint: the original pads, drills and 3D model, with 0.15 mm courtyard allowance around the nominal plastic. The screw head/tool reserves, copper keepouts and DRC rules are unchanged. Trial-fit sockets, purchased modules, screws and an 18 mm keycap before a production run.
+低成本载板既不管理电源，也不隔离 USB。**断开 J10 才能接电脑。** [微雪原理图](../../assets/references/c3-schematic.pdf)为原生 USB VBUS 与 `5V` 同网的依据。[MAX98357A 原厂资料](https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf)给出的供电范围为 2.5–5.5 V；不得把 5 V 送入 V474 TF 或 INMP441。电源模块的选型、固定及源侧保护不在载板内。

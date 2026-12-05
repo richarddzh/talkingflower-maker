@@ -15,19 +15,19 @@ def write(board,parts,path):
         text(x+16,y+29,title,19)
     def proj(p): return 237+4.8*p.real,310+4.8*p.imag
     labels={
-        "J1":"5V/SYS GND 3V3/NC IO0/KEY IO1/CS IO2/NC IO3/CLK IO4/BCLK IO5/WS".split(),
-        "J2":"IO21/MOSI IO20/MISO IO19/D+ IO18/D− IO10 IO9 IO8 IO7/MIC IO6/DIN".split(),
-        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/NC SD/NC GND VIN/3V3".split(),
+        "J1":"5V GND 3V3/OUT IO0/KEY IO1/CS IO2/NC IO3/CLK IO4/BCLK IO5/WS".split(),
+        "J2":"IO21/MOSI IO20/MISO IO19/NC IO18/NC IO10/NC IO9/NC IO8/NC IO7/MIC IO6/DIN".split(),
+        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/NC SD/NC GND VIN/5V".split(),
         "J4":"3V3 CS/IO1 MOSI/IO21 CLK/IO3 MISO/IO20 GND".split(),
         "J6":"SCK/IO4 WS/IO5 L/R/GND".split(), "J7":"SD/IO7 VDD/3V3 GND".split()}
     text(24,40,"元件面俯视｜从 PCB 正面插接，不是背面镜像",26)
-    panel(20,62,436,490,"整板定位｜上方为后壁与 J8")
+    panel(20,62,436,490,"整板定位｜上右缺口容纳 13 × 17 mm")
     outline=k.SHAPE_POLY_SET()
     assert board.GetBoardPolygonOutlines(outline,False) and outline.OutlineCount()==1
     c=outline.COutline(0)
     pts=" ".join("%.2f,%.2f"%proj(point(c.CPoint(i))) for i in range(c.PointCount()))
     svg.append(f'<polygon fill="#256450" points="{pts}"/>')
-    for ref,txt in {**{r:r for r in labels},"SW1":"SW1","J10":"J10","J8":"J8",
+    for ref,txt in {**{r:r for r in labels},"SW1":"SW1","J10":"J10",
                     "H1":"H1","H2":"H2","H3":"H3"}.items():
         fp=parts[ref]
         x,y=proj(point(fp.GetPosition()))
@@ -53,7 +53,7 @@ def write(board,parts,path):
     panel(472,418,668,134,"装配方向")
     text(488,479,"TF 方脚为 3V3，卡口向右。J3 方脚在下方，为 LRC。")
     text(488,515,"麦克风看焊点/声孔面；SCK 与 SD 朝板图上方。")
-    panel(20,568,1120,147,"J1 / J2　微雪 ESP32-C3-Zero-M（原生 USB 面朝板图上方；不外接）")
+    panel(20,568,1120,147,"J1 / J2　微雪 ESP32-C3-Zero-M（先断开 J10 外部电源，再接原生 USB）")
     for i,ref in enumerate(("J1","J2")):
         text(38,637+38*i,f"{ref}　北 → 南 #1–9： "+"　".join(labels[ref]))
     svg.append("</g></svg>")

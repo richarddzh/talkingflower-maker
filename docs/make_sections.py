@@ -6,6 +6,7 @@ Coordinates are millimetres in flower.scad's assembly frame (+Y rear, +Z up).
 from collections import defaultdict
 from dataclasses import dataclass
 from hashlib import sha256
+import json
 from math import acos, atan2, ceil, cos, floor, hypot, pi, radians, sin, tau
 from pathlib import Path
 import re
@@ -286,7 +287,7 @@ def projected_support_gap(horn_xyz, body):
 
 
 def board_outline():
-    """Actual KiCad router centreline; register the J8 front edge to (0,+42.5)."""
+    """Actual KiCad router centreline registered to the 100,100 mm board origin."""
     pcb = (MODELS.parent/"kicad"/"flower.kicad_pcb").read_text(encoding="utf-8")
     edges = {}
     for kind,body in re.findall(r"^\t\(gr_(\w+)\b(.*?)^\t\)",pcb,re.S|re.M):
@@ -317,11 +318,6 @@ def board_outline():
         edges.setdefault(b,[]).append(path[::-1])
     if not edges or any(len(e)!=2 for e in edges.values()):
         raise ValueError("Expected closed polyarc board outline")
-    y_front = min(y for x,y in edges)
-    tab = [x for x,y in edges if abs(y-y_front)<.00001]
-    if len(tab)!=2:
-        raise ValueError("Cannot locate the front J8 tab edge")
-    xc = sum(tab)/2
     outlines = []
     while edges:
         start = min(edges)
@@ -332,7 +328,7 @@ def board_outline():
             segment, = [e for e in edges.pop(here) if e[-1]!=prev]
             path.extend(segment[1:])
             prev,here = here,path[-1]
-        outlines.append([(x-xc,FACE+y_front-y) for x,y in path[:-1]])
+        outlines.append([(x-100,100-y) for x,y in path[:-1]])
     return outlines
 
 
@@ -356,7 +352,9 @@ def legend(sheet, x, y, parts, extras=()):
         x += 39 + 15*len(label)
 
 
-TF_XY = (-5.25,18)
+def tf_position():
+    pads=json.loads((MODELS.parent/"kicad/checks/case-interface.json").read_bytes())["pads"]["J4"]
+    return (pads[0][0]+pads[-1][0])/2+7.75,(pads[0][1]+pads[-1][1])/2
 PORT_XY = (11.95,1.55)
 PORT_HALF_Y = 5.5
 COMMON_TOP = 50.7
@@ -418,7 +416,8 @@ def acoustic(meshes):
     for part in ("body", "lid", "horn"):
         v.mesh(centre[part],part)
     v.box(sy-10.1,back,sy+10.1,SEAT-.5,SPEC,"#fff5e3")
-    v.box(TF_XY[1]-9.25,PCB,TF_XY[1]+9.25,PCB+13,FIT)
+    tf_x,tf_y=tf_position()
+    v.box(tf_y-9.25,PCB,tf_y+9.25,PCB+13,FIT)
     s.line(v.pt(0,-2),v.pt(0,top),MUTED,.9,"8 4 2 4")
     s.vdim(v.pt(-FACE+.4,0), v.pt(*lip_high), 69, f"整机  {top:.2f}", side=1)
     s.vdim(v.pt(*lip_low), v.pt(*lip_high), 139, f"花口投影  {bloom:.2f}")
@@ -439,16 +438,16 @@ def acoustic(meshes):
     for part in ("body","lid","horn"):
         v.mesh(width_cut[part],part)
     draw_board(v,outlines,1,sy)
-    v.box(TF_XY[0]-9.25,PCB,TF_XY[0]+9.25,PCB+13,FIT,"#f7f0fa")
+    v.box(tf_x-9.25,PCB,tf_x+9.25,PCB+13,FIT,"#f7f0fa")
     v.box(sx-15.1,back,sx+15.1,SEAT-.5,SPEC,"#fff4e3")
     for x in (sx-15.1,sx+13.5):
         v.box(x,SEAT-.5,x+1.6,SEAT,SPEC,SPEC,"")
     s.end_clip()
     s.text(*v.pt(sx,back+3.3),"扬声器  +Z",17,SPEC,"middle",700)
-    s.text(*v.pt(TF_XY[0],PCB+5.4),"TF",17,FIT,"middle",700)
+    s.text(*v.pt(tf_x,PCB+5.4),"TF",17,FIT,"middle",700)
     s.hdim(v.pt(sx-15.1,SEAT-.5),v.pt(sx+15.1,SEAT-.5),v.pt(0,MOUNT+6)[1],"30.2")
     s.vdim(v.pt(sx+15.1,back),v.pt(sx+15.1,SEAT-.5),1010,"7.2",side=1)
-    s.vdim(v.pt(TF_XY[0]-9.25,PCB),v.pt(TF_XY[0]-9.25,PCB+13),743,"13")
+    s.vdim(v.pt(tf_x-9.25,PCB),v.pt(tf_x-9.25,PCB+13),743,"13")
     gap_x = v.pt(sx-13.5,back)[0]
     s.arrow((gap_x,v.pt(0,back)[1]),(gap_x,v.pt(0,PCB+13)[1]),both=True,size=3)
     s.call((gap_x,v.pt(0,(back+PCB+13)/2)[1]),(799,365),612,f"净空 {real_gap:.2f}")
@@ -581,7 +580,7 @@ def fastener_profile(meshes, mx, y):
 def service(meshes):
     s = Sheet("03","C—C　底装紧固、外裙与后置 USB","维修剖面   /   方位及各自切面见图",
               "左右两个底装短螺丝的轴线均沿 +Z；正前方不设安装柱。两个 X–Z 剖面显示盖底的塑料长柱及短螺杆。"
-              "右图为 J8 中线剖面。底壳后方平面与金属口面共面，USB 上方为完整裙边。")
+              "右图为原走线口中线剖面。上盖与下壳未改，软线绕过原承口内沿。")
     s.panel(30,132,845,486,"01  /  L2、L3　侧边短直螺丝","两处均从底面垂直锁入；下图同一倍率，只改变剖切位置。")
     legend(s,50,222,(("body","底座"),("lid","前盖及长柱")), (("M2.5 × 8 外形包络",SPEC,"5 3"),))
     reaches = []
@@ -612,8 +611,8 @@ def service(meshes):
             s.call(v.pt(mx+2.8,(flange+mouth)/2),(center+62,505),xl+384,"间隙 0.40")
         s.text(xl+385,587,"+X →",13,MUTED,"end")
         reaches.append(SCREW_LENGTH-(mouth-seat))
-    s.panel(887,132,523,486,"02  /  J8　后面直插","X = 0　沿 Y–Z 剖开；右侧为机外 +Y")
-    legend(s,907,222,(("body","底座"),("lid","盖裙")), (("金属口面",SPEC,"7 4"),))
+    s.panel(887,132,523,486,"02  /  原后孔走软线","X = 0　沿 Y–Z 剖开；右侧为机外 +Y")
+    legend(s,907,222,(("body","底座"),("lid","盖裙")), (("线的投影示意",SPEC,"7 4"),))
     cut = {k:meshes[k].section(0,0) for k in ("body","lid")}
     mid=(JOINT+SKIRT_BOTTOM)/2
     front_lid=intersections(cut["lid"],1,mid)
@@ -631,25 +630,17 @@ def service(meshes):
     for part in ("body","lid"):
         v.mesh(cut[part],part)
     draw_board(v,board_outline(),0,0)
-    # Only the connector's mating end is known here; do not invent its back,
-    # contacts or overmould length. The dashed plug envelope continues off view.
-    for z in (PCB,PCB+3.3):
-        s.line(v.pt(FACE-6.5,z),v.pt(FACE,z),SPEC,1.9,"6 3")
-    s.line(v.pt(FACE,PCB),v.pt(FACE,PCB+3.3),SPEC,3)
-    for z in (32.55-3.5,32.55+3.5):
-        s.line(v.pt(FACE,z),v.pt(66,z),FIT,1.7,"7 4")
-    s.line(v.pt(FACE,32.55-3.5),v.pt(FACE,32.55+3.5),FIT,1.7,"7 4")
+    cable=[(29,42),(34,40),(37,38.8),(38.35,38.1),(38.35,33.2),(39,32.55),(55,32.55)]
+    for a,b in zip(cable,cable[1:]):
+        s.line(v.pt(*a),v.pt(*b),SPEC,2,"6 3")
     s.end_clip()
     s.line(v.pt(tangent,52.7),v.pt(tangent,26.4),DIM,1,"10 3 2 3")
     s.call(v.pt(tangent,27.8),(1211,515),1385,f"底壳承口平面 Y +{FACE:.2f}")
-    s.call(v.pt(FACE,32.55),(1111,430),912,"J8 金属口面",SPEC)
-    s.text(920,534,"PCB 舌端",16,BOARD,weight=650,halo=True)
-    s.text(1278,484,"直头外模",17,FIT,"middle",650,halo=True)
-    s.arrow((1357,402),(1236,402),DIM,size=9)
-    s.text(1297,392,"向前插入",16,DIM,"middle",650)
+    s.call(v.pt(FACE,32.55),(1211,453),1379,"软线从裙下引出",SPEC)
+    s.text(920,534,"PCB 无 USB 母座",16,BOARD,weight=650,halo=True)
     s.vdim(v.pt(window_y,z1),v.pt(window_y,z2),1375,f"{z2-z1:.2f}")
     v.scale_bar(908,581,5)
-    s.text(1389,586,"零距离用共面基准线表示，不画伪间隙。",15,MUTED,"end")
+    s.text(1389,586,"线在承口内横向过渡，弯曲与插头以实物试配为准。",15,MUTED,"end")
     s.card(30,635,421,"底部入口 → 盖内螺母",
            ["隔板底面 Ø6.8 × 深 2.6 沉孔、Ø3.0 通孔。","螺头承面 Z 22.10；局部内侧 Z 24.50。","上盖柱端 Z 24.90，留 0.40 轴向间隙。","底部无套筒，螺丝刀可沿孔轴直进。"],BODY)
     s.card(462,635,413,"M2.5 × 8　全部垂直安装",
@@ -657,11 +648,11 @@ def service(meshes):
             "圆柱螺母 Ø4.5 × 5；可用螺纹最多 5.00。",
             "窝 Ø4.7 × 深 5.2，端部让位孔 Ø2.8。",
             "螺尖 Z 30.10；至孔底 Z 31.90 还余 1.80。"],SPEC)
-    s.card(887,635,523,"J8　口面内凹 0.00（名义）",
-           [f"金属口与实网格后方平面均为 Y +{tangent:.2f}。",
-            "板心与底座同心；凸舌端面与金属口共面。",
-            f"开口宽 16.8，中央实网格高 {z2-z1:.2f}；两侧为实心承托。",
-            "外模上限 13 × 7，止于外面；金属口不是微雪原生口。"],LID)
+    s.card(887,635,523,"不重印 · 利用旧后孔",
+           [f"塑料后方平面 Y +{tangent:.2f}，开口宽 16.8。",
+            f"中央实网格高 {z2-z1:.2f}，内侧有台阶。",
+            "用薄头软数据线直插微雪，从后孔引出线身。",
+            "接电脑前，必须物理断开 J10 的外部 5 V。"],LID)
     s.text(31,812,"外裙下包 7.60，在 USB 上方连续通过，不保留细长吊耳；正前裙厚 1.20、单边间隙 0.30、底壳主壁 1.55。",17,MUTED)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s

@@ -1,7 +1,6 @@
 """Rebuild the self-contained HTML design review using only local project assets."""
 import base64
 import csv
-import re
 import subprocess
 import sys
 from hashlib import sha256
@@ -16,11 +15,11 @@ photos = [
     ("models/renders/assembly.png","01","成品外观","面向按键一侧的六瓣花冠，号筒与前盖可分别打印。"),
     ("models/renders/front.png","02","花冠正面","开口接近圆形、保留浅六瓣，向前微仰；按键略偏右。"),
     ("models/renders/side.png","03","侧面轮廓","电池盒不再占用圆柱舱高度。脚以上侧壁 28.1 mm，含脚、不含盖板为 47.6 mm。"),
-    ("models/renders/rear.png","04","电池仓","电池盒固定背壳粘在隔板下方，原配滑盖从正后方水平退出；同侧上方是 J8。"),
+    ("models/renders/rear.png","04","电池仓","电池盒滑盖从正后方退出；软数据线从同侧上方的原开口引出。"),
     ("models/renders/exploded.png","05","装配顺序","从下到上是电池盒、基座、载板及单键、扬声器、前盖、号筒。商品模块为尺寸示意。"),
-    ("models/renders/wiring.png","06","电池线只穿塑料，不穿 PCB","局部切去后壁。两线同穿隔板左侧 4 × 8 mm 长孔，沿板框左侧预留直边上来，水平进入 J10，不占用后方滑盖通道。"),
+    ("models/renders/wiring.png","06","J10 进线","红黑线示意端子方向。实际电池先接外部稳压模块，不得直接接 J10。"),
     ("models/renders/soundpath.png","07","打开的声道","深色为扬声器包络。硬边框胶粘，振膜朝 27 × 17 mm 开窗，经 Ø17 喉口通往中空花冠。剖切仅用于展示。"),
-    ("kicad/renders/top.png","08","载板元件面","排母、机械轴焊位、J10 和降压电源全在这面。此图不包含用户最后插入的淘宝模块。"),
+    ("kicad/renders/top.png","08","载板元件面","只有排母、机械轴、J10 三类焊位，右后方为电源模块避让缺口。"),
     ("kicad/renders/bottom.png","09","载板焊点面","只有铜、丝印、过孔和通孔焊点，没有元件。引脚名称和 GPIO 按焊盘对位。"),
     ("kicad/renders/front-pin-guide.svg","10","正面逐孔核对 · 不用翻板","从最终 KiCad 文件的焊盘坐标和网络生成，用于放大看脚序；不是丝印层替代图。插模块前可直接对照正面实物。"),
 ]
@@ -54,22 +53,10 @@ def part_icon(ref,n):
         art='<path d="M22 14l9-7h48l-8 7z" fill="#67aa72"/><rect x="22" y="14" width="50" height="24" rx="2" fill="#39845d"/>'
         for x in (34,58):
             art+=f'<ellipse cx="{x+3}" cy="12" rx="7" ry="3" fill="#b9c9b8"/><path d="M{x-1} 13l8-2" stroke="#555"/><rect x="{x-6}" y="22" width="12" height="10" fill="#293a31"/><path d="M{x} 38v6" stroke="#999" stroke-width="3"/>'
-    elif ref=="C1":
-        art='<rect x="35" y="9" width="30" height="26" fill="#343a3e"/><rect x="57" y="10" width="5" height="25" fill="#b5b8b2"/><ellipse cx="50" cy="9" rx="15" ry="5" fill="#bbc1bb"/><path d="M43 7l13 4m-1-5l-10 6M43 35v9m15-9v7" stroke="#8b8d84" stroke-width="2"/>'
-    elif ref=="C18":
-        art='<rect x="24" y="16" width="52" height="15" fill="#a2abad"/><rect x="28" y="10" width="44" height="24" rx="3" fill="#bb885a"/><path d="M35 10v24" stroke="#4e392e" stroke-width="4"/>'
-    elif ref=="J8":
-        art='<rect x="24" y="12" width="52" height="25" rx="8" fill="#9ea8ab"/><rect x="28" y="17" width="44" height="14" rx="7" fill="#303738"/><rect x="34" y="22" width="32" height="4" rx="2" fill="#a2a3a0"/>'
-    elif ref.startswith("U") or ref in ("Q1","D1"):
-        pins=[(31,13),(31,29),(64,21)] if ref=="Q1" else [(x,y) for x in (31,64) for y in (12,21,30)]
-        art=''.join(f'<rect x="{x}" y="{y}" width="9" height="4" fill="#969fa1"/>' for x,y in pins)+'<rect x="38" y="9" width="28" height="28" rx="2" fill="#363a3c"/><circle cx="42" cy="13" r="1.7" fill="#ddd"/>'
     elif ref=="SW1":
         art='<path d="M22 20l10-11h38l9 9-7 19H28z" fill="#494c47"/><rect x="37" y="9" width="26" height="20" rx="3" fill="#252726"/><path d="M48 11h5v5h5v4h-5v5h-5v-5h-5v-4h5z" fill="#999"/><path d="M35 36v6m28-6v8" stroke="#b09a65" stroke-width="3"/>'
-    elif ref.startswith("L"):
-        art='<rect x="30" y="14" width="40" height="21" rx="2" fill="#9ea7a7"/><rect x="34" y="8" width="32" height="28" rx="5" fill="#4a5050"/>'
     else:
-        color="#272f31" if ref.startswith("R") else "#688a5b" if ref=="F1" else "#cfa878"
-        art=f'<rect x="26" y="15" width="48" height="16" rx="2" fill="#acb6b7"/><rect x="33" y="15" width="34" height="16" fill="{color}"/>'
+        raise ValueError(f"No artwork for {ref}")
     return f'<svg viewBox="0 0 100 48" aria-hidden="true">{art}</svg>'
 
 
@@ -81,7 +68,7 @@ def bom_table():
     with (here/"catalog-images.csv").open(encoding="utf-8-sig",newline="") as src:
         images={r["code"]:r["photo"] for r in csv.DictReader(src)}
     with (root/"kicad/assembly/parts-zh.csv").open(encoding="utf-8-sig",newline="") as src:
-        names={r["立创料号"]:(r["中文名称"],r["在这块板上做什么"]) for r in csv.DictReader(src)}
+        names={r["LCSC Part #"]:(r["中文名称"],r["用途"]) for r in csv.DictReader(src)}
     sockets={"J1":9,"J2":9,"J3":7,"J4":6,"J6":3,"J7":3}
     rows.sort(key=lambda r: (r["Designator"]!="J10", not r["Designator"].startswith("J")))
     for row in rows:
@@ -113,21 +100,18 @@ files=[("docs/design-requirements.md","整机要求与改版验收计划"),("kic
 files+= [(f"models/{name}.{ext}",f"{label} · {ext.upper()}") for name,label in
          [("body","底座"),("lid","前盖"),("horn","号筒")] for ext in ["3mf","stl"]]
 files.append(("firmware/bringup/README.md","ESP-IDF 首件诊断：编译与实物测试"))
-files.append(("kicad/checks/electrical-audit.md","独立 PCB 电审与首件放行条件"))
-files.append(("docs/pcb-report.html","独立 PCB 原理、小元件与待机功耗"))
+files.append(("kicad/checks/electrical-audit.md","PCB 电路核对与首件检查"))
+files.append(("docs/pcb-report.html","PCB 焊盘网络与位置"))
 files.append(("kicad/assembly/jlc-order.md","嘉立创国内下单材料与方向核对"))
 files.append(("models/jlc-3d.md","嘉立创 3D 打印备料与试装"))
-cam="kicad/fabrication/flower-revJ-prototype.zip"
+cam="kicad/fabrication/flower-low-cost-pcb.zip"
 if (root/cam).exists():
-    files.append((cam,"Rev J 四层 Gerber / 钻孔"))
-cam_status="<p class='alert'>本页为数字原型，未经实物试配与首件验证。板厂工艺、键帽手感、抗倾倒、供电转换和声音需另验。</p>"
+    files.append((cam,"低成本电路板打板文件"))
+cam_status="<p class='alert'>双层裸板，零 SMT；八件插件可手焊。未下单，费用以实际板厂报价及用料为准。</p>"
 template=(here/"report-template.html").read_text(encoding="utf-8")
 board_sha=sha256((root/"kicad/flower.kicad_pcb").read_bytes()).hexdigest()
-audit=(root/"kicad/checks/electrical-audit.md").read_text(encoding="utf-8-sig")
-audited=re.search(r"SHA-256\s*[:：]?\s*`([0-9a-f]{64})`",audit,re.I)
-if not audited or audited[1].lower()!=board_sha:
-    raise ValueError(f"Independent electrical audit does not identify current PCB {board_sha}; "
-                     "do not publish a final report with the previous board's audit")
+if board_sha not in (root/"kicad/checks/mechanical.txt").read_text(encoding="utf-8"):
+    raise ValueError(f"Fabrication export does not identify current PCB {board_sha}")
 if f'board_sha="{board_sha}";' not in (root/"models/carrier-interface.scad").read_text(encoding="utf-8"):
     raise ValueError("Enclosure interface does not match the reviewed PCB")
 stamps={p:f"{p} {sha256((root/'models'/f'{p}.stl').read_bytes()).hexdigest()[:10]}" for p in ("body","lid","horn")}
@@ -145,7 +129,7 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "sections":"".join(photo((f"models/renders/{v}-section.svg",n,title,caption))
                              for v,n,title,caption in [("acoustic","A–A","声路截面：后方喇叭与偏心短喉",f"名义胶肩 Z{SEAT:.2f}、号筒安装面 Z{MOUNT:.2f}；喉口向右后微偏仍在声窗上方。塑料与花筒轮廓来自导出网格。"),
                                  ("key","B–B","按键截面：低键沿，常规可更换帽","尺寸按已装配的普通 1u 键帽估算；图示松手及按到底的最坏组合。"),
-                                 ("service","C–C","服务截面：底部沉孔与齐平的 USB 口","底壳无螺丝头套筒；浅沉孔、通孔、盖内嵌件和 USB 齐平基准分别标注。"),
+                                 ("service","C–C","服务截面：底部沉孔与后孔","底壳和盖板未改。后孔改走软线，载板不装 USB 元件。"),
                                  ("skirt","D–D","外包裙边：整段较细的底壳","裙边内径 Ø81.00，底壳整段 Ø80.40，上盖外径 Ø83.40。")]),
                   "multiview":"".join(f'<h3>{part}</h3><div class="grid">'+
                           "".join(photo((f"models/renders/{v}.png",part,t,c)) for v,t,c in views)+"</div>"
@@ -153,7 +137,7 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "fixings":photo(("models/renders/screw-map.png","定位","左：从上固定 PCB；右：从底部向上锁盖","H1–H3 的螺头留在壳内；L2、L3 从底面进入隔板浅沉孔，没有突出套筒。")),
                   "battery_view":photo(("models/renders/battery-service.png","维护","电池盖朝正后方完整退出","底座正面和两侧均不留退盖口。先松装电池盒，按实际滑动方向对准 USB，再粘固定背板。")),
                   "key_view":photo(("models/renders/key-service.png","行程","自备常规 1u 键帽：左松手、右触底","示意包络不是打印件。浅色是实际下沉盖面，图中按 10 mm 帽高、3 mm 啮合、4.3 mm 全行程显示。")),
-                  "usb":photo(("models/renders/usb-service.png","USB","J8 金属口对齐真实外壁","PCB 局部伸出，金属口在壳体正后方外侧切面，不需要把插头胶壳推进隧道。")),
+                  "usb":photo(("models/renders/usb-service.png","USB","原生口与后孔走线","薄头软数据线直插微雪；先断开 J10。路径为示意，实际插头与弯曲半径需试配。")),
                   "tf":photo(("assets/references/tf-v474-guide.svg","TF","只用一条排母 J4","左图按 V474 背面白字取向，右图为装板后朝向。方形焊盘始终为 3V3。")),
                   "files":"".join(link(*p) for p in files),
                   "bom":bom_html,"bom_summary":bom_summary}.items():

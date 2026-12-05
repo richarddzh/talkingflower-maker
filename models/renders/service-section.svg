@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="892" viewBox="0 0 1440 892" role="img" aria-labelledby="title desc">
-<title id="title">C—C　底装紧固、外裙与后置 USB</title><desc id="desc">左右两个底装短螺丝的轴线均沿 +Z；正前方不设安装柱。两个 X–Z 剖面显示盖底的塑料长柱及短螺杆。右图为 J8 中线剖面。底壳后方平面与金属口面共面，USB 上方为完整裙边。</desc>
+<title id="title">C—C　底装紧固、外裙与后置 USB</title><desc id="desc">左右两个底装短螺丝的轴线均沿 +Z；正前方不设安装柱。两个 X–Z 剖面显示盖底的塑料长柱及短螺杆。右图为原走线口中线剖面。上盖与下壳未改，软线绕过原承口内沿。</desc>
 <style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#173239} .number{font-variant-numeric:tabular-nums}</style>
 <defs>
 <pattern id="body" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(38)"><rect width="7" height="7" fill="#d5eae4"/><path d="M0 0V7" stroke="#08635c" stroke-width="1" opacity=".56"/></pattern>
@@ -109,14 +109,14 @@
 <text x="840" y="499" font-size="16" text-anchor="end" font-weight="650" style="fill:#194a5a" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">间隙 0.40</text>
 <text x="841" y="587" font-size="13" text-anchor="end" font-weight="400" style="fill:#48626a" class="number">+X →</text>
 <rect x="887" y="132" width="523" height="486" rx="10" fill="white" stroke="#d3dedd" stroke-width="1"/>
-<text x="906" y="165" font-size="22" text-anchor="start" font-weight="700" style="fill:#173239" class="number">02  /  J8　后面直插</text>
+<text x="906" y="165" font-size="22" text-anchor="start" font-weight="700" style="fill:#173239" class="number">02  /  原后孔走软线</text>
 <text x="906" y="190" font-size="16" text-anchor="start" font-weight="400" style="fill:#48626a" class="number">X = 0　沿 Y–Z 剖开；右侧为机外 +Y</text>
 <rect x="907" y="209" width="24" height="14" rx="0" fill="url(#body)" stroke="#08635c" stroke-width="1"/>
 <text x="938" y="222" font-size="15" text-anchor="start" font-weight="400" style="fill:#48626a" class="number">底座</text>
 <rect x="975" y="209" width="24" height="14" rx="0" fill="url(#lid)" stroke="#2f58a0" stroke-width="1"/>
 <text x="1006" y="222" font-size="15" text-anchor="start" font-weight="400" style="fill:#48626a" class="number">盖裙</text>
 <path d="M1043,216L1067,216" fill="none" stroke="#994e16" stroke-width="2.2" stroke-dasharray="7 4"/>
-<text x="1073" y="222" font-size="15" text-anchor="start" font-weight="400" style="fill:#994e16" class="number">金属口面</text>
+<text x="1073" y="222" font-size="15" text-anchor="start" font-weight="400" style="fill:#994e16" class="number">线的投影示意</text>
 <defs><clipPath id="c3"><rect x="902" y="252" width="486" height="299"/></clipPath></defs><g clip-path="url(#c3)">
 <path d="M943.98,552.94L943.98,256.14" fill="none" stroke="#d9e3e3" stroke-width="0.75" stroke-dasharray="2 5"/>
 <path d="M1049.98,552.94L1049.98,256.14" fill="none" stroke="#d9e3e3" stroke-width="0.75" stroke-dasharray="2 5"/>
@@ -128,28 +128,24 @@
 <path d="M912.18,298.54L1399.78,298.54" fill="none" stroke="#d9e3e3" stroke-width="0.75" stroke-dasharray="2 5"/>
 <path d="M323.88,828.54L323.88,819.68L323.88,817.53L323.88,814.76L323.88,809.07L323.88,800.98L323.88,798.73L323.88,796.29L323.88,787.94L323.88,777.52L323.88,775.51L323.88,773.42L323.88,769.32L323.88,764.95L323.88,761.03L323.88,756.91L323.88,740.7L323.88,722.31L323.88,720.51L323.88,718.7L323.88,539.89L323.88,361.08L332.18,361.08L340.31,361.08L340.31,478.74L340.31,596.4L457,596.4L459.04,596.4L461.1,596.4L463.17,596.4L465.24,596.4L467.3,596.4L469.32,596.4L471.3,596.4L473.23,596.4L475.08,596.4L476.85,596.4L478.53,596.4L480.1,596.4L481.55,596.4L482.87,596.4L484.05,596.4L841.01,596.4L849.74,596.4L858.22,596.4L866.39,596.4L874.15,596.4L881.45,596.4L888.2,596.4L894.33,596.4L899.79,596.4L904.5,596.4L908.42,596.4L911.52,596.4L945.59,596.4L945.71,596.4L945.85,596.4L946.02,596.4L946.2,596.4L946.4,596.4L946.62,596.4L946.85,596.4L947.09,596.4L947.34,596.4L947.6,596.4L947.87,596.4L948.14,596.4L948.42,596.4L948.69,596.4L948.96,596.4L949.23,596.4L949.5,596.4L949.76,596.4L950.01,596.4L950.25,596.4L950.49,596.4L950.71,596.4L950.92,596.4L965.66,596.4L966.45,596.4L966.5,596.4L967.37,596.4L967.42,596.4L968.41,596.4L968.47,596.4L973.5,596.4L976.29,596.4L979.22,596.4L982.26,596.4L985.4,596.4L988.61,596.4L991.86,596.4L995.12,596.4L998.37,596.4L1001.58,596.4L1004.74,596.4L1007.82,596.4L1010.81,596.4L1013.68,596.4L1016.42,596.4L1019.03,596.4L1021.48,596.4L1023.78,596.4L1025.91,596.4L1027.88,596.4L1102.9,596.4L1113.91,504.5L1121,445.35L1121,484.84L1121,524.32L1147.5,524.32L1174,524.32L1174,532.96L1174,545.52L1158.16,589.87L1158.08,590.1L1158.08,605.97L1158.08,621.84L1157.75,621.84L1033.38,621.84L881.57,621.84L689.5,621.84L688.38,621.84L687.25,621.84L686.1,621.84L684.95,621.84L683.79,621.84L682.62,621.84L681.45,621.84L680.28,621.84L679.1,621.84L677.92,621.84L415.38,621.84L340.84,621.84L340.84,656.3L340.84,690.74L340.84,695.24L340.84,699.7L340.84,705.23L340.84,710.67L340.84,718.98L340.84,726.87L340.84,731.47L340.84,735.88L340.84,748.89L340.84,759.6L340.84,759.85L340.84,760.11L340.84,763.3L340.84,766.23L340.84,770.01L340.84,773.39L340.84,773.64L340.84,773.89L340.84,779.06L340.84,783.01L340.84,785.29L340.84,787.18L340.84,787.43L340.84,787.67L340.84,792.77L340.84,794.6L340.84,796.73L341.64,800.97L341.64,800.98L341.7,801.24L341.74,801.45L341.74,801.45L344.39,814.75L344.39,814.76L344.46,815.06L344.49,815.23L344.49,815.23L347.21,828.54Z" fill="url(#body)" stroke="#08635c" stroke-width="1.45" stroke-linejoin="round" fill-rule="evenodd"/>
 <path d="M307.98,440.05L307.98,382.23L307.98,335.64L373.19,335.64L409.74,335.64L409.74,345.11L409.74,361.08L377.44,361.08L331.25,361.08L320.7,361.08L320.7,398.02L320.7,434.96L320.06,438.3L319.43,441.64L314.53,441.64L309.57,441.64L308.78,440.85ZM630.22,361.08L630.22,351.61L630.22,335.64L637.63,335.64L641.88,335.64L641.88,319.21L641.88,291.12L645.31,291.12L655.66,291.12L655.66,243.99L655.66,183.21L659.54,179.51L662.55,176.64L837.61,176.64L845.2,176.64L845.33,176.64L845.46,176.64L854.16,176.64L864.03,176.64L864.2,176.64L864.37,176.64L870.99,176.64L882.18,181.91L891.59,186.26L902.01,191.09L902.01,192.68L902.01,217.98L902.31,217.98L903.69,217.98L903.71,217.98L903.72,217.98L907.09,217.98L907.77,217.98L907.33,218.24L907.33,218.25L907.32,218.25L907.32,218.25L907.31,218.26L907.31,218.26L904.77,219.97L904.77,219.97L902.68,221.6L902.64,221.64L902.63,221.64L902.59,221.68L902.59,221.68L902.59,221.68L900.89,223.24L900.89,223.24L899.58,224.71L899.52,224.77L899.52,224.77L899.47,224.84L899.47,224.84L899.47,224.84L898.5,226.24L875.27,265.36L864.57,265.36L850.7,265.36L850.7,288.31L850.7,311.26L850.29,313.91L849.88,316.56L826.63,316.56L826.31,316.56L825.96,316.56L825.57,316.56L825.15,316.56L824.69,316.56L824.19,316.56L823.67,316.56L823.12,316.56L822.54,316.56L821.94,316.56L821.32,316.56L820.68,316.56L820.03,316.56L819.36,316.56L818.69,316.56L818.02,316.56L817.34,316.56L816.66,316.56L815.99,316.56L719.67,316.56L670.32,316.56L669.85,316.56L669.38,316.56L668.9,316.56L668.41,316.56L667.93,316.56L667.45,316.56L666.98,316.56L666.51,316.56L666.05,316.56L665.61,316.56L665.18,316.56L664.76,316.56L664.37,316.56L664,316.56L663.65,316.56L646.65,316.56L646.65,332.99L646.65,361.08L640.66,361.08ZM1054.18,217.98L1054.44,218.24L1054.45,218.25L1054.45,218.25L1054.45,218.25L1054.46,218.26L1054.46,218.26L1055.86,219.97L1055.86,219.97L1056.87,221.6L1056.89,221.64L1056.89,221.64L1056.91,221.68L1056.91,221.68L1056.91,221.68L1057.58,223.24L1057.58,223.24L1057.92,224.71L1057.93,224.75L1057.93,224.77L1057.93,224.82L1057.93,224.84L1057.93,224.84L1057.95,225.31L1057.98,226.24L1057.98,226.27L1057.98,226.82L1055.32,265.36L1065.87,265.36L1079.66,265.36L1079.66,288.31L1079.66,311.26L1080.07,313.91L1080.48,316.56L1150.35,316.56L1150.66,316.56L1150.66,333.26L1150.66,349.95L1146.15,349.95L1141.65,349.95L1141.65,355.51L1141.65,361.08L1151.45,361.08L1161.26,361.08L1161.26,398.02L1161.26,434.96L1161.89,438.3L1162.53,441.64L1167.46,441.64L1172.39,441.64L1173.18,440.85L1173.98,440.05L1173.98,367.81L1173.98,295.57L1171.59,293.35L1169.21,291.12L1168.9,291.12L1157.95,291.12L1157.44,291.12L1148.19,291.12L1100.86,291.12L1100.86,230.34L1100.86,183.21L1095.09,177.71L1094.78,177.41L1094.77,177.4L1094.67,177.31L1093.97,176.64L1093.44,176.64L1092.24,176.64L1092.22,176.64L1091.17,176.64L1079.98,181.91L1070.57,186.26L1060.15,191.09L1060.15,216.39L1060.15,217.98L1059.84,217.98L1058.41,217.98L1058.39,217.98L1058.38,217.98L1054.88,217.98Z" fill="url(#lid)" stroke="#2f58a0" stroke-width="1.45" stroke-linejoin="round" fill-rule="evenodd"/>
-<rect x="425.64" y="501" width="748.36" height="16.96" rx="0" fill="#daeee6" stroke="#23816a" stroke-width="1.7"/>
-<path d="M1105.1,501L1174,501" fill="none" stroke="#994e16" stroke-width="1.9" stroke-dasharray="6 3"/>
-<path d="M1105.1,466.02L1174,466.02" fill="none" stroke="#994e16" stroke-width="1.9" stroke-dasharray="6 3"/>
-<path d="M1174,501L1174,466.02" fill="none" stroke="#994e16" stroke-width="3"/>
-<path d="M1174,520.61L1431.58,520.61" fill="none" stroke="#77468b" stroke-width="1.7" stroke-dasharray="7 4"/>
-<path d="M1174,446.41L1431.58,446.41" fill="none" stroke="#77468b" stroke-width="1.7" stroke-dasharray="7 4"/>
-<path d="M1174,520.61L1174,446.41" fill="none" stroke="#77468b" stroke-width="1.7" stroke-dasharray="7 4"/>
+<rect x="425.64" y="501" width="565.38" height="16.96" rx="0" fill="#daeee6" stroke="#23816a" stroke-width="1.7"/>
+<path d="M1039.38,383.34L1092.38,404.54" fill="none" stroke="#994e16" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M1092.38,404.54L1124.18,417.26" fill="none" stroke="#994e16" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M1124.18,417.26L1138.49,424.68" fill="none" stroke="#994e16" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M1138.49,424.68L1138.49,476.62" fill="none" stroke="#994e16" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M1138.49,476.62L1145.38,483.51" fill="none" stroke="#994e16" stroke-width="2" stroke-dasharray="6 3"/>
+<path d="M1145.38,483.51L1314.98,483.51" fill="none" stroke="#994e16" stroke-width="2" stroke-dasharray="6 3"/>
 </g>
 <path d="M1174,269.92L1174,548.7" fill="none" stroke="#194a5a" stroke-width="1" stroke-dasharray="10 3 2 3"/>
 <path d="M1211,515L1174,533.86" fill="none" stroke="#194a5a" stroke-width="1.5"/>
 <polygon points="1174,533.86 1177.59,529.9 1179.32,533.28" fill="#194a5a" stroke="none" stroke-width="1.25"/>
 <path d="M1211,515L1385,515" fill="none" stroke="#194a5a" stroke-width="1.4"/>
 <text x="1385" y="509" font-size="16" text-anchor="end" font-weight="650" style="fill:#194a5a" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">底壳承口平面 Y +41.70</text>
-<path d="M1111,430L1174,483.51" fill="none" stroke="#994e16" stroke-width="1.5"/>
-<polygon points="1174,483.51 1168.96,481.72 1171.42,478.83" fill="#994e16" stroke="none" stroke-width="1.25"/>
-<path d="M1111,430L912,430" fill="none" stroke="#994e16" stroke-width="1.4"/>
-<text x="912" y="424" font-size="16" text-anchor="start" font-weight="650" style="fill:#994e16" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">J8 金属口面</text>
-<text x="920" y="534" font-size="16" text-anchor="start" font-weight="650" style="fill:#23816a" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">PCB 舌端</text>
-<text x="1278" y="484" font-size="17" text-anchor="middle" font-weight="650" style="fill:#77468b" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">直头外模</text>
-<path d="M1357,402L1236,402" fill="none" stroke="#194a5a" stroke-width="1.5"/>
-<polygon points="1236,402 1245,398.58 1245,405.42" fill="#194a5a" stroke="none" stroke-width="1.25"/>
-<text x="1297" y="392" font-size="16" text-anchor="middle" font-weight="650" style="fill:#194a5a" class="number">向前插入</text>
+<path d="M1211,453L1174,483.51" fill="none" stroke="#994e16" stroke-width="1.5"/>
+<polygon points="1174,483.51 1176.65,478.86 1179.07,481.79" fill="#994e16" stroke="none" stroke-width="1.25"/>
+<path d="M1211,453L1379,453" fill="none" stroke="#994e16" stroke-width="1.4"/>
+<text x="1379" y="447" font-size="16" text-anchor="end" font-weight="650" style="fill:#994e16" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">软线从裙下引出</text>
+<text x="920" y="534" font-size="16" text-anchor="start" font-weight="650" style="fill:#23816a" class="number" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">PCB 无 USB 母座</text>
 <path d="M1171.35,524.32L1378,524.32" fill="none" stroke="#48626a" stroke-width="1"/>
 <path d="M1171.35,441.64L1378,441.64" fill="none" stroke="#48626a" stroke-width="1"/>
 <path d="M1375,524.32L1375,441.64" fill="none" stroke="#194a5a" stroke-width="1.5"/>
@@ -160,7 +156,7 @@
 <path d="M908,577L908,585" fill="none" stroke="#173239" stroke-width="1.8"/>
 <path d="M961,577L961,585" fill="none" stroke="#173239" stroke-width="1.8"/>
 <text x="968" y="586" font-size="14" text-anchor="start" font-weight="400" style="fill:#48626a" class="number">5 mm</text>
-<text x="1389" y="586" font-size="15" text-anchor="end" font-weight="400" style="fill:#48626a" class="number">零距离用共面基准线表示，不画伪间隙。</text>
+<text x="1389" y="586" font-size="15" text-anchor="end" font-weight="400" style="fill:#48626a" class="number">线在承口内横向过渡，弯曲与插头以实物试配为准。</text>
 <rect x="30" y="635" width="421" height="144" rx="7" fill="#edf3f2" stroke="none" stroke-width="1"/>
 <rect x="30" y="647" width="4" height="21" rx="0" fill="#08635c" stroke="none" stroke-width="1"/>
 <text x="45" y="664" font-size="19" text-anchor="start" font-weight="700" style="fill:#08635c" class="number">底部入口 → 盖内螺母</text>
@@ -177,11 +173,11 @@
 <text x="477" y="766" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">螺尖 Z 30.10；至孔底 Z 31.90 还余 1.80。</text>
 <rect x="887" y="635" width="523" height="144" rx="7" fill="#edf3f2" stroke="none" stroke-width="1"/>
 <rect x="887" y="647" width="4" height="21" rx="0" fill="#2f58a0" stroke="none" stroke-width="1"/>
-<text x="902" y="664" font-size="19" text-anchor="start" font-weight="700" style="fill:#2f58a0" class="number">J8　口面内凹 0.00（名义）</text>
-<text x="902" y="691" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">金属口与实网格后方平面均为 Y +41.70。</text>
-<text x="902" y="716" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">板心与底座同心；凸舌端面与金属口共面。</text>
-<text x="902" y="741" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">开口宽 16.8，中央实网格高 7.80；两侧为实心承托。</text>
-<text x="902" y="766" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">外模上限 13 × 7，止于外面；金属口不是微雪原生口。</text>
+<text x="902" y="664" font-size="19" text-anchor="start" font-weight="700" style="fill:#2f58a0" class="number">不重印 · 利用旧后孔</text>
+<text x="902" y="691" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">塑料后方平面 Y +41.70，开口宽 16.8。</text>
+<text x="902" y="716" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">中央实网格高 7.80，内侧有台阶。</text>
+<text x="902" y="741" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">用薄头软数据线直插微雪，从后孔引出线身。</text>
+<text x="902" y="766" font-size="16" text-anchor="start" font-weight="400" style="fill:#173239" class="number">接电脑前，必须物理断开 J10 的外部 5 V。</text>
 <text x="31" y="812" font-size="17" text-anchor="start" font-weight="400" style="fill:#48626a" class="number">外裙下包 7.60，在 USB 上方连续通过，不保留细长吊耳；正前裙厚 1.20、单边间隙 0.30、底壳主壁 1.55。</text>
 <path d="M35,850L1405,850" fill="none" stroke="#d9e3e3" stroke-width="1.5"/>
 <text x="36" y="876" font-size="15" text-anchor="start" font-weight="400" style="fill:#48626a" class="number">单位 mm   ·   正交剖切，横纵等比例   ·   虚线不代表内部构造或实测</text>

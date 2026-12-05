@@ -1,4 +1,4 @@
-"""On an explicitly selected J8 port, check the board reply and read one TF sector."""
+"""On an explicitly selected native USB port, check the board reply and read one TF sector."""
 
 import argparse
 import re
@@ -23,7 +23,7 @@ def command(port, text, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", required=True, help="confirmed J8 port, e.g. COM5")
+    parser.add_argument("--port", required=True, help="confirmed ESP32-C3 native port, e.g. COM5")
     args = parser.parse_args()
     with serial.Serial(port=None, baudrate=115200, timeout=0.1, write_timeout=1) as usb:
         usb.port, usb.dtr, usb.rts = args.port, False, False
@@ -32,14 +32,14 @@ def main():
         print(info)
         if not all(re.search(s, info) for s in (
             r"BOARD \(expected\): Talking Flower .*target=esp32c3", r"CHIP: ESP32-C3 ",
-            r"FLASH: detected bytes=[1-9]\d*", r"J8 native USB Serial/JTAG",
+            r"FLASH: detected bytes=[1-9]\d*", r"ESP32-C3 native USB Serial/JTAG",
         )):
             raise RuntimeError("unexpected board response; no SD command sent")
         result = command(usb, "sdread", 15)
         print(result)
         if "SD READ: sector 0 (contents not printed): ESP_OK" not in result:
             raise RuntimeError("card init/sector read not demonstrated")
-        print("Observed J8 reply and SD sector read only; no audio or file write requested.")
+        print("Observed native USB reply and SD sector read only; no audio or file write requested.")
 
 
 if __name__ == "__main__":

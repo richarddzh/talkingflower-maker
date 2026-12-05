@@ -56,7 +56,7 @@ static void info(void)
     err = esp_flash_get_physical_size(NULL, &size);
     if (err == ESP_OK) printf("FLASH: detected bytes=%" PRIu32 " (no flash write test)\n", size);
     else printf("FLASH size: %s\n", esp_err_to_name(err));
-    printf("J8 native USB Serial/JTAG; KEY GPIO0 now %s\n",
+    printf("ESP32-C3 native USB Serial/JTAG; KEY GPIO0 now %s\n",
            gpio_get_level(PIN_KEY) ? "released/high" : "pressed/low");
 }
 

@@ -23,7 +23,7 @@ key_chord=40.0;
 key_chord_angle=270;
 panel_base=pcb_z+1.6+17.4-rim;
 panel_top=panel_base+panel;
-usb_face=pcb_J8.y+3.675;
+usb_face=41.7; // Frozen datum of the already printed rear opening.
 board_shift=0;
 pcb_offset=[0,board_shift];
 function on_board(p)=p+pcb_offset;
@@ -176,7 +176,7 @@ module pot_foot(){
     }
 }
 wire_slot=[-36.6,5];
-usb_z=pcb_z+1.6+1.65; // J8 centre, not the native receptacle on the C3 mezzanine
+usb_z=pcb_z+1.6+1.65; // Centre of the printed cable opening.
 panel_face=board_shift+usb_face;
 usb_slot_half=8.4;
 usb_slot_floor=pcb_z-.6;
@@ -357,11 +357,11 @@ function horn_ring(band,d,angle,dz=0)=
     [for(v=band) v[0]+d/2*(v[1]*cos(angle)+v[2]*sin(angle))+[0,0,dz]];
 module bow_ear(){
     hull(){
-        translate([10.7,-1.05,9.8]) scale([1.5,2.5,1.75]) sphere(1,$fn=32);
-        translate([14,-1,13.2]) scale([2.35,3.0,4.0]) sphere(1,$fn=36);
-        translate([23.2,-1.3,14.4]) rotate([0,-19,0])
-            scale([8.1,4,7.45]) sphere(1,$fn=48);
-        translate([31.4,-1.8,18]) scale([3.2,2.2,3.1]) sphere(1,$fn=40);
+        translate([10.7,-1.05,9.8]) scale([1.5,2.5,1.75]) sphere(1,$fn=40);
+        translate([15,-1.25,14.1]) scale([3.0,3.8,4.6]) sphere(1,$fn=48);
+        translate([25.2,-2.3,16.3]) rotate([0,-15,0])
+            scale([11.5,5.2,9.4]) sphere(1,$fn=64);
+        translate([32.3,-3.1,19.2]) scale([5.4,4.4,6.6]) sphere(1,$fn=64);
     }
 }
 module horn(){
@@ -423,13 +423,6 @@ module electronics(){
     for(p=concat(pads_J6,pads_J7))
         color([.65,.67,.67]) at(p,11.1) cylinder(d1=1.6,d2=.5,h=2.5);
     color(dark) at(key,1.6) rounded(15.6,15.6,1,11.5);
-    color(dark) at(pcb_U2,2.65) cube([3,3,2.1],center=true);
-    color([.65,.68,.68]) at([0,usb_face-3.675],3.25) difference(){
-        cube([8.94,7.35,3.3],center=true);
-        translate([0,2,0]) cube([8.3,5,2.5],center=true);
-    }
-    for(p=[pcb_L1,pcb_L2]) color([.38,.39,.39]) at(p,3.1) cube([5.5,5.5,3],center=true);
-
     // Rotation follows the PCB: the two inlets face the left-hand wire slot.
     at(pcb_J10,1.6) rotate([0,0,90]) translate([-2.84,-.5,0]){
         color([.12,.45,.24]) difference(){
@@ -448,10 +441,10 @@ module electronics(){
 module harness(){
     for(i=[0:1]) {
         terminal_y=pcb_J10.y-5.08*i;
-        pts=[[-21,-31.25,deck-3],[-22.4-i*1.5,-32.1,deck-3],[-25.4-i*.9,-29,deck-3],[-32-i,-17,deck-2.8],
-             [-28.6-i*1.4,-8,deck-2.4],[-29.6-i*1.4,-1,deck-2], // round the inboard side of L3's guard
-             [wire_slot.x,wire_slot.y+i*2,deck-1.6],
-             [wire_slot.x,wire_slot.y+i*2,pcb_z+6.3],[-33.8-i*.7,terminal_y-2.5,pcb_z+6.3],
+        // Only the external module's regulated output to J10 is shown.
+        pts=[[19-i,24+i,pcb_z+3],[11,29+i,pcb_z+3],[0,33+i,pcb_z+4],
+             [-14,32+i,pcb_z+5],[-25,27+i,pcb_z+5],[-32,20+i,pcb_z+6.3],
+             [-33.8-i*.7,terminal_y-2.5,pcb_z+6.3],
              [-31.3-i*.5,terminal_y,pcb_z+6.3],[pcb_J10.x-4.45,terminal_y,pcb_z+6.3]];
         color(i?dark:[.8,.12,.08]) for(j=[1:len(pts)-1]) hull(){
             translate(pts[j-1]) sphere(d=1.4,$fn=14);
@@ -474,10 +467,13 @@ module assembly(gap=0){
 }
 module sound_half(){intersection(){children(); translate([-90,-80,-10]) cube([voice.x+90,160,210]);}}
 module usb_example(){
-    translate([0,panel_face,usb_z]){
-        color([.72,.75,.73]) translate([0,-3.1,0]) cube([8.3,6.6,2.5],center=true);
-        color(dark) translate([0,7.7,0]) cube([13,15,7],center=true);
-        color(dark) translate([0,36,0]) rotate([90,0,0]) cylinder(d=5,h=22);
+    // Schematic cable preview only; mated plug and bend radius require trial fit.
+    pts=[[c3_at.x,c3_at.y+13,45.55],[c3_at.x,12,45.55],[-19,27,42],
+         [-8,34,40],[-5,37,38.8],[-4.5,38.35,38.1],[1,38.35,33.2],
+         [4,39,usb_z],[5,42,usb_z],[5,55,usb_z]];
+    color(dark) for(i=[1:len(pts)-1]) hull(){
+        translate(pts[i-1]) sphere(d=2.5,$fn=20);
+        translate(pts[i]) sphere(d=2.5,$fn=20);
     }
 }
 // Assembly guide overlay only; H numbers match the board, L numbers identify cover screws.

@@ -12,7 +12,7 @@ import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 import pcbnew as k
 from cat_silkscreen import verify_cats
-from mechanical import geometry, point
+from mechanical import TF_CENTER_FROM_ROW, TF_SIZE, TF_STACK, geometry, point
 from pin_guide import write as write_pin_guide
 from profile_geometry import MODULE
 from generate import LEGENDS, REVISION
@@ -52,8 +52,8 @@ def header(ref,x,y,dx,dy,*nets):
 
 header("J1",-28.22,-2.3,0,2.54,"5V","GND","3V3","KEY","AMP_SD","AMP_GAIN","TF_CLK","BCLK","WS")
 header("J2",-12.98,-2.3,0,2.54,"TF_MOSI","TF_MISO","","","","","TF_CS","MIC_SD","AMP_DIN")
-header("J3",26.3,6.12,0,-2.54,"WS","BCLK","AMP_DIN","AMP_GAIN","AMP_SD","GND","5V")
-header("J4",4.6,6.6,-2.54,0,"3V3","TF_CS","TF_MOSI","TF_CLK","TF_MISO","GND")
+header("J3",28.15,7.02,0,-2.54,"WS","BCLK","AMP_DIN","AMP_GAIN","AMP_SD","GND","5V")
+header("J4",5.7,2,-2.54,0,"GND","3V3","TF_CS","TF_CLK","TF_MOSI","TF_MISO")
 header("J6",27.5,15.46,0,2.54,"BCLK","WS","GND")
 header("J7",19.88,15.46,0,2.54,"MIC_SD","3V3","GND")
 top=[t for t in board.GetDrawings() if isinstance(t,k.PCB_TEXT) and t.GetLayer()==k.F_SilkS]
@@ -110,6 +110,7 @@ vertices=[world(chain.CPoint(i)) for i in range(chain.PointCount())]
 if vertices[-1]==vertices[0]: vertices.pop()
 interface={"revision":revision,"board_sha256":digest,"mm":"case XY; +Y rear",
            "power_module_xy":[[MODULE[0],-MODULE[3]],[MODULE[2],-MODULE[1]]],
+           "tf_size":TF_SIZE,"tf_center_from_row":TF_CENTER_FROM_ROW,"tf_stack":TF_STACK,
            "outline":vertices,
            "edge":[[world(e.GetStart()),world(e.GetArcMid()) if e.GetShape()==k.SHAPE_T_ARC else None,world(e.GetEnd())]
                    for e in sorted(edges,key=lambda e:(e.GetStartX(),e.GetStartY()))],

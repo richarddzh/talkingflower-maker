@@ -17,6 +17,8 @@ def interface():
 def sync():
     data = interface()
     values = {"board_sha": data["board_sha256"], "board_outline": data["outline"]}
+    for key in ("tf_size", "tf_center_from_row"):
+        values[key] = data[key]
     for ref in ("H1","H2","H3","SW1","J1","J2","J3","J4","J6","J7","J10"):
         values[f"pcb_{ref}"] = data["anchors"][ref]
     for ref in ("J1","J2","J3","J4","J6","J7"):

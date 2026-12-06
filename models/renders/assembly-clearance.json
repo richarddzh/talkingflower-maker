@@ -1,7 +1,18 @@
 {
-  "board_sha256": "8511b0efd7935cdc0a0daf98e96774f22df609a84b186e9341f4f36fddfd9a65",
-  "lid_sha256": "ec3e1855a3c8cdb24f2d87e51733367b9ac2651b3a7145b03b1aba9c80256b9c",
+  "board_sha256": "915615e1353e574e2975c85448448ead96a1fc349032cea77683a2428c865c71",
+  "lid_sha256": "8154cd59f67084a56acb47c55472b7585c9d4f9a1fab37249ef0c1ee3e25955f",
   "pcb_top": 30.9,
+  "speaker_tf": {
+    "tf_top": 41.4,
+    "speaker_bottom": 42.029979999999995,
+    "speaker_top": 49.22998,
+    "seat": 49.72998,
+    "clearance": 0.6299799999999962,
+    "overlap": [
+      19.0,
+      10.35
+    ]
+  },
   "stacks": [
     {
       "name": "C3 substrate and pin solder",
@@ -28,8 +39,8 @@
         12
       ],
       "top": 47.8,
-      "roof": 48.299999618530265,
-      "clearance": 0.49999961853026775
+      "roof": 48.09999885559081,
+      "clearance": 0.29999885559081463
     },
     {
       "name": "external module gauge",
@@ -42,8 +53,8 @@
         17.0
       ],
       "top": 43.9,
-      "roof": 48.299999618530265,
-      "clearance": 4.399999618530266
+      "roof": 48.09999885559081,
+      "clearance": 4.199998855590813
     },
     {
       "name": "C3 native Type-C shell",
@@ -104,22 +115,36 @@
     {
       "name": "amp board outside the plug allowance",
       "center": [
-        18.8,
-        1.5
+        20.65,
+        0.6000000000000005
       ],
       "size": [
         20,
         18.5
       ],
-      "top": 47.3,
+      "top": 43.9,
+      "roof": 44.8000015258789,
+      "clearance": 0.9000015258788991
+    },
+    {
+      "name": "amp pin solder above the header",
+      "center": [
+        28.15,
+        0.6000000000000005
+      ],
+      "size": [
+        2.5,
+        17.6
+      ],
+      "top": 46.4,
       "roof": 48.299999618530265,
-      "clearance": 0.9999996185302678
+      "clearance": 1.8999996185302663
     },
     {
       "name": "local amp plug and routed lead envelope",
       "center": [
-        12.75,
-        1.55
+        14.599999999999998,
+        0.6500000000000006
       ],
       "size": [
         8.8,
@@ -454,16 +479,16 @@
     {
       "name": "TF+socket",
       "center": [
-        -1.75,
-        1.1500000000000004
+        -0.6499999999999999,
+        8.0
       ],
       "size": [
-        18.5,
-        18.5
+        19.0,
+        28.5
       ],
-      "top": 43.9,
-      "roof": 45.3000015258789,
-      "clearance": 1.4000015258788991
+      "top": 41.4,
+      "roof": 48.09999885559081,
+      "clearance": 6.699998855590813
     }
   ]
 }

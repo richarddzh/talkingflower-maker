@@ -33,7 +33,7 @@ guide_views=[
     ("lid-outer","lid","47,0,26"), ("lid-inner","lid","145,0,18"), ("lid-edge","lid","83,0,70"),
     ("horn-mouth","horn","79,0,0"), ("horn-profile","horn","85,0,90"), ("horn-throat","horn","147,0,200"),
     ("screw-map","screw-map","9,0,0"), ("usb-service","usb-service","48,0,190"),
-    ("battery-service","battery-service","98,0,145"), ("key-service","key-service","83,0,4"),
+    ("battery-service","battery-service","65,0,175"), ("key-service","key-service","83,0,4"),
 ]
 def render(view,part,camera):
     if view=="key-service":

@@ -18,7 +18,7 @@ def write(board,parts,path):
         "J1":"5V GND 3V3/OUT IO0/KEY IO1/AMP-SD IO2/GAIN IO3/CLK IO4/BCLK IO5/WS".split(),
         "J2":"IO21/MOSI IO20/MISO IO19/USB IO18/USB IO10/LED IO9/BOOT IO8/CS IO7/MIC IO6/DIN".split(),
         "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/IO2 SD/IO1 GND VIN/5V".split(),
-        "J4":"3V3 CS/IO8 MOSI/IO21 CLK/IO3 MISO/IO20 GND".split(),
+        "J4":"GND 3V3 CS/IO8 CLK/IO3 MOSI/IO21 MISO/IO20".split(),
         "J6":"SCK/IO4 WS/IO5 L/R/GND".split(), "J7":"SD/IO7 VDD/3V3 GND".split()}
     text(24,40,"元件面俯视｜从 PCB 正面插接，不是背面镜像",26)
     panel(20,62,436,490,"整板定位｜上沿整条直切")
@@ -46,12 +46,12 @@ def write(board,parts,path):
     panel(472,62,668,340,"读卡器从左到右，其余模块从上到下")
     for x,ref in [(492,"J4"),(654,"J3"),(830,"J7"),(992,"J6")]:
         text(x,121,ref+{"J3":"　功放","J4":"　TF","J6":"　麦右","J7":"　麦左"}[ref],18)
-        pads=sorted(parts[ref].Pads(),key=lambda p:p.GetPosition().x if ref=="J4" else p.GetPosition().y)
+        pads=sorted(parts[ref].Pads(),key=lambda p:int(p.GetNumber()) if ref=="J4" else p.GetPosition().y)
         for i,p in enumerate(pads):
             n=int(p.GetNumber())
-            text(x,156+i*33,f"#{n}  {labels[ref][n-1]}",15)
+            text(x,150+i*31,f"#{n}  {labels[ref][n-1]}",15)
     panel(472,418,668,134,"装配方向")
-    text(488,479,"TF 右端方脚为 3V3，卡口朝板图上方。J3 下方方脚是 LRC。")
+    text(488,479,"TF 右端方脚为 GND。卡座朝下、卡口朝后，只插 3.3 V 内排。")
     text(488,515,"麦克风看焊点/声孔面；SCK 与 SD 朝板图上方。")
     panel(20,568,1120,147,"J1 / J2　微雪 ESP32-C3-Zero-M（先断开 J10 外部电源，再接原生 USB）")
     for i,ref in enumerate(("J1","J2")):

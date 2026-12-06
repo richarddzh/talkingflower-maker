@@ -4,6 +4,10 @@ import math
 import pcbnew as k
 from profile_geometry import BLEND, FRONT, H2, H3, MODULE, POSTS, REAR, SIDE, SW1_Y, passive_profile
 
+# Conservative XY and Z gauges; see assets/references/README.md.
+TF_SIZE = (19, 28.5)
+TF_CENTER_FROM_ROW = 10
+TF_STACK = 10.5
 
 def point(v):
     return complex(k.ToMM(v.x)-100, k.ToMM(v.y)-100)
@@ -75,19 +79,18 @@ def geometry(board, overlay=False):
 
     mic=(pad("J6",2)+pad("J7",2))/2
     terminal=(pad("J10",1)+pad("J10",2))/2
-    tf=(pad("J4",1)+pad("J4",6))/2
+    tf=(pad("J4",1)+pad("J4",6))/2-TF_CENTER_FROM_ROW*1j
     parts={
         "C3":rect(pad("J1",1)+complex(7.62,10.16),18,23.5),
         "amp":rect((pad("J3",1)+pad("J3",7))/2-7.5,20,18.5),
-        "TF":rect(tf-7.75j,18.5,18.5),
-        "TF lip":rect(tf-12.25j,14.5,16),
+        "TF":rect(tf,*TF_SIZE),
         "key":rect(at("SW1"),18.3,18.3),
         "mic":rect(mic,16,16),
         "J10":rect(terminal-.05j,7.9,6.9),
     }
     for name,box in parts.items():
         assert gap(MODULE,box)>.5, f"power module/{name}"
-    for ref,others in (("TF",("J10","amp","C3","key")),("TF lip",("amp","C3")),("J10",("C3","key"))):
+    for ref,others in (("TF",("J10","amp","C3","key","mic")),("J10",("C3","key"))):
         for other in others:
             assert gap(parts[ref],parts[other])>.5, f"{ref}/{other}"
     c3=parts["C3"]
@@ -123,4 +126,7 @@ def geometry(board, overlay=False):
         print(f"Routed outline: {width:.2f} x {height:.2f} mm; area {area:.0f} mm² before drills.")
         print(f"13 x 17 mm clear rectangle behind PCB: x={x}..{X}, board y={y}..{Y}.")
         print(f"H2 centre to routed edge: {outline_clearance(at('H2'),vertices):.2f} mm.")
+        print(f"TF V3 XY gauge: {TF_SIZE[0]} x {TF_SIZE[1]} mm, "
+              f"C3 clearance {gap(parts['TF'],parts['C3']):.2f} mm, "
+              f"amp clearance {gap(parts['TF'],parts['amp']):.2f} mm.")
         print("; ".join(f"{ref} ({at(ref).real:.2f},{at(ref).imag:.2f})" for ref in ("H1","H2","H3","SW1","J6","J7","J4","J10")))

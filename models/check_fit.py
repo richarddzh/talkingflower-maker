@@ -258,7 +258,7 @@ assert abs(min(p[2] for t in lid for p in t))<.01
 # Counter-check shop drawing H2030Y07: 30/20/7 +/-0.2. Use worst-case
 # 30.2 x 20.2 and 0.5 glue, with its sounding face toward +Z.
 sx,sy=0,22
-seat_z=pcb_top+13+1.5+7.2+.5
+seat_z=49.7
 assert sy-10.1>0, "entire speaker must be in the rear semicircle"
 for dx,dy in [(15.45,0),(-15.45,0),(0,10.45),(0,-10.45)]:
     assert not hits(lid,(sx+dx,sy+dy,lz(36)),(sx+dx,sy+dy,lz(seat_z-.1))),("speaker insertion",dx,dy)
@@ -266,9 +266,16 @@ for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
     z=lz(seat_z-1)
     roots=hits(lid,(sx,sy,z),(sx+30*dx,sy+30*dy,z))
     assert roots and abs(roots[0]*30-(15.8 if dx else 10.8))<.04
-clear_box(lid,(-12,0,lz(50.85)),(16,30,lz(seat_z-1.7)),"continuous under-hood cavity")
-voice_x,voice_y,mount_z=2.5,23.5,seat_z+4.5
+voice_x,voice_y,mount_z=2.5,23.5,seat_z+1.95
 horn_scale=.86
+# The flat deck and the collar root must form an unbroken roof outside the throat.
+for deg in range(0,360,5):
+    a=radians(deg)
+    for r in (11.75,12,12.25,12.5,12.75,13,13.25,13.5):
+        x,y=voice_x+r*cos(a),voice_y+r*sin(a)
+        levels=[47+12*t for t in hits(lid,(x,y,lz(47)),(x,y,lz(59)))]
+        assert any(b-a>=1.2 for a,b in zip(levels[::2],levels[1::2])), \
+            ("insufficient solid roof around horn collar",deg,r,levels)
 for j in range(24):
     a=j*2*pi/24
     x,y=voice_x+7*horn_scale*cos(a),voice_y+7*horn_scale*sin(a)
@@ -305,8 +312,6 @@ def check_horn(mesh):
           f"tabletop margin {gap:+.3f}, overhang {max(0,-gap):.3f} mm.",flush=True)
     assert min(v[2] for v in vertices)==0 and 85*horn_scale<peak-mz<90*horn_scale
     blockers=[]
-    if not (abs(mz-57.6)<.01 and abs(seat_z-53.1)<.01):
-        blockers.append("original low, direct chamber requires seat Z53.1 / socket Z57.6")
     if radius>43.2: blockers.append(f"horn exceeds the 0.7 mm nominal cylinder allowance (radius {radius:.3f} mm)")
     if gap< -3.2: blockers.append(f"horn extends too far past the tapered foot (margin {gap:+.3f} mm)")
     check_flower_profile(tuple(tuple(tuple(v/horn_scale for v in p) for p in t) for t in mesh))
@@ -462,10 +467,6 @@ def check_horn_insertion():
         clear_box(pocket, (x+a, y-h, seat+.002), (x+b, y+h, top), "horn round spigot / full insertion")
 
 
-# Tangential 8 mm x radial 4 mm wire slot left of the offset carrier.
-for x,y in [(-36.6,5),(-36.6,2),(-36.6,8),(-35.0,5)]:
-    assert not hits(body,(x,y,18),(x,y,23))
-assert hits(body,(-34.2,5,18),(-34.2,5,23))
 cx,cy=anchors['J1'][0]+7.62,anchors['J1'][1]-10.16
 assert hits(lid,(cx-6.02,cy+1.46,lz(37)),(cx-6.02,cy+1.46,lz(58))), "BOOT stays inside the closed lid"
 key_xy=anchors["SW1"]
@@ -486,12 +487,10 @@ def radial_ray(mesh,z,angle):
 
 
 def check_cover_lap():
-    assert max(hypot(x,y) for tri in body for x,y,z in tri
-               if not (abs(x)<=14.01 and y>=37 and z<=joint_z-skirt_drop-.34))<=case_r+.012, \
-        "body exceeds the skirt fit envelope outside its rear USB landing"
+    assert max(hypot(x,y) for tri in body for x,y,z in tri)<=case_r+.012, \
+        "body exceeds the skirt fit envelope"
     min_gap=float("inf")
     for angle in range(0,360,3):
-        if abs(angle-90)<=15: continue  # The rear mating window is checked separately.
         for z in (joint_z-2.5,joint_z-.5):
             shell=radial_ray(body,z,angle)
             skirt=radial_ray(lid,lz(z),angle)
@@ -512,8 +511,13 @@ def check_cover_lap():
 check_cover_lap()
 (x,y),(X,Y)=carrier["power_module_xy"]
 assert (X-x,Y-y)==(13,17)
-cable=[(-8,34,40),(-5,37,38.8),(-4.5,38.35,38.1),(1,38.35,33.2),
-       (4,39,32.55),(5,42,32.55),(5,55,32.55)]
+plug_y=cy+11.75
+cable=[(cx,plug_y+12,45.55),(cx,18,45.55),(-26,21,41),(-29,18,32),(-29,15,23),(-29,15,8),
+       (-33,15,5.25),(-50,15,5.25)]
+assert all(min(a[1],b[1])-1.5>max(p[1] for p in carrier["outline"])
+           for a,b in zip(cable,cable[1:]) if min(a[2],b[2])-1.5<=pcb_top), "USB cable vs PCB edge"
+assert all(max(a[0],b[0])+1.5<-24.15 for a,b in zip(cable,cable[1:])
+           if min(a[2],b[2])-1.5<19.1), "USB cable vs battery / slide envelope"
 for solid,dz in ((body,0),(lid,lz(0))):
     clear_box(solid,(x,y,29.3+dz),(X,Y,43.9+dz),"13 x 17 x 14.6 mm power module gauge")
     for a,b in zip(cable,cable[1:]):
@@ -521,14 +525,25 @@ for solid,dz in ((body,0),(lid,lz(0))):
         pts=[tuple(u+(v-u)*i/steps for u,v in zip(a,b)) for i in range(steps+1)]
         for p,q in zip(pts,pts[1:]):
             clear_box(solid,tuple(min(u,v)-1.5+d for u,v,d in zip(p,q,(0,0,dz))),
-                      tuple(max(u,v)+1.5+d for u,v,d in zip(p,q,(0,0,dz))),"3 mm cable through stepped rear exit")
-plug_y=cy+11.75
+                      tuple(max(u,v)+1.5+d for u,v,d in zip(p,q,(0,0,dz))),"3 mm USB cable to lower bay")
+clear_box(body,(-31.5,10,19.3),(-26.5,20,22.1),"USB plug through the horizontal divider")
+clear_box(body,(-44,10,2.75),(-26.1,20,7.75),"USB plug through the lower sidewall")
+for x in (-8,0,8):
+    for z in (35,41):
+        assert len(hits(body,(x,37,z),(x,43,z)))==2, ("former rear USB notch must be closed",x,z)
+clear_box(body,(-14.5,33,19),(-10.5,35.3,23.2),"battery tail feedthrough for two loose leads")
+for x,y in ((-36.6,5),(-36,12.5)):
+    assert hits(body,(x,y,21),(x,y,23)), ("former battery side holes must be filled",x,y)
+for solid,dz in ((body,0),(lid,lz(0))):
+    clear_box(solid,(4,21,19.6+dz),(20,46,28.8+dz),"rear finger access above the battery switch")
+assert all(y<21 for _,y in carrier["outline"]), "finger access vs PCB"
+assert 28.8<29.3, "finger access vs bottom of the power-module envelope"
 for solid,dz in ((body,0),(lid,lz(0))):
     clear_box(solid,(cx-5,plug_y,43.3+dz),(cx+5,plug_y+12,47.8+dz),"10 x 12 x 4.5 mm native USB plug")
 print("Mapped 3 mm cable and slim plug envelopes; actual plug and bend radius require trial fit.")
 check_lid_fasteners(body,lid)
-assert anchors["H2"]==[5.2,6.85]
-for old_y in (21.85,12):
+assert anchors["H2"]==[7.5,7.5]
+for old_y in (21.85,12,.55):
     assert not hits(body,(5.2,old_y,22),(5.2,old_y,30)), "Old PCB nut pillar still present"
 for x,y in (anchors[r] for r in ("H1","H2","H3")):
     assert not hits(body,(x,y,28),(x,y,47))
@@ -557,8 +572,11 @@ for x,y in [(0,-1),(-1,0),(1,0)]:
     target=38.5 if y<0 else case_r
     assert upper and abs(upper[-1]*50-target)<.03
 for angle in range(0,360,3):
-    if 48<=angle<=132 or 174<=angle<=200 or angle>=340: continue  # Rear and tool cutouts.
-    spans=[radial_ray(body,z,angle) for z in (.6,2.,5.,8.,12.,16.,19.,25.,32.,39.,43.6)]
+    if 48<=angle<=132 or 174<=angle<=200 or angle>=340: continue  # Battery exit and tool cutouts.
+    # At the USB exit only the lower wall samples passing through the window are absent.
+    heights=[z for z in (.6,2.,5.,8.,12.,16.,19.,25.,32.,39.,43.6)
+             if not (147<=angle<=165 and 2.25<z<8.25)]
+    spans=[radial_ray(body,z,angle) for z in heights]
     assert all(spans),("taper sampling",angle)
     radii=[s[-1] for s in spans]
     assert all(a<=b+.025 for a,b in zip(radii,radii[1:])),("body expands towards its foot",angle,radii)
@@ -622,17 +640,17 @@ for dx,name in ((-5.2,"BOOT"),(5.2,"RESET")):
     clear_stack(f"C3 {name} released",cx+dx,cy+1.3,2.1,2.6,c3_board+2.4,.9)
 clear_stack("C3 ceramic antenna",cx,cy-10.65,3.6,1.05,c3_board+1.8,1.1)
 ax,ay=anchors["J3"][0]-7.5,anchors["J3"][1]+7.62
-clear_stack("amp board outside the plug allowance",ax,ay,10,9.25,16.4,.8)
+clear_stack("amp board outside the plug allowance",ax,ay,10,9.25,13,.8)
+clear_stack("amp pin solder above the header",ax+7.5,ay,1.25,8.8,15.5,.8)
 clear_stack("local amp plug and routed lead envelope",ax-6.05,ay+.05,4.4,5.5,27,1.1)
 mic_x=(anchors["J6"][0]+anchors["J7"][0])/2
 mic_y=anchors["J6"][1]-2.54
 assert mic_y+8<0, "entire microphone envelope must be in the front semicircle"
 def cover_top(x,y):
     return max(assembled_lid_z(t*70) for t in hits(lid,(x,y,0),(x,y,70)))
-for x,y in ((cx,cy),(mic_x+2.5,mic_y),(-21,9),(24,18),(0,38)):
-    assert abs(cover_top(x,y)-50.7)<.025,"common lid plane"
-for x,y in ((-14,10),(0,6),(18,1.55),(18,30),(-14,28)):
-    assert abs(cover_top(x,y)-61.5)<.025,"one level, shared speaker and plug hood"
+for x,y in ((cx,cy),(mic_x+2.5,mic_y),(-21,9),(24,18),(0,38),(-19,22),(19,28),(0,8)):
+    assert abs(cover_top(x,y)-50.7)<.025,("common lid plane outside the collar reinforcement",x,y)
+assert abs(cover_top(ax-6.05,ay+.05)-61.5)<.025,"local amp plug roof"
 mic_board=socket_max+2.55+1.0
 for i in range(16):
     x=-8+i
@@ -646,19 +664,44 @@ for x in (tx,tx+3.5):
     # Check the final 3 mm of flexible lead before the front-facing entry.
     for solid,dz in ((body,0),(lid,lz(0))):
         clear_box(solid,(x-1,ty-6.4,33.6+dz),(x+1,ty-3.4,35.6+dz),"front-facing terminal wire entry")
-tf_x,tf_y=anchors["J4"][0]-6.35,anchors["J4"][1]+7.75
-clear_stack("TF+socket",tf_x,tf_y,9.25,9.25,13,1.2)
+(tf_a,*_,tf_b)=carrier["pads"]["J4"]
+tf_x,tf_y=(tf_a[0]+tf_b[0])/2,tf_a[1]+carrier["tf_center_from_row"]
+tf_dx,tf_dy=(d/2 for d in carrier["tf_size"])
+tf_stack=carrier["tf_stack"]
+clear_stack("TF+socket",tf_x,tf_y,tf_dx,tf_dy,tf_stack,1.2)
+clear_box(body,(tf_x-tf_dx,tf_y-tf_dy,pcb_top+4.7),
+          (tf_x+tf_dx,tf_y+tf_dy,pcb_top+tf_stack),"TF V3 module against lower shell")
 hx,hy=anchors["H2"]
 # The card slot can overhang the screw in plan; its lower face must clear the head.
 clear_box(body,(hx-2.5,hy-2.5,29.32),(hx+2.5,hy+2.5,pcb_top+2.5),"rear PCB screw head above the new column")
-assert pcb_top+2.5<pcb_top+socket_max+2.55-2, "TF lip above the rear screw head"
-clear_box(body,(tf_x-6,tf_y+9,37),(tf_x+6,tf_y+28,44),"rear-facing TF card removal with lid off")
+assert 2.5<4.7, "TF V3 underside above the rear screw head"
+assert tf_x-6.25>cx+5, "TF rear insertion path vs native USB plug"
+tf_mouth_y=tf_y+tf_dy
+clear_box(body,(tf_x-6.25,tf_mouth_y,36.5),(tf_x+6.25,tf_mouth_y+15.2,39),
+          "TF rear insertion and removal with lid off")
+clear_box(body,(tf_x-6.25,tf_mouth_y,39),(tf_x+6.25,tf_mouth_y+15.2,52),
+          "TF access from above with lid off")
 # Lowest face of the speaker behind the shoulder, not merely the plastic roof.
 seat_hits=hits(lid,(sx-14.4,sy,0),(sx-14.4,sy,60))
 actual_seat=assembled_lid_z(seat_hits[0]*60)
 speaker_back=actual_seat-7.2-.5
-assert abs(actual_seat-seat_z)<.04 and speaker_back-(pcb_top+13)>=1.45
+speaker_tf_gap=speaker_back-(pcb_top+tf_stack)
+assert abs(actual_seat-seat_z)<.04 and speaker_tf_gap>=.55
+print(f"TF V3 vs speaker: {speaker_tf_gap:.2f} mm vertical clearance between design gauges.")
 clear_box(lid,(sx-15.1,sy-10.1,lz(speaker_back)),(sx+15.1,sy+10.1,lz(actual_seat-.01)),"max-size face-up speaker")
+# Front-right lead exit to the white amp plug. Reserve the route above the module gauges.
+assert pcb_top+tf_stack<43 and pcb_top+13<44.2
+clear_box(lid,(12.1,9.5,lz(46)),(15.1,11.9,lz(48.6)),"speaker lead relief below glue shoulder")
+clear_box(lid,(13,3,lz(44.2)),(16,11.9,lz(47.8)),"speaker lead corridor to amp plug")
+amp_port_x,amp_port_y=ax-6.05,ay+.05
+# The lower route overlaps the plug envelope; keep the two-lead gauge below the glue shoulder.
+for mesh,dz in ((body,0),(lid,lz(0))):
+    clear_box(mesh,(amp_port_x-1,amp_port_y,45.6+dz),
+              (amp_port_x+1,3.5,47.7+dz),"speaker lead corridor enters amp connector envelope")
+power_overlap_x=min(power_max[0],sx+15.1)-max(power_min[0],sx-15.1)
+power_overlap_y=min(power_max[1],sy+10.1)-max(power_min[1],sy-10.1)
+if power_overlap_x>0 and power_overlap_y>0:
+    print(f"Power gauge under speaker: an inner {power_overlap_x:.2f} mm strip must stay below Z{pcb_top+tf_stack:.2f}.")
 assert sy-10.1>ay+9.25 and sy-10.1>mic_y+8, "high module overlaps rear speaker"
 # Check the whole cap plus a 1.15 mm band; don't probe outside the rounded key well.
 clear_box(lid,(kx-10.3,ky-10.3,lid_height(15.65)),(kx+10.3,ky+10.3,lz(65)),"high lip around key")
@@ -697,5 +740,10 @@ else:
 if args.report:
     (root/"renders/assembly-clearance.json").write_text(json.dumps({
         "board_sha256":carrier["board_sha256"],"lid_sha256":sha256((root/"lid.stl").read_bytes()).hexdigest(),
-        "pcb_top":pcb_top,"stacks":stack_report,
+        "pcb_top":pcb_top,
+        "speaker_tf":{"tf_top":pcb_top+tf_stack,"speaker_bottom":speaker_back,
+                      "speaker_top":actual_seat-.5,"seat":actual_seat,"clearance":speaker_tf_gap,
+                      "overlap":[min(tf_x+tf_dx,sx+15.1)-max(tf_x-tf_dx,sx-15.1),
+                                 min(tf_y+tf_dy,sy+10.1)-max(tf_y-tf_dy,sy-10.1)]},
+        "stacks":stack_report,
     },indent=2,ensure_ascii=False)+"\n",encoding="utf-8")

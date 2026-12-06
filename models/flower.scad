@@ -23,7 +23,6 @@ key_chord=40.0;
 key_chord_angle=270;
 panel_base=pcb_z+1.6+17.4-rim;
 panel_top=panel_base+panel;
-usb_face=41.7; // Frozen datum of the already printed rear opening.
 board_shift=0;
 pcb_offset=[0,board_shift];
 function on_board(p)=p+pcb_offset;
@@ -33,7 +32,8 @@ holes=[for(p=board_holes) on_board(p)];
 key=pcb_SW1;
 mic=(pads_J6[1]+pads_J7[1])/2;
 c3_at=pads_J1[0]+[7.62,-10.16];
-tf_at=(pads_J4[0]+pads_J4[5])/2+[0,7.75];
+tf_row=(pads_J4[0]+pads_J4[5])/2;
+tf_at=tf_row+[0,tf_center_from_row];
 speaker_at=[0,22];
 voice=[2.5,23.5];
 horn_yaw=0;
@@ -47,11 +47,9 @@ amp_at=amp_row+[-7.5,0];
 // Seller photo: seven 2.54 mm pads calibrate the white socket, not its height.
 amp_port=amp_row+[-13.55,.05];
 amp_port_roof=pcb_top+28.2-rim; // local acceptance envelope; confirm with the mated plug
-hood_center=[2.1,13.8];
-hood_size=[40.2,42];
-hood_top=amp_port_roof+panel;
-seat=pcb_top+13+1.5+7.2+.5-rim;
-horn_mount=seat+4.5;
+seat=panel_top-1.0;
+horn_mount=seat+1.95;
+collar_top=horn_mount+3.9;
 key_lip=pcb_top+15.6-rim;
 cap_height=10; // replaceable commercial 1u cap envelope, preview only
 cap_engagement=3;
@@ -60,6 +58,11 @@ key_travel=4.3;
 // Three PCB screws plus two side lid screws, all M2.5 × 8.
 fasteners=[[35.1,-5.1],[-35.1,-5.1]];
 battery_offset=.8;
+battery_tail=battery_offset+pack.x/2;
+battery_wire_x=-12.5;
+battery_wire_y=battery_tail+2.1;
+battery_switch_x=12;
+battery_switch_y=battery_tail-6;
 lid_indices=[0:len(fasteners)-1];
 lid_head_depth=2.6;
 lid_head_z=deck+lid_head_depth;
@@ -175,27 +178,20 @@ module pot_foot(){
         translate([-(pack.y+3.4)/2,0,-eps]) cube([pack.y+3.4,body_r+2,deck+eps]);
     }
 }
-wire_slot=[-36.6,5];
-usb_z=pcb_z+1.6+1.65; // Centre of the printed cable opening.
-panel_face=board_shift+usb_face;
-usb_slot_half=8.4;
-usb_slot_floor=pcb_z-.6;
-usb_cheek_top=joint_z-skirt_drop-.35;
-module usb_passage(){
-    // An open-top U seat lets the whole soldered carrier drop in vertically.
-    translate([-usb_slot_half,body_r-5,usb_slot_floor])
-        cube([2*usb_slot_half,9,rim-pcb_z+1]);
+usb_feed=[-29,15];
+module battery_switch_access(){
+    // Open the divider over the slider and bring the finger path out through the tail wall.
+    access_y=battery_switch_y-8;
+    at([battery_switch_x,(access_y+47)/2],deck-.12) rounded(20,47-access_y,2,9.62);
+    hull(){
+        at([battery_switch_x,40],29-eps) rounded(20,14,2,eps);
+        at([battery_switch_x,40],33-eps) rounded(12,14,2,eps);
+    }
 }
 module body(){
-    difference(){
-        union(){
-            intersection(){
-                upper_slice(0,case_inset,joint_z+eps);
-                body_solid();
-            }
-            usb_landing();
-        }
-        usb_passage();
+    intersection(){
+        upper_slice(0,case_inset,joint_z+eps);
+        body_solid();
     }
 }
 module body_solid() {
@@ -209,20 +205,12 @@ module body_solid() {
             for(p=holes) pillar(p,pcb_z,deck+2.39);
             for(p=fasteners) lid_bearing_land(p);
         }
-        // Battery wire feeds through the deck beside the glued box.
-        at(wire_slot,deck-.1) rounded(4,8,1.6,3);
-        at(wire_slot+[.6,7.5],deck-.1) rounded(4,2.4,1,3);
+        at([battery_wire_x,battery_wire_y],deck-.1) rounded(7,4,1,3);
+        battery_switch_access();
+        at(usb_feed,deck-.1) rounded(6.5,12,1,3);
+        // Pass the slim plug sideways through the lower wall, above the tabletop.
+        translate([-44,usb_feed.y,5.25]) rotate([0,90,0]) rounded(6,12,1,18);
         for(i=lid_indices) lid_body_cut(i);
-    }
-}
-module usb_landing(){
-    // A wide, load-bearing surround in the body, with a planar outer datum
-    // at the receptacle mouth. Both cheeks start at the solid divider.
-    hull(){
-        translate([0,panel_face,deck+1.6]) linear_extrude(eps)
-            polygon([[-13,-6.8],[13,-6.8],[13,-2.0],[-13,-2.0]]);
-        translate([0,panel_face,usb_slot_floor-2.0]) linear_extrude(usb_cheek_top-usb_slot_floor+2.0)
-            polygon([[-14,-5],[14,-5],[14,-2.1],[12.2,0],[-12.2,0],[-14,-2.1]]);
     }
 }
 module key_tray(z,h,border=0){
@@ -264,23 +252,9 @@ module cover_skirt(){
 module speaker_plenum(){
     hull(){
         at(speaker_at,seat-eps) rounded(27,17,2,eps);
-        at(voice,horn_mount-eps) cylinder(r=8.5*horn_scale,h=2*eps);
+        at(voice,horn_mount-.35) cylinder(r=8.5*horn_scale,h=2*eps);
     }
-}
-module shared_hood(){
-    bevel=.65;
-    at(hood_center,panel_top-eps) rounded(hood_size.x,hood_size.y,3.5,hood_top-panel_top-bevel+2*eps);
-    hull(){
-        at(hood_center,hood_top-bevel) rounded(hood_size.x,hood_size.y,3.5,eps);
-        at(hood_center,hood_top-eps) rounded(hood_size.x-2*bevel,hood_size.y-2*bevel,3.5-bevel,eps);
-    }
-}
-module speaker_seat_stock(){
-    at(speaker_at,seat-1.6) rounded(34.4,24.4,2,1.6+eps);
-    hull(){
-        at(speaker_at,seat-eps) rounded(34.4,24.4,2,eps);
-        at(voice,horn_mount-eps) cylinder(r=11.6,h=amp_port_roof-horn_mount+2*eps);
-    }
+    at(voice,horn_mount-.35) cylinder(r=8.5*horn_scale,h=.35+eps);
 }
 module face(){
     difference(){
@@ -293,29 +267,33 @@ module face(){
                 upper_slice(joint-eps,case_inset+case_wall,1.05+2*eps);
             }
             for(i=lid_indices) lid_insert(i);
-            shared_hood();
+            at(speaker_at,seat-1.6) rounded(34.4,24.4,2,1.6+eps);
+            at(voice,panel_top-eps) cylinder(r=12.3,h=collar_top-panel_top+eps);
+            // The wide end of the plenum must stay under solid stock where it crosses the deck.
+            hull(){
+                at(speaker_at,panel_top-eps) rounded(35,25,2.8,eps);
+                at(voice,horn_mount+.35-eps) cylinder(r=13,h=eps);
+            }
+            at(amp_port,panel_top-eps)
+                rounded(14,16,2.7,amp_port_roof+panel-panel_top+eps);
         }
-        // A single cavity under the hood leaves only the sealed acoustic
-        // transition and a shallow speaker rim attached to the roof.
-        difference(){
-            at(hood_center+[0,.35],joint-eps)
-                rounded(hood_size.x-2*panel,hood_size.y-2*panel,1.1,amp_port_roof-joint+eps);
-            speaker_seat_stock();
-        }
+        at(amp_port,panel_base-eps) rounded(10,12.2,.7,amp_port_roof-panel_base+eps);
         at(speaker_at,seat-1.6-eps)
             rounded(speaker.x+2*speaker_gap,speaker.y+2*speaker_gap,1,1.6+2*eps);
+        // Front-right speaker lead exit; stop below the sealing shoulder.
+        at([13.6,10.5],panel_base-.65) rounded(4,4,.6,1.05);
         speaker_plenum();
-        at(tf_at+[0,-9.25],pcb_top-rim-eps) rounded(19.2,1.8,.4,14.4+eps);
+        // Clear the relocated amp corner without opening the lowered key tray.
+        at(amp_at+[-8.7,-8.1],pcb_top-rim-eps) rounded(3.4,4,.5,13.9+eps);
         socket_d=horn_od*horn_scale+.6;
         at(voice,horn_mount-eps) cylinder(d=17*horn_scale,h=2.4*horn_scale);
         at(voice,horn_mount) cylinder(d=socket_d,h=horn_spigot*horn_scale+.1);
         // The socket stays at the low shoulder; the chamfer above it surrounds the horn neck.
         flare_z=horn_mount+(horn_spigot-.05)*horn_scale;
-        at(voice,flare_z) cylinder(d1=socket_d,d2=25*horn_scale,h=hood_top-flare_z+eps);
+        at(voice,flare_z) cylinder(d1=socket_d,d2=25*horn_scale,h=collar_top-flare_z+eps);
         at(voice,horn_mount-horn_key_drop) rotate([0,0,horn_yaw])
             translate([-1.3*horn_scale-.2,8*horn_scale,0])
-                // Open the keyway all the way up; the flare hides it at the hood surface.
-                cube([2.6*horn_scale+.4,2.25*horn_scale+.4,hood_top-horn_mount+horn_key_drop+eps]);
+                cube([2.6*horn_scale+.4,2.25*horn_scale+.4,collar_top-horn_mount+horn_key_drop+eps]);
         key_tray(key_lip,panel_top-key_lip+eps);
         at(on_board(key),key_lip-panel-eps) rounded(20.8,20.8,1.8,16);
         through(on_board(mic),panel_base-eps,panel+2*eps,3.4);
@@ -405,25 +383,38 @@ module battery(slide=0){
         color([.27,.25,.23]) translate([-slide,0,deck-pack.z-.9]) rounded(pack.x-2,pack.y-2,2,.4);
         color([.35,.34,.31]) at([pack.x*.35-slide,0],deck-pack.z-1.3) cube([4,8,1],center=true);
     }
+    color([.31,.31,.31]) at([battery_switch_x,battery_switch_y],deck-.6) rounded(6.5,3.2,.6,1.1);
+    for(i=[0:1]){
+        x=battery_wire_x+(i-.5)*1.5;
+        points=[[x,battery_tail-.15,deck-1.5],[x,battery_wire_y,deck-1.5],
+                [x,battery_wire_y,deck+.1],[x,battery_wire_y,deck+4]];
+        color(i?dark:[.8,.12,.08]) for(j=[1:len(points)-1]) hull(){
+            translate(points[j-1]) sphere(d=1.3,$fn=14);
+            translate(points[j]) sphere(d=1.3,$fn=14);
+        }
+    }
 }
 module electronics(){
     color([.08,.40,.28]) difference(){
         linear_extrude(1.6) polygon(board_outline);
         for(p=board_holes) through(p,-.1,2);
     }
-    for(b=[concat(c3_at,[18,23.5]),concat(amp_at,[20,18.5]),concat(tf_at,[18.5,18.5])]){
+    for(b=[concat(c3_at,[18,23.5]),concat(amp_at,[20,18.5])]){
         color([.12,.35,.44]) at([b.x,b.y],10.1) rounded(b[2],b[3],1,1.6);
     }
-    for(row=[pads_J1,pads_J2,pads_J3,pads_J4,pads_J6,pads_J7])
+    for(row=[pads_J1,pads_J2,pads_J3,pads_J6,pads_J7])
         at((row[0]+row[len(row)-1])/2,1.6+4.25) color(dark)
             cube([2.6+abs(row[0].x-row[len(row)-1].x),2.6+abs(row[0].y-row[len(row)-1].y),8.5],center=true);
     color([.60,.65,.66]) at(c3_at+[0,9.25],11.7) rounded(9,8,.65,3.4);
     for(x=[-5.2,5.2]) color(pale) at(c3_at+[x,1.3],11.7) rounded(4,5,.65,2.4);
     color([.67,.24,.21]) at(c3_at+[0,-10.65],11.7) rounded(7,1.9,.2,1.8);
     color(pale) at(amp_port,11.7) rounded(5.5,6.6,.6,6.2);
-    // The V474 pins project from its metal-slot side: white pin labels face up.
-    color([.65,.65,.62]) at(tf_at+[0,4.5],9.2) cube([14.5,16,1.8],center=true);
-    color(pale) at(tf_at+[0,-2],11.72) linear_extrude(.12) text("V474",size=1.6,halign="center");
+    color(dark) at(tf_row,1.6+2.5) cube([15.24,2.54,5],center=true);
+    color(dark) at(tf_row+[0,-1.27],1.6+5+1.27) cube([15.24,5.08,2.54],center=true);
+    color(brass) for(p=pads_J4) at(p+[0,-2.54],1.6+2.9)
+        cube([.64,.64,4.2],center=true);
+    color([.10,.28,.55]) at(tf_at,1.6+5+2.54) rounded(18,27.5,.6,1.6);
+    color([.65,.65,.62]) at(tf_at+[0,6.25],1.6+5+2.54-1.8) rounded(13,15,.4,1.8);
     color([.18,.31,.35]) at(mic,10.1) difference(){
         cylinder(d=14,h=1);
         cylinder(d=1.3,h=1.1);
@@ -475,9 +466,8 @@ module assembly(gap=0){
 module sound_half(){intersection(){children(); translate([-90,-80,-10]) cube([voice.x+90,160,210]);}}
 module usb_example(){
     // Schematic cable preview only; mated plug and bend radius require trial fit.
-    pts=[[c3_at.x,c3_at.y+13,45.55],[c3_at.x,18,45.55],[-19,27,42],
-         [-8,34,40],[-5,37,38.8],[-4.5,38.35,38.1],[1,38.35,33.2],
-         [4,39,usb_z],[5,42,usb_z],[5,55,usb_z]];
+    pts=[[c3_at.x,c3_at.y+13,45.55],[c3_at.x,18,45.55],[-26,21,41],
+         [-29,18,32],[-29,15,23],[-29,15,13],[-29,15,8],[-33,15,5.25],[-50,15,5.25]];
     color(dark) for(i=[1:len(pts)-1]) hull(){
         translate(pts[i-1]) sphere(d=2.5,$fn=20);
         translate(pts[i]) sphere(d=2.5,$fn=20);
@@ -530,11 +520,11 @@ else if(part=="key-service"){
     }
 }
 else if(part=="usb-service"){
-    color(green) shown_body(); board_pose(pcb_z) electronics();
-    color(pale) intersection(){
-        translate([0,0,rim]) shown_lid();
-        translate([-20,panel_face-6,usb_z]) cube([40,8,joint_z-usb_z+2]);
+    color(green) difference(){
+        shown_body();
+        translate([-50,15,-eps]) cube([50,35,rim+eps]);
     }
+    battery(); board_pose(pcb_z) electronics();
     usb_example();
 }
 else if(part=="screw-map"){

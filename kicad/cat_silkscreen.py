@@ -6,7 +6,7 @@ import pcbnew as k
 
 
 LOGOS = {
-    k.B_SilkS: ("Cat illustration", (16.25, -1.0), 17, .25),
+    k.B_SilkS: ("Cat illustration", (16.25, .7), 17, .25),
     k.F_SilkS: ("Front cat illustration", (-25.5, -7.5), 6.5, .18),
 }
 

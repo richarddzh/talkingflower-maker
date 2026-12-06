@@ -25,21 +25,21 @@
 <circle cx="174.70" cy="384.30" r="3.5" fill="#d2b778"/>
 <circle cx="174.70" cy="396.50" r="3.5" fill="#d2b778"/>
 <text x="165.70" y="286.96" font-size="15" fill="white" text-anchor="start">J2</text>
-<rect x="359.24" y="335.38" width="8" height="8" fill="#ffd47f"/>
-<circle cx="363.24" cy="327.18" r="3.5" fill="#d2b778"/>
-<circle cx="363.24" cy="314.99" r="3.5" fill="#d2b778"/>
-<circle cx="363.24" cy="302.80" r="3.5" fill="#d2b778"/>
-<circle cx="363.24" cy="290.61" r="3.5" fill="#d2b778"/>
-<circle cx="363.24" cy="278.42" r="3.5" fill="#d2b778"/>
-<circle cx="363.24" cy="266.22" r="3.5" fill="#d2b778"/>
-<text x="344.24" y="355.38" font-size="15" fill="white" text-anchor="start">J3</text>
-<rect x="255.08" y="337.68" width="8" height="8" fill="#ffd47f"/>
-<circle cx="246.89" cy="341.68" r="3.5" fill="#d2b778"/>
-<circle cx="234.70" cy="341.68" r="3.5" fill="#d2b778"/>
-<circle cx="222.50" cy="341.68" r="3.5" fill="#d2b778"/>
-<circle cx="210.31" cy="341.68" r="3.5" fill="#d2b778"/>
-<circle cx="198.12" cy="341.68" r="3.5" fill="#d2b778"/>
-<text x="233.08" y="353.68" font-size="15" fill="white" text-anchor="start">J4</text>
+<rect x="368.12" y="339.70" width="8" height="8" fill="#ffd47f"/>
+<circle cx="372.12" cy="331.50" r="3.5" fill="#d2b778"/>
+<circle cx="372.12" cy="319.31" r="3.5" fill="#d2b778"/>
+<circle cx="372.12" cy="307.12" r="3.5" fill="#d2b778"/>
+<circle cx="372.12" cy="294.93" r="3.5" fill="#d2b778"/>
+<circle cx="372.12" cy="282.74" r="3.5" fill="#d2b778"/>
+<circle cx="372.12" cy="270.54" r="3.5" fill="#d2b778"/>
+<text x="353.12" y="359.70" font-size="15" fill="white" text-anchor="start">J3</text>
+<rect x="260.36" y="315.60" width="8" height="8" fill="#ffd47f"/>
+<circle cx="252.17" cy="319.60" r="3.5" fill="#d2b778"/>
+<circle cx="239.98" cy="319.60" r="3.5" fill="#d2b778"/>
+<circle cx="227.78" cy="319.60" r="3.5" fill="#d2b778"/>
+<circle cx="215.59" cy="319.60" r="3.5" fill="#d2b778"/>
+<circle cx="203.40" cy="319.60" r="3.5" fill="#d2b778"/>
+<text x="238.36" y="331.60" font-size="15" fill="white" text-anchor="start">J4</text>
 <rect x="365.00" y="380.21" width="8" height="8" fill="#ffd47f"/>
 <circle cx="369.00" cy="396.40" r="3.5" fill="#d2b778"/>
 <circle cx="369.00" cy="408.59" r="3.5" fill="#d2b778"/>
@@ -52,39 +52,39 @@
 <text x="173.16" y="425.20" font-size="16" fill="white" text-anchor="middle">J10</text>
 <circle cx="141.00" cy="338.80" r="7.2" fill="#f3f5ef"/>
 <text x="149.00" y="343.80" font-size="12" fill="white" text-anchor="start">H1</text>
-<circle cx="261.96" cy="277.12" r="7.2" fill="#f3f5ef"/>
-<text x="269.96" y="282.12" font-size="12" fill="white" text-anchor="start">H2</text>
+<circle cx="273.00" cy="274.00" r="7.2" fill="#f3f5ef"/>
+<text x="281.00" y="279.00" font-size="12" fill="white" text-anchor="start">H2</text>
 <circle cx="306.12" cy="365.20" r="7.2" fill="#f3f5ef"/>
 <text x="314.12" y="370.20" font-size="12" fill="white" text-anchor="start">H3</text>
 <text x="35.00" y="525.00" font-size="14" fill="#163a32" text-anchor="start">方形为 1 脚；板框、孔和轴心取自当前 .kicad_pcb。</text>
 <rect x="472" y="62" width="668" height="340" rx="14" fill="white" stroke="#bfd0c3"/>
 <text x="488.00" y="91.00" font-size="19" fill="#163a32" text-anchor="start">读卡器从左到右，其余模块从上到下</text>
 <text x="492.00" y="121.00" font-size="18" fill="#163a32" text-anchor="start">J4　TF</text>
-<text x="492.00" y="156.00" font-size="15" fill="#163a32" text-anchor="start">#6  GND</text>
-<text x="492.00" y="189.00" font-size="15" fill="#163a32" text-anchor="start">#5  MISO/IO20</text>
-<text x="492.00" y="222.00" font-size="15" fill="#163a32" text-anchor="start">#4  CLK/IO3</text>
-<text x="492.00" y="255.00" font-size="15" fill="#163a32" text-anchor="start">#3  MOSI/IO21</text>
-<text x="492.00" y="288.00" font-size="15" fill="#163a32" text-anchor="start">#2  CS/IO8</text>
-<text x="492.00" y="321.00" font-size="15" fill="#163a32" text-anchor="start">#1  3V3</text>
+<text x="492.00" y="150.00" font-size="15" fill="#163a32" text-anchor="start">#1  GND</text>
+<text x="492.00" y="181.00" font-size="15" fill="#163a32" text-anchor="start">#2  3V3</text>
+<text x="492.00" y="212.00" font-size="15" fill="#163a32" text-anchor="start">#3  CS/IO8</text>
+<text x="492.00" y="243.00" font-size="15" fill="#163a32" text-anchor="start">#4  CLK/IO3</text>
+<text x="492.00" y="274.00" font-size="15" fill="#163a32" text-anchor="start">#5  MOSI/IO21</text>
+<text x="492.00" y="305.00" font-size="15" fill="#163a32" text-anchor="start">#6  MISO/IO20</text>
 <text x="654.00" y="121.00" font-size="18" fill="#163a32" text-anchor="start">J3　功放</text>
-<text x="654.00" y="156.00" font-size="15" fill="#163a32" text-anchor="start">#7  VIN/5V</text>
-<text x="654.00" y="189.00" font-size="15" fill="#163a32" text-anchor="start">#6  GND</text>
-<text x="654.00" y="222.00" font-size="15" fill="#163a32" text-anchor="start">#5  SD/IO1</text>
-<text x="654.00" y="255.00" font-size="15" fill="#163a32" text-anchor="start">#4  GAIN/IO2</text>
-<text x="654.00" y="288.00" font-size="15" fill="#163a32" text-anchor="start">#3  DIN/IO6</text>
-<text x="654.00" y="321.00" font-size="15" fill="#163a32" text-anchor="start">#2  BCLK/IO4</text>
-<text x="654.00" y="354.00" font-size="15" fill="#163a32" text-anchor="start">#1  LRC/IO5</text>
+<text x="654.00" y="150.00" font-size="15" fill="#163a32" text-anchor="start">#7  VIN/5V</text>
+<text x="654.00" y="181.00" font-size="15" fill="#163a32" text-anchor="start">#6  GND</text>
+<text x="654.00" y="212.00" font-size="15" fill="#163a32" text-anchor="start">#5  SD/IO1</text>
+<text x="654.00" y="243.00" font-size="15" fill="#163a32" text-anchor="start">#4  GAIN/IO2</text>
+<text x="654.00" y="274.00" font-size="15" fill="#163a32" text-anchor="start">#3  DIN/IO6</text>
+<text x="654.00" y="305.00" font-size="15" fill="#163a32" text-anchor="start">#2  BCLK/IO4</text>
+<text x="654.00" y="336.00" font-size="15" fill="#163a32" text-anchor="start">#1  LRC/IO5</text>
 <text x="830.00" y="121.00" font-size="18" fill="#163a32" text-anchor="start">J7　麦左</text>
-<text x="830.00" y="156.00" font-size="15" fill="#163a32" text-anchor="start">#1  SD/IO7</text>
-<text x="830.00" y="189.00" font-size="15" fill="#163a32" text-anchor="start">#2  VDD/3V3</text>
-<text x="830.00" y="222.00" font-size="15" fill="#163a32" text-anchor="start">#3  GND</text>
+<text x="830.00" y="150.00" font-size="15" fill="#163a32" text-anchor="start">#1  SD/IO7</text>
+<text x="830.00" y="181.00" font-size="15" fill="#163a32" text-anchor="start">#2  VDD/3V3</text>
+<text x="830.00" y="212.00" font-size="15" fill="#163a32" text-anchor="start">#3  GND</text>
 <text x="992.00" y="121.00" font-size="18" fill="#163a32" text-anchor="start">J6　麦右</text>
-<text x="992.00" y="156.00" font-size="15" fill="#163a32" text-anchor="start">#1  SCK/IO4</text>
-<text x="992.00" y="189.00" font-size="15" fill="#163a32" text-anchor="start">#2  WS/IO5</text>
-<text x="992.00" y="222.00" font-size="15" fill="#163a32" text-anchor="start">#3  L/R/GND</text>
+<text x="992.00" y="150.00" font-size="15" fill="#163a32" text-anchor="start">#1  SCK/IO4</text>
+<text x="992.00" y="181.00" font-size="15" fill="#163a32" text-anchor="start">#2  WS/IO5</text>
+<text x="992.00" y="212.00" font-size="15" fill="#163a32" text-anchor="start">#3  L/R/GND</text>
 <rect x="472" y="418" width="668" height="134" rx="14" fill="white" stroke="#bfd0c3"/>
 <text x="488.00" y="447.00" font-size="19" fill="#163a32" text-anchor="start">装配方向</text>
-<text x="488.00" y="479.00" font-size="16" fill="#163a32" text-anchor="start">TF 右端方脚为 3V3，卡口朝板图上方。J3 下方方脚是 LRC。</text>
+<text x="488.00" y="479.00" font-size="16" fill="#163a32" text-anchor="start">TF 右端方脚为 GND。卡座朝下、卡口朝后，只插 3.3 V 内排。</text>
 <text x="488.00" y="515.00" font-size="16" fill="#163a32" text-anchor="start">麦克风看焊点/声孔面；SCK 与 SD 朝板图上方。</text>
 <rect x="20" y="568" width="1120" height="147" rx="14" fill="white" stroke="#bfd0c3"/>
 <text x="36.00" y="597.00" font-size="19" fill="#163a32" text-anchor="start">J1 / J2　微雪 ESP32-C3-Zero-M（先断开 J10 外部电源，再接原生 USB）</text>

@@ -12,7 +12,25 @@
 从仓库根目录执行 `scripts\init-venv.ps1`，再用 `.venv\Scripts\python.exe -m pip install pyserial`，
 即可运行 `.venv\Scripts\python.exe scripts\speaker-tf-smoke.py --port COM4`；端口必须替换为已确认的设备端口。
 
+**功放、读卡、录音五项联测：** 完成下述供电检查、插入已备份的 FAT 测试卡并烧录后，在仓库根目录运行：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\speaker-tf-smoke.py --port COM4 --record-replay
+```
+
+依次播放内嵌 WAV、只读扇区 0、临时文件写入回读、从卡播放测试 WAV，然后提示录音。看到倒计时后，在录音开始时对声孔说一个短词。`tf record` 在功放静音时采集左槽 1 秒（16 kHz、单声道、16 位 PCM），在卡根独占新建 `RCxxxxxx.WAV`，同步关闭、重新打开并逐字节核对全部 32,044 字节，卸载后**保留文件**。脚本用返回的真实文件名执行 `tf play RCxxxxxx.WAV`，重新挂载、只读打开并从卡解码 16,000 帧，不使用 RAM 回放。任一步失败即停止；失败时勿按前缀批量清卡。`tf play` 也可播放卡根已有的 PCM WAV：主名限 1–8 个字母、数字、`_` 或 `-`。串口能证明数据路径；请分别听辨测试音和刚录的词，平线或削顶不能算麦克风声学验收通过。
+
 ## 1. 接线与首次上电
+
+**按住录 WAV、松开回放：** 在 `flower>` 输入 `key wav`，等 `KEY WAV READY` 后按住外接 SW1（GPIO0，非 BOOT）说话。录音时功放静音，16 kHz 单声道 16 位 PCM 分块写入卡根新建的 `RCxxxxxx.WAV`，不限制为一秒。松开后补齐 WAV 头、同步并关闭文件；保留的文件在卸载、重新挂载后从卡读取回放。听完即可再录；空闲时键入 `q` 退出，复位后需重新启用。播放中不接受新录音，不要拔卡。
+
+按键两端均去抖约 32 ms。仅当录音**不足 600 ms 且未检出声音**时，才校验并删除本次文件，不回放。声音判据为连续三个 8 ms 窗口的去直流 RMS 达到阈值（准备阶段环境底噪的 2.5 倍，限补偿后的 2,048–8,192 个 PCM 计数），不是人声识别。短但有声、长但安静均保留并回放。日志报告时长、样本数、峰值窗口 RMS、保留或删除的文件名；I/O 或校验失败时不自动删除。
+
+**录音电平约定：** [mic_pcm.h](main/mic_pcm.h) 是应用音频的唯一转换入口：16 kHz 左槽 24 位有效输入，约 20 Hz 去直流，固定 **16 倍（约 +24 dB）** 数字增益，PCM16 幅度超过 24,576 后软限幅。按键录音、`tf record` 和 RAM 录音都保存这一路补偿后的 PCM16；后续传输直接消费同一 PCM 或 WAV，不再乘增益。捕获增益不改变已存在的文件，也不依赖播放设备。原始槽统计保留给接线诊断，扬声器播放仍有 1/4 满幅上限。[INMP441 手册](https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf)的灵敏度为 −26 dBFS（1 kHz、94 dB SPL），该值不是播放器音量。
+
+**无人值守声学复测：** `key wav test` 用定时事件替代手指（不驱动 GPIO0），走同一录音写卡和释放回放路径：先安静 120 ms，再录 2 秒。第二段由喇叭发固定三音作声源，文件只写麦克风实际收到的声音，不把合成样本灌入文件。然后对保留的文件执行 `tf listen RCxxxxxx.WAV`：从卡读出最多首秒，保持相同数字波形与播放音量，分别关、开功放，同步取麦克风数据，检查源波形与回采的延迟相关性。只有相较静音对照出现明确匹配才报告 `acoustic match`；`INCONCLUSIVE` 不算通过。这不是现场音量或人声清晰度测量。
+
+本机实测（2026-12-12，SD01G、功放 9 dB）：120 ms 安静片段已删；2 s 三音麦克风录音保存后从卡回放了 32,000 帧，首秒回采相关系数从静音的 0.035 升至开功放的 0.957。独立的 `tf record` 环境录音为 0.105 → 0.469；旧版未补偿的 1 s 录音为 0.302 → 0.165，未检出可靠匹配。测试音、环境录音不是同一信号，不能用二者的数值推断人声响度。
 
 按本仓库 [KiCad 实板文件](../../kicad/flower.kicad_pcb)的焊盘网络和丝印核对如下。它证明设计连接，不代表到货模块脚序、焊接或电压已实测；断电时对照[装配图与电源检查](../../kicad/README.md)复核实物。
 
@@ -30,7 +48,7 @@
 
 ## 2. 准备 SDK、编译、首次下载
 
-使用 [Espressif ESP-IDF 5.3.1](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32c3/get-started/index.html)。I-minimal 的 TF 片选改动通过了 RISC-V 目标编译器的语法检查；本机 Device Guard 阻止 `ranlib`，未产出新版镜像或烧录。本程序不实现定时深睡眠。无需 Arduino、额外组件或外部音频文件。在 **ESP-IDF PowerShell** 中从仓库根目录执行：
+使用 [Espressif ESP-IDF 5.3.1](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32c3/get-started/index.html)。本程序不实现定时深睡眠。无需 Arduino、额外组件或外部音频文件。在 **ESP-IDF PowerShell** 中从仓库根目录执行：
 
 ```powershell
 cd firmware\bringup
@@ -61,6 +79,7 @@ idf.py -B build-c3 -p COM5 flash monitor
 | `key` | 10 秒内松开、按下再松开，检查 `PRESS (0)` / `RELEASE (1)` 和 complete。约 30 ms 稳定去抖。只有初始高、只有单边沿或超时，都不能验收完整行程。 |
 | `sdread` | 每次重新初始化 SPI2 卡协议（总线最高 4 MHz），显示卡信息，**只读扇区 0**，不解释或打印卡内容，也不要求 FAT。`ESP_OK` 只证明该次读成功。无卡/反插/缺电会失败，不应格式化来“修复”接线。 |
 | `mic quiet` | 房间安静、喇叭无输出。丢弃启动的 0.32 秒，随后采样 1 秒；记录基线，分别打印左右槽样本数、范围、去直流 AC-RMS、dBFS 与削顶数。 |
+| `mic tones` | 不用卡，也不用人说话。依次静音、播放 500 Hz、播放 1000 Hz（峰值不超过满幅 1/16），同步测麦克风左槽两频率的幅度。仅当两个频率在各自播放段都比静音和另一音段同频幅度高至少 3 倍、各自 ≥16 个 PCM 计数且未削顶时，报告 `both frequencies tracked`。这是录放链路的频率响应证据，不代表语音清晰度；不会把麦克风数据送回功放。 |
 | `mic voice` | 同样距离下，从按回车时起对声孔清楚说一个词，持续约 1.5 秒，不敲板。检查左槽随说话明显升高、右槽接近空闲且无削顶。仅把这 1 秒左槽留在 RAM，不写卡。`RESPONSE` 是**相对电平证据**，不是自动识别到了人声。 |
 | `tone` | 主动播放 **500 Hz、0.4 秒**的短音，两槽相同，数字峰值 ≤1/64 满幅，首尾渐变。不要贴耳。听到后输入 `heard`，否则 `notheard`；`TX sent` 只证明 I²S 写完成，绝不等于喇叭响。 |
 | `play` | 只有有效的 `mic quiet` + `mic voice` 比对后才允许。先停止采集，再回放那 1 秒 RAM 音频，去直流、只衰减不自动放大、峰值也 ≤1/64；确认能否听清**刚说的词**，用 `heard` / `notheard` 记录。没有麦克风到功放的实时环路。重新测量会作废旧录音。 |

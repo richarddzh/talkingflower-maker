@@ -1,4 +1,5 @@
 #include "levels.h"
+#include "mic_pcm.h"
 #include "probe.h"
 
 #include <assert.h>
@@ -51,6 +52,14 @@ static void check_probe(void)
 
 int main(void)
 {
+    mic_pcm_t filter = {0};
+    assert(mic_pcm_sample(&filter, 100 * 65536) == 1600);
+    int16_t settled = 0;
+    for (int i = 0; i < 2048; ++i) settled = mic_pcm_sample(&filter, 100 * 65536);
+    assert(settled >= 0 && settled < 10);
+    int16_t loud = mic_pcm_sample(&filter, INT32_MAX);
+    assert(loud > MIC_PCM_KNEE && loud < INT16_MAX);
+    assert(mic_pcm_sample(&filter, INT32_MIN) < -MIC_PCM_KNEE);
     check_levels();
     check_probe();
     puts("Host checks passed: signal decisions, exclusive create, binary verification and cleanup.");

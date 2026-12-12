@@ -37,10 +37,34 @@ def command(port, text, timeout):
     raise TimeoutError(f"{text}: no diagnostic prompt after {timeout} seconds")
 
 
+def record_replay(port):
+    for text, expected in CASES:
+        if text in ("wav", "sdread", "sdwrite", "tf wav"):
+            result = command(port, text, 22)
+            if not re.search(expected, result, re.S) or "FAILED" in result:
+                raise RuntimeError(f"{text}: prerequisite failed; stopping before further card operations")
+    print("\nRecording in 3 seconds. Speak a short word near the microphone.", flush=True)
+    time.sleep(3)
+    result = command(port, "tf record", 22)
+    match = re.search(r"SD RECORD verified: /tf/(RC[0-9A-F]{6}\.WAV) \(32044 bytes\)", result)
+    if not match or "SD MEDIA: OK; unmount=ESP_OK" not in result or "FAILED" in result:
+        raise RuntimeError("Recording not verified and unmounted; no playback attempted")
+    name = match[1]
+    result = command(port, f"tf play {name}", 22)
+    if (f"SD PLAY opened: /tf/{name}" not in result
+            or "MEDIA TF WAV: OK (16000 PCM frames)" not in result
+            or "SD MEDIA: OK; unmount=ESP_OK" not in result or "FAILED" in result):
+        raise RuntimeError(f"Recorded file {name}: replay failed")
+    print(f"\nData path PASS; recording retained as {name}. Audibility and speech are not verified.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, help="Verified native USB serial port, e.g. COM4")
-    parser.add_argument("--only", action="append", choices=[name for name, _ in CASES + TRACES])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--only", action="append", choices=[name for name, _ in CASES + TRACES])
+    mode.add_argument("--record-replay", action="store_true",
+                      help="Test speaker, TF read/write and WAV, then save and replay a new one-second microphone WAV")
     parser.add_argument("--gain", choices=("9", "12"), help="Select and verify a hardware gain mode before testing")
     args = parser.parse_args()
     failures = []
@@ -56,6 +80,9 @@ def main():
             response = command(port, f"gain {args.gain}", 8)
             if f"({args.gain} dB)" not in response:
                 raise RuntimeError("Device did not acknowledge the requested gain mode")
+        if args.record_replay:
+            record_replay(port)
+            return 0
         cases = CASES + TRACES if args.only else CASES
         for text, expected in cases:
             if args.only and text not in args.only:

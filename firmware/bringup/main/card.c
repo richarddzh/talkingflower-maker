@@ -1,11 +1,13 @@
 #include "board.h"
 #include "diagnostics.h"
+#include "key_wav.h"
 #include "probe.h"
 
 #include <inttypes.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 #include "driver/sdspi_host.h"
 #include "esp_attr.h"
@@ -83,21 +85,19 @@ static void file_probe(const sdmmc_host_t *host, const sdspi_device_config_t *de
     printf("SD WRITE: probe=%s, unmount=%s\n", ok ? "OK" : "FAILED", esp_err_to_name(err));
 }
 
-static bool media_probe(const sdmmc_host_t *host, const sdspi_device_config_t *dev, media_format_t format)
+typedef enum { RAW_READ, RAW_TRACE, FILE_PROBE, FIXTURE, RECORD, PLAY_FILE, LISTEN_FILE, KEY_RECORD, KEY_TEST } card_op_t;
+
+static bool store_media(media_format_t format, bool recording)
 {
-    sdmmc_card_t *card;
-    const esp_vfs_fat_sdmmc_mount_config_t opts = {
-        .max_files = 1, .format_if_mount_failed = false, .disk_status_check_enable = true,
-    };
-    esp_err_t err = esp_vfs_fat_sdspi_mount("/tf", host, dev, &opts, &card);
-    if (err != ESP_OK) {
-        printf("SD MEDIA mount FAILED: %s (no format)\n", esp_err_to_name(err));
-        return false;
+    media_fixture_t sample;
+    if (recording) {
+        if (!audio_record_wav(&sample)) return false;
+    } else {
+        sample = media_fixture(format);
     }
     char path[24];
-    snprintf(path, sizeof(path), "/tf/TF%06" PRIX32 ".%s",
+    snprintf(path, sizeof(path), "/tf/%s%06" PRIX32 ".%s", recording ? "RC" : "TF",
              esp_random() & UINT32_C(0xFFFFFF), format == MEDIA_MP3 ? "MP3" : "WAV");
-    media_fixture_t sample = media_fixture(format);
     int fd = open(path, O_WRONLY | O_CREAT | O_EXCL, 0600);
     bool ok = false;
     if (fd < 0) {
@@ -124,10 +124,12 @@ static bool media_probe(const sdmmc_host_t *host, const sdspi_device_config_t *d
             bool verified = ok;
             if (ok) {
                 printf("SD MEDIA verified: %u bytes\n", (unsigned)sample.size);
-                ok = fseek(file, 0, SEEK_SET) == 0 && media_play(format, file);
+                if (!recording) ok = fseek(file, 0, SEEK_SET) == 0 && media_play(format, file);
             }
             if (fclose(file) != 0) verified = ok = false;
-            if (verified && unlink(path) == 0) {
+            if (verified && recording) {
+                printf("SD RECORD verified: %s (%u bytes); keeping file\n", path, (unsigned)sample.size);
+            } else if (verified && unlink(path) == 0) {
                 printf("SD MEDIA removed: %s\n", path);
             } else {
                 ok = false;
@@ -135,12 +137,55 @@ static bool media_probe(const sdmmc_host_t *host, const sdspi_device_config_t *d
         }
         if (!ok) printf("SD MEDIA failure; if retained, inspect %s on the original card\n", path);
     }
-    err = esp_vfs_fat_sdcard_unmount("/tf", card);
-    printf("SD MEDIA: %s; unmount=%s\n", ok && err == ESP_OK ? "OK" : "FAILED", esp_err_to_name(err));
-    return ok && err == ESP_OK;
+    return ok;
 }
 
-static bool run_card(bool write_file, const media_format_t *format, bool trace)
+static bool play_path(const char *path, bool listen)
+{
+    FILE *file = fopen(path, "rb");
+    if (!file) { perror("SD PLAY open"); return false; }
+    printf("SD PLAY opened: %s\n", path);
+    bool ok = listen ? audio_listen_wav(file) : media_play(MEDIA_WAV, file);
+    return fclose(file) == 0 && ok;
+}
+
+static bool mounted_media(const sdmmc_host_t *host, const sdspi_device_config_t *dev,
+                          card_op_t op, media_format_t format, const char *name)
+{
+    sdmmc_card_t *card;
+    const esp_vfs_fat_sdmmc_mount_config_t opts = {
+        .max_files = 1, .format_if_mount_failed = false, .disk_status_check_enable = true,
+    };
+    bool test = op == KEY_TEST, key_mode = op == KEY_RECORD || test;
+    unsigned takes = 0;
+    if (test) op = KEY_RECORD;
+    char path[24];
+    if (name) snprintf(path, sizeof(path), "/tf/%s", name);
+    for (;;) {
+        esp_err_t err = esp_vfs_fat_sdspi_mount("/tf", host, dev, &opts, &card);
+        if (err != ESP_OK) {
+            printf("SD MEDIA mount FAILED: %s (no format)\n", esp_err_to_name(err));
+            return false;
+        }
+        bool ok;
+        key_wav_result_t take = KEY_WAV_EXIT;
+        if (op == KEY_RECORD) {
+            snprintf(path, sizeof(path), "/tf/RC%06" PRIX32 ".WAV", esp_random() & UINT32_C(0xFFFFFF));
+            unsigned timed_ms = !test ? 0 : takes++ == 0 ? 120 : 2000;
+            take = key_wav_take(path, timed_ms);
+            ok = take != KEY_WAV_ERROR;
+        } else if (op == PLAY_FILE || op == LISTEN_FILE) ok = play_path(path, op == LISTEN_FILE);
+        else ok = store_media(format, op == RECORD);
+        err = esp_vfs_fat_sdcard_unmount("/tf", card);
+        printf("SD MEDIA: %s; unmount=%s\n", ok && err == ESP_OK ? "OK" : "FAILED", esp_err_to_name(err));
+        if (!ok || err != ESP_OK) return false;
+        if (!key_mode || (op == KEY_RECORD && take == KEY_WAV_EXIT)) return true;
+        if (test && takes == 2 && op == PLAY_FILE) return true;
+        op = take == KEY_WAV_KEEP ? PLAY_FILE : KEY_RECORD;
+    }
+}
+
+static bool run_card(card_op_t op, media_format_t format, const char *name)
 {
     const spi_bus_config_t bus = {
         .mosi_io_num = PIN_TF_MOSI, .miso_io_num = PIN_TF_MISO, .sclk_io_num = PIN_TF_CLK,
@@ -148,7 +193,7 @@ static bool run_card(bool write_file, const media_format_t *format, bool trace)
     };
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
     host.max_freq_khz = 4000;
-    if (trace) {
+    if (op == RAW_TRACE) {
         trace_count = 0;
         host.do_transaction = trace_transaction;
     }
@@ -164,9 +209,9 @@ static bool run_card(bool write_file, const media_format_t *format, bool trace)
     ESP_ERROR_CHECK(gpio_set_pull_mode(PIN_TF_CS, GPIO_PULLUP_ONLY));
     esp_rom_delay_us(5000);
     bool ok = true;
-    if (format) ok = media_probe(&host, &dev, *format);
-    else if (write_file) file_probe(&host, &dev);
-    else raw_read(host, &dev);
+    if (op == RAW_READ || op == RAW_TRACE) raw_read(host, &dev);
+    else if (op == FILE_PROBE) file_probe(&host, &dev);
+    else ok = mounted_media(&host, &dev, op, format, name);
     err = spi_bus_free(dev.host_id);
     if (err != ESP_OK) printf("SD bus release FAILED: %s\n", esp_err_to_name(err));
     ESP_ERROR_CHECK(gpio_set_level(PIN_TF_CS, 1));
@@ -176,16 +221,51 @@ static bool run_card(bool write_file, const media_format_t *format, bool trace)
 
 void card_test(bool write_file)
 {
-    run_card(write_file, NULL, false);
+    run_card(write_file ? FILE_PROBE : RAW_READ, MEDIA_WAV, NULL);
 }
 
 void card_trace(bool legacy)
 {
     trace_legacy = legacy;
-    run_card(false, NULL, true);
+    run_card(RAW_TRACE, MEDIA_WAV, NULL);
 }
 
 bool card_media_test(media_format_t format)
 {
-    return run_card(false, &format, false);
+    return run_card(FIXTURE, format, NULL);
+}
+
+bool card_record(void)
+{
+    return run_card(RECORD, MEDIA_WAV, NULL);
+}
+
+void card_key_wav(void)
+{
+    run_card(KEY_RECORD, MEDIA_WAV, NULL);
+}
+
+void card_key_wav_test(void)
+{
+    run_card(KEY_TEST, MEDIA_WAV, NULL);
+}
+
+static bool named_wav(card_op_t op, const char *name)
+{
+    size_t n = strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-");
+    if (n == 0 || n > 8 || strcasecmp(name + n, ".wav") != 0) {
+        puts("SD PLAY: expected a root filename, 1-8 letters/digits/_/- plus .WAV");
+        return false;
+    }
+    return run_card(op, MEDIA_WAV, name);
+}
+
+bool card_play_wav(const char *name)
+{
+    return named_wav(PLAY_FILE, name);
+}
+
+bool card_listen_wav(const char *name)
+{
+    return named_wav(LISTEN_FILE, name);
 }

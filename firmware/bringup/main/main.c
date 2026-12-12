@@ -91,7 +91,11 @@ static void key_test(void)
 static void help(void)
 {
     puts("Commands: info | key | sdread | sdwrite | mic quiet | mic voice | gain 9 | gain 12 | tone | play | heard | notheard | help");
-    puts("Media: wav | mp3 | tf wav | tf mp3 | led off | sdtrace. 'tf' creates and verifies a NEW temporary audio file.");
+    puts("Media: wav | mp3 | tf wav | tf mp3 | led off | sdtrace. 'tf wav/mp3' tests a NEW temporary file.");
+    puts("Recording: tf record (keep new WAV) | tf play NAME.WAV (read only)");
+    puts("Push-to-talk test: key wav (repeat until idle 'q'; uses new WAVs on TF)");
+    puts("Bench: key wav test (timed key, real mic/card) | tf listen NAME.WAV (measure acoustic replay)");
+    puts("Acoustic check: mic tones (left mic measures silence, 500 Hz and 1000 Hz; no TF needed)");
 }
 
 static void dispatch(const char *cmd)
@@ -107,9 +111,22 @@ static void dispatch(const char *cmd)
     else if (!strcmp(cmd, "info")) info();
     else if (!strcmp(cmd, "led off")) board_led_off();
     else if (!strcmp(cmd, "key")) key_test();
+    else if (!strcmp(cmd, "key wav")) {
+        awaiting_hearing = NULL;
+        card_key_wav();
+    }
+    else if (!strcmp(cmd, "key wav test")) card_key_wav_test();
+    else if (!strncmp(cmd, "tf listen ", 10)) card_listen_wav(cmd + 10);
     else if (!strcmp(cmd, "sdread")) card_test(false);
     else if (!strcmp(cmd, "sdtrace") || !strcmp(cmd, "sdtrace legacy")) card_trace(!strcmp(cmd, "sdtrace legacy"));
     else if (!strcmp(cmd, "sdwrite")) card_test(true);
+    else if (!strcmp(cmd, "tf record")) {
+        awaiting_hearing = NULL;
+        card_record();
+    }
+    else if (!strncmp(cmd, "tf play ", 8)) {
+        awaiting_hearing = card_play_wav(cmd + 8) ? "named TF WAV" : NULL;
+    }
     else if (!strcmp(cmd, "wav") || !strcmp(cmd, "mp3") || !strcmp(cmd, "tf wav") || !strcmp(cmd, "tf mp3")) {
         bool tf = !strncmp(cmd, "tf ", 3);
         media_format_t format = !strcmp(cmd + (tf ? 3 : 0), "mp3") ? MEDIA_MP3 : MEDIA_WAV;
@@ -118,6 +135,7 @@ static void dispatch(const char *cmd)
                                    : (format == MEDIA_MP3 ? "flash MP3" : "flash WAV")) : NULL;
     }
     else if (!strcmp(cmd, "mic quiet")) audio_measure(false);
+    else if (!strcmp(cmd, "mic tones")) audio_check_tones();
     else if (!strcmp(cmd, "mic voice")) audio_measure(true);
     else if (!strcmp(cmd, "gain 9") || !strcmp(cmd, "gain 12")) {
         bool high_gain = !strcmp(cmd, "gain 12");

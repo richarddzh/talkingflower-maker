@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Talking Flower · 低成本电路板设计图册</title>
+<title>Talking Flower · 紧凑单槽轻量版整机设计图册</title>
 <style>
 :root{color:#16352e;background:#f3f5ef;font:16px/1.6 system-ui,sans-serif}
 main{max-width:1150px;margin:auto;padding:1.6rem}a{color:#165e4c}
@@ -19,32 +19,38 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:.55rem;
 footer,code{overflow-wrap:anywhere}
 </style></head>
 <body><main>
-<nav><b>TALKING FLOWER</b><a href="#sections">剖面</a><a href="#power">供电</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#files">文件</a></nav>
-<section class="twocol"><div><h1>掌上留声机 · 低成本电路板</h1>
-<p>板框仍为 59.80 × 40.25 mm，后沿直切、两端圆角。J4 只装一排六孔矮排母；H2 和底壳螺母柱同步移位。</p>
+<nav><b>TALKING FLOWER</b><a href="#pocket">后槽取盒</a><a href="#sections">剖面</a><a href="#power">供电</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#files">文件</a></nav>
+<section class="twocol"><div><h1>掌上留声机 · 紧凑单槽轻量版</h1>
+<p>后槽内没有隔挡，电池盒、Type-C 头和余线共用一个开放空间。四面直壁与主筒同厚，为 {{wall}} mm。只打印底壳连槽斗、上盖和花筒三件；电池盒沿上方取出，不粘、不扣、不拆盖。</p>
+<p>四个 Ø3.0 mm 非镀孔均有对应支柱，H1 已左移。H3 可以不锁，柱顶仍托板。板框仍为 59.80 × 40.25 mm；元件位置与引脚不变。</p>
 <p>第三版 TF 卡座朝下、开盖从后方水平插拔。喇叭沉在平盖下，保留 1.6 mm 浅胶槽；台上只留号筒座及小块功放插头凸台。</p>
-<p>整机高 {{height}} mm · 双层 PCB · 零 SMT · 外接稳压 5 V</p>{{cam_status}}</div>{{hero}}</section>
+<p>整机前后深 <b>{{depth}} mm</b>（前版 107.40 mm，缩短 {{saved_depth}} mm），高 {{height}} mm。对比包括盖裙和后槽最外沿，不是只量 PCB 或圆筒直径。</p>{{cam_status}}</div>{{hero}}</section>
+<section id="pocket"><h2>后槽怎么用</h2>
+<p>{{pocket_fit}} 槽唇、手指缺口及与圆壳的连接处均有圆角。{{pocket_use}}</p>
+<p>两条线在底壳连接区各走底部暗道，进入同一开放槽后可自由摆放。为保持直提路径，建议把插头放在盒旁而非盒底。剖面中的插头位置是穿线示例，不是另一个打印出来的分格。</p>
+<p><b>底壳实体体积：</b>外置后槽 69.02 cm³ → 内收带挡版 56.34 cm³ → 本版 {{body_cm3}} cm³。仅取消分挡及调整壁厚这次，相对带挡版少 {{saved_cm3}} cm³（{{saved_pct}}%）。同材质下实体重量同比例变化；实际打印重量、强度和报价仍由工艺与首件决定。</p>
+<p>{{clearance_proof}} {{cable_gauges}}</p>
+<div class="twocol">{{battery_view}}{{usb}}</div></section>
 <section id="sections"><h2>剖面与尺寸</h2>
-<p>桌面 Z=0，载板元件面 Z=30.9，喇叭承肩 Z{{seat}}，花筒安装面 Z{{mount}}。塑料截面取自实际 STL，元件与导线为装配包络或示意。</p>
+<p>桌面 Z=0，PCB 底/顶 Z{{pcb_bottom}}/{{pcb}}，盖板基准 Z{{rim}}，喇叭承肩 Z{{seat}}，花筒安装面 Z{{mount}}。板、盖和花筒比旧版整体降低 19.5 mm。塑料截面取自实际 STL，元件与导线为装配包络或示意。</p>
 <div class="grid">{{sections}}</div>
 <h3>三个装配断面</h3>
 <p><b>喇叭与 TF（G—G）。</b> {{speaker_fit}} 这不是实物配合保证；首件应量排母叠高、喇叭厚度和胶层。</p>
 <p><b>喇叭到功放（F—F 左）。</b> {{amp_fit}} 双线从喇叭前右侧的避让槽出线，沿盖下往前到功放白座；避让槽止于胶肩下方，不穿声道。实物线从哪一端出、插头锁扣与线材弯曲仍须确认。</p>
-<p><b>按键与 J10（B—B、F—F 右）。</b> 键沿从平盖 Z50.70 下沉到 Z46.50；最低键帽松手 Z51.20，经过 4.30 mm 全行程触底 Z46.90，仍露出 0.40 mm。20.80 mm 键孔对 18.30 mm 最大帽裙单边留 1.25 mm。{{terminal_fit}} J10 横剖不经过按键中心；实际进指、回弹与进线需试装。</p>
-<h3>合盖净空</h3><p>单位 mm。位置为壳坐标，X 向右、Y 向后。高度相对电路板元件面 Z30.90；包络不是实际到货件的测量。最低盖面高度在整个平面占位范围内计算。</p>
+<p><b>按键与 J10（B—B、F—F 右）。</b> 键沿从平盖 Z31.20 下沉到 Z27.00；最低键帽松手 Z31.70，经过 4.30 mm 全行程触底 Z27.40，仍露出 0.40 mm。20.80 mm 键孔对 18.30 mm 最大帽裙单边留 1.25 mm。{{terminal_fit}} J10 横剖不经过按键中心；实际进指、回弹与进线需试装。</p>
+<h3>合盖净空</h3><p>单位 mm。位置为壳坐标，X 向右、Y 向后。高度相对电路板元件面 Z{{pcb}}；包络不是实际到货件的测量。最低盖面高度在整个平面占位范围内计算。</p>
 <table><thead><tr><th>模块或包络</th><th>中心 X, Y</th><th>平面尺寸</th><th>占高</th><th>最低盖面</th><th>净空</th></tr></thead><tbody>{{stack_rows}}</tbody></table>
 {{footprint}}</section>
 <section id="power"><h2>供电与烧录</h2>
 <p>J10 的 5 V 直接接微雪和功放；微雪的 3.3 V 输出接读卡器和麦克风。<a href="pcb-report.html">查看各模块供电脚、GPIO 用途与启动限制</a>。</p>
 <p class="alert"><b>接电脑前，从 J10 物理断开外部 5 V。</b>微雪原生 USB 的 VBUS 与模块的 5V 引脚同网。不要将原始电池接到 J10，也不要让两个电源并供。</p>
-<p>保留右后方 13 × 17 mm 稳压模块空间。USB 软线从电池仓左侧下孔穿入，经水平隔板到微雪原生口；不走尾侧开关缺口。先穿线再装载板；装配前确认插头能转过两孔、合盖不夹线。</p>
-<p>电池盒红黑线在尾端就近穿过 7 × 4 mm 圆角孔，旧侧孔取消。开关朝隔板，在同一端另一侧。以盒宽 47 mm 为照片比例尺，开关开口约 7 × 3–4 mm，中心偏右约 12 mm，距出线端约 6–8 mm；模型取 X+12、Y+26.05。尾侧伸指缺口名义宽 20 mm。照片有透视误差；粘贴前先试拨两档，并确认滑盖能完整退出。</p>
-<div class="twocol">{{usb}}{{battery_view}}</div></section>
+<p>右后方保留 13 × 17 mm 稳压模块空间。先穿底部线道再装载板；取用烧录线时抓住插头，确认电子舱一端不受拉、底面和盖下不夹线。以整只包胶头和尾套的外形试配，不以裸 Type-C 金属端子的尺寸代替。</p></section>
 <section><h2>整机与装配预览</h2><div class="grid">{{gallery}}</div></section>
-<section><h2>新板配新版下壳与盖板</h2><p>花筒不变，方键朝后，先无胶试插；不要让支撑或胶堵住声道。</p>{{multiview}}</section>
+<section><h2>三个打印件</h2><p>内收槽斗与底壳仍一体打印，使用配套截短后缘的上盖；不要混用前版圆弧后盖。花筒沿用，方键朝后，无胶试插；不要让支撑或胶堵住声道。</p>{{multiview}}</section>
 <section id="build"><h2>试装与首件</h2>
-<ol><li>按 100% 打印孔位图，先锁 H1–H3，再插排母模块。TF 卡口朝后，只插 3.3 V 内排，右端方脚为地；麦克风孔朝盖板。</li>
-<li>喇叭装在新版盖板下，开孔面朝上，出线端朝前右侧避让槽；硬框胶肩保持连续，差分输出两线都不接地。用自备键帽确认按到底仍可正常回弹。</li>
+<ol><li>按 100% 打印孔位图；壳坐标 +Y 向后，H1 位于 (−25, +7.25)。先锁 H1、H2、H4，再插模块。左下 H3 位于天线净空，可只承托；需要锁紧时用尼龙螺丝和尼龙六角螺母，不装金属。TF 卡口朝后，只插 3.3 V 内排，右端方脚为地；麦克风孔朝盖板。</li>
+<li>核对实板：正反面各保留原猫标并印 <code>PangMiaoMiao TalkingFlower</code>。正面按键为 <code>SW1 KEY io0</code>；J3 的信号脚依次为 <code>LRC io5</code>、<code>BCLK io4</code>、<code>DIN io6</code>、<code>GAIN io2</code>、<code>SD io1</code>，J4 从地、3.3 V 往后为 <code>CS io8</code>、<code>CLK io3</code>、<code>MOSI io21</code>、<code>MISO io20</code>。</li>
+<li>喇叭装在盖板下，开孔面朝上，出线端朝前右侧避让槽；硬框胶肩保持连续，差分输出两线都不接地。用自备键帽确认按到底仍可正常回弹。</li>
 <li>用冷压端头把外部模块稳压 5 V 接入 J10。先限流试通电，测 5 V、3.3 V，再逐项试读卡、按键、录音、低音量播放。</li>
 <li>量实物线头、检查弯线并单独试原生 USB 烧录。实际试配合格后才从底部锁盖。详见<a href="../firmware/bringup/README.md">固件首测</a>与<a href="../kicad/checks/electrical-audit.md">电路首件检查</a>。</li></ol>
 <div class="twocol">{{fixings}}{{key_view}}{{tf}}</div></section>
@@ -52,7 +58,7 @@ footer,code{overflow-wrap:anywhere}
 <p><button id="catalogLoad" type="button">在线加载立创商品图</button> <span id="catalogStatus" role="status">默认显示离线外形示意。</span></p>
 <table><thead><tr><th>外观</th><th>位号</th><th>器件 / 规格</th><th>立创编号</th></tr></thead><tbody>{{bom}}</tbody></table></section>
 <section id="files"><h2>制作文件</h2><div class="files">{{files}}</div></section>
-<footer>未做实物验证。生产文件对应 PCB SHA-256：<code>{{board_sha}}</code></footer>
+<footer>紧凑单槽轻量版 · 未实物试配。成品 STL SHA-256：底壳 <code>{{body_sha}}</code>；上盖 <code>{{lid_sha}}</code>。配套 PCB SHA-256：<code>{{board_sha}}</code>。</footer>
 </main><dialog id="viewer"><form method="dialog"><button>关闭 ×</button></form><img alt=""><p></p></dialog>
 <script>
 const viewer=document.querySelector('#viewer');

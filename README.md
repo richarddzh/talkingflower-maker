@@ -1,16 +1,19 @@
 # Talking Flower · 掌上留声机
 
-> **低成本电路板，未经实物试配。** 花筒沿用；新电路板配新版底壳与盖板。
+> **紧凑单槽轻量版，未经实物试配。** 只打印三件：带一体槽斗的底壳、后缘让位的配套上盖、花筒。后槽没有隔挡，外壁与主筒同为 1.55 mm。电池盒与线头同槽松放，握住整盒上提即可换电池，不用翻机或拆盖。
 
 ![整机 CAD 预览](models/renders/assembly.png)
 
 **[离线原型图册](docs/design-report.html)** · **[载板脚位和网络图册](docs/pcb-report.html)** · **[整机要求与验收计划](docs/design-requirements.md)**。
 
-**59.80 × 40.25 mm** 的双层电路板，整条后边为直线，两端为圆角。焊件是六条排母、机械按键和 **5 V** 接线端子。板外右后方保留 **13 × 17 mm** 的装配空间。
+[低功耗语音闹钟固件设计](firmware/voice-clock/README.md)：离线报时与闲聊、首次校时、Web Bluetooth 配网、长按豆包对话及外设休眠。设计稿与已上板的诊断固件分开。
+
+**59.80 × 40.25 mm** 双层载板有四孔四柱，H1 左移，H3 只承托也可以；如锁 H3，只用全尼龙紧固件。两面保留猫标，均印 `PangMiaoMiao TalkingFlower`。焊件是六条排母、机械按键和 **5 V** 接线端子；板外右后方保留 **13 × 17 mm** 稳压模块空间。
 
 | 查看或制作 | 入口 |
 |---|---|
-| 外形、分层及走线 | [盖板外观](models/renders/lid-outer.png) · [五颗螺丝在哪里](models/renders/screw-map.png) · [接线](models/renders/wiring.png) · [USB 烧录口](models/renders/usb-service.png) |
+| 后槽日常使用 | [就位与整盒直提](models/renders/battery-service.png) · [开放槽与隐藏线道剖面](models/renders/battery-section.svg) · [Type-C 穿线空间](models/renders/usb-service.png) |
+| 外形、分层及走线 | [盖板外观](models/renders/lid-outer.png) · [四处承托与两颗锁盖螺丝](models/renders/screw-map.png) · [接线](models/renders/wiring.png) |
 | 载板、排母和安装孔 | [PCB 正面](kicad/renders/top.png) · [反面](kicad/renders/bottom.png) · [1:1 试配 PDF](kicad/assembly/fit-1to1.pdf) |
 | 修改电路 | [KiCad 10 工程](kicad/flower.kicad_pro) · [布线板](kicad/flower.kicad_pcb) · [供电和接线](kicad/README.md) |
 | 嘉立创打样 | [裸板与插件焊接](kicad/assembly/jlc-order.md) · [花筒打印](models/jlc-3d.md) · [插件选型](kicad/assembly/procurement.md) |
@@ -19,6 +22,6 @@
 | 修改或打印外壳 | [OpenSCAD 源模型](models/flower.scad) · [打印和装配](models/README.md) |
 | 零件照片、尺寸图、器件资料 | [本地资料索引](assets/references/README.md) |
 
-**烧录前从 J10 断开外部 5 V。** 微雪的原生 USB VBUS 与其 5V 引脚直接相连；不允许双源并供。先按实际大小打印孔位纸试配，再实际检查线头和盖下弯线空间。
+电池双线和微雪原生 Type-C 软排线经底面内凹的线道进入后槽，连接段不在壳外绕行。线头和余线在槽内自由排布，不塞在电池盒底下。**烧录前从 J10 断开外部 5 V，再取出排线接电脑。** 原生 USB VBUS 与微雪 5V 脚同网，不允许双源并供。
 
 仓库技能：[PCB 设计与布线](.github/skills/design-route-flower-pcb/SKILL.md) · [嘉立创交付与询价](.github/skills/order-jlc-flower/SKILL.md)，从 Minibox 的流程适配到本工程。

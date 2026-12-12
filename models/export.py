@@ -26,6 +26,7 @@ parser.add_argument("--piece", action="append", choices=("body", "lid", "horn"),
                     help="Refresh only this printable part and the previews; repeat for multiple parts")
 parser.add_argument("--guide-only", action="store_true", help="Render just the assembly guide views (no mesh export)")
 parser.add_argument("--previews-only", action="store_true", help="Refresh all views without rewriting any print files")
+parser.add_argument("--print-only", action="store_true", help="Export printable solids without regenerating previews")
 args=parser.parse_args()
 sync()
 guide_views=[
@@ -38,7 +39,7 @@ guide_views=[
 def render(view,part,camera):
     if view=="key-service":
         export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize=900,600","--colorscheme=Tomorrow",
-               "--projection=o","--camera=14,-165,49,14,0,49")
+               "--projection=o","--camera=14,-165,29.5,14,0,29.5")
         return
     export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize=900,840" if (view,part,camera) in guide_views else "--imgsize=1000,960",
            "--colorscheme=Tomorrow","--projection=o","--viewall","--autocenter","--camera=0,0,0,"+camera+",360")
@@ -57,4 +58,5 @@ views=[("assembly","assembly","65,0,22"), ("front","assembly","79,0,0"),
 with ThreadPoolExecutor(max_workers=3) as pool:
     if not (args.guide_only or args.previews_only):
         list(pool.map(print_piece,args.piece or ("body","lid","horn")))
-    list(pool.map(lambda v:render(*v), guide_views if args.guide_only else views))
+    if not args.print_only:
+        list(pool.map(lambda v:render(*v), guide_views if args.guide_only else views))

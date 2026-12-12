@@ -15,10 +15,12 @@ from xml.sax.saxutils import escape
 
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
-PCB, RIM, PRINT_Z = 30.9, 47.6, 22.7
-JOINT = 44.1
-SKIRT_BOTTOM = 36.5
-SEAT, MOUNT = 49.7, 51.65
+PCB_BOTTOM, PCB = 9.8, 11.4
+RIM, PRINT_Z = 28.1, 22.7  # The trimmed lid retains its print datum.
+COMMON_TOP = PCB + 19.8
+JOINT = PCB + 15.6 - 2.4
+SKIRT_BOTTOM = JOINT - 7.6
+SEAT, MOUNT = COMMON_TOP - 1.0, COMMON_TOP + .95
 SPEAKER, THROAT, HORN_YAW = (0,22), (2.5,23.5), 0
 KEY, KEY_Y = 2.2, -20
 FACE = 41.7
@@ -42,6 +44,7 @@ class Mesh:
     def section(self, axis, level):
         """Join triangle-plane intersections; cancel tangencies and preserve holes."""
         edges = set()
+        plane_axes = ((1, 2), (0, 2), (0, 1))[axis]
         for tri in self.tris:
             distance = [v[axis] - level for v in tri]
             distance = [0 if abs(d) < 1e-7 else d for d in distance]
@@ -54,7 +57,7 @@ class Mesh:
                     t = d / (d - distance[j])
                     # Preserve near-coincident intersections in the lofted skirt.
                     points.append(tuple(round(tri[i][k] + t * (tri[j][k] - tri[i][k]), 9)
-                                        for k in (1 - axis, 2)))
+                                        for k in plane_axes))
             if points[0] != points[1]:
                 edge = tuple(sorted(points))
                 edges.symmetric_difference_update((edge,))
@@ -124,7 +127,7 @@ class Sheet:
         self.out += ['</defs>']
         self.rect(0, 0, W, H, "#f4f7f6")
         self.rect(0, 0, W, 115, INK)
-        self.text(38, 35, f"TALKING FLOWER   /   ENGINEERING SECTIONS   •   {index} / 04", 15,
+        self.text(38, 35, f"TALKING FLOWER   /   ENGINEERING SECTIONS   •   {index} / 08", 15,
                   "#a5d9c8", weight=700)
         self.text(36, 85, title, 36, "white", weight=700)
         self.text(1403, 82, subtitle, 18, "#cde1de", anchor="end")
@@ -337,7 +340,7 @@ def draw_board(v, outlines, axis, level):
     if len(crossings)%2:
         raise ValueError("Unpaired PCB outline crossings")
     for a,b in zip(crossings[::2],crossings[1::2]):
-        v.box(a,PCB-1.6,b,PCB,BOARD,"#daeee6","")
+        v.box(a,PCB_BOTTOM,b,PCB,BOARD,"#daeee6","")
     return crossings
 
 
@@ -374,9 +377,9 @@ def lead_section(meshes):
               "蓝绿轮廓取自打印网格；端子、喇叭、电线为装配包络或示意，非实物测量。")
     outlines = board_outline()
     s.panel(30,132,810,700,"01 / 功放白座 → 喇叭前侧","沿 Y–Z 纵剖，取白座中心 X；右侧为 +Y 后方。")
-    v = View(s,14,365,692+30*14)
+    v = View(s,14,365,692+(PCB-.9)*14)
     s.begin_clip((46,218,776,505))
-    v.grid(-20,28,33,65,5)
+    v.grid(-20,PCB-3,33,PCB+35,5)
     for part in ("body","lid"):
         v.mesh(meshes[part].section(0,x),part)
     draw_board(v,outlines,0,x)
@@ -384,25 +387,25 @@ def lead_section(meshes):
     v.box(port_y-3.3,PCB+10.1,port_y+3.3,PCB+16.3,SPEC,"#fff4e3")
     v.box(port_y-5.5,PCB+16.3,port_y+5.5,amp["top"],FIT)
     v.box(11.9,SEAT-7.7,32.1,SEAT-.5,SPEC)
-    wire=[(port_y,PCB+16.3),(3,46.6),(8,46),(11.9,46)]
+    wire=[(port_y,PCB+16.3),(3,PCB+15.7),(8,PCB+15.1),(11.9,PCB+15.1)]
     for a,b in zip(wire,wire[1:]):
         s.line(v.pt(*a),v.pt(*b),SPEC,3,"6 3")
     s.end_clip()
-    s.call(v.pt(10.5,48.4),(625,377),795,"喇叭前右侧出线让位",SPEC)
-    s.call(v.pt(8,46),(597,430),795,"引线向前接功放",SPEC)
-    s.text(60,744,"PCB 顶 Z30.90；排母＋功放板验收上限 Z43.90。",16)
-    s.text(60,771,f"白座本体预览顶 Z47.20；腔顶 Z{amp['roof']:.2f}，上方空间 {amp['roof']-47.2:.2f}。",16)
+    s.call(v.pt(10.5,PCB+17.5),(625,377),795,"喇叭前右侧出线让位",SPEC)
+    s.call(v.pt(8,PCB+15.1),(597,430),795,"引线向前接功放",SPEC)
+    s.text(60,744,f"PCB 顶 Z{PCB:.2f}；排母＋功放板验收上限 Z{PCB+13:.2f}。",16)
+    s.text(60,771,f"白座本体预览顶 Z{PCB+16.3:.2f}；腔顶 Z{amp['roof']:.2f}，上方空间 {amp['roof']-PCB-16.3:.2f}。",16)
     s.text(60,798,f"含插头与线尾量规顶 Z{amp['top']:.2f}，净空 {amp['clearance']:.2f}；实物需试配。",16)
     s.panel(858,132,552,700,"02 / 键盘轴与电源端子",f"沿 X–Z 横剖，Y = {ty:+.2f}，穿过电源端子。")
-    v = View(s,13,1225,690+29*13)
+    v = View(s,13,1225,690+(PCB-1.9)*13)
     s.begin_clip((875,218,517,497))
-    v.grid(-27,28,13,64,5)
+    v.grid(-27,PCB-3,13,PCB+33,5)
     for part in ("body","lid"):
         v.mesh(meshes[part].section(1,ty),part)
     draw_board(v,outlines,1,ty)
     half_width = terminal["size"][0]/2
     v.box(tx-half_width,PCB,tx+half_width,terminal["top"],SPEC,"#fff4e3")
-    v.box(KEY-9.15,37.9,KEY+9.15,46.9,FIT)
+    v.box(KEY-9.15,PCB+7,KEY+9.15,PCB+16,FIT)
     s.end_clip()
     s.text(877,744,f"端子顶 Z{terminal['top']:.2f}，最低盖内面 Z{terminal['roof']:.2f}，净空 {terminal['clearance']:.2f}。",16)
     s.text(877,771,"键孔边盖面下沉 4.20；按到底键帽仍露出 0.40。",16)
@@ -423,9 +426,9 @@ def speaker_tf_section(meshes):
     s = Sheet("07","G—G　喇叭与 TF 叠高","沿重叠区纵剖   /   桌面 Z = 0",
               "外壳轮廓取自打印 STL；喇叭、胶层、排母和 TF 按设计包络显示。")
     s.panel(30,132,880,700,"01 / PCB · TF · 喇叭",f"X = {x:+.2f}，Y–Z 纵剖；右侧为后方。")
-    v = View(s,19,170,718+27*19)
+    v = View(s,19,170,718+(PCB-3.9)*19)
     s.begin_clip((48,218,844,530))
-    v.grid(-5,27,38,54,5)
+    v.grid(-5,PCB-4,38,PCB+24,5)
     v.mesh(meshes["body"].section(0,x),"body")
     v.mesh(lid,"lid")
     draw_board(v,board_outline(),0,x)
@@ -436,12 +439,12 @@ def speaker_tf_section(meshes):
     s.call(v.pt(17,PCB+stack),(530,494),760,f"TF 量规顶 Z{PCB+stack:.2f}",FIT)
     s.call(v.pt(7,PCB),(342,633),565,f"PCB 元件面 Z{PCB:.2f}",BODY)
     s.panel(928,132,482,700,"02 / 同一基准下的高度","各尺寸单位 mm，所选切面不代表整个盖面等高。")
-    s.card(948,225,442,"PCB 底 / 顶：Z29.30 / Z30.90",
+    s.card(948,225,442,f"PCB 底 / 顶：Z{PCB_BOTTOM:.2f} / Z{PCB:.2f}",
            [f"PCB＋排母＋TF 顶：Z{PCB+stack:.2f}。"],BODY)
     s.card(948,345,442,f"喇叭底 / 顶：Z{back:.2f} / Z{seat-.5:.2f}",
            [f"STL 胶肩 Z{seat:.2f}；喇叭厚 7.20，预留胶层 0.50。"],SPEC)
     s.card(948,465,442,f"局部盖顶：Z{roof:.2f}",
-           [f"量在喇叭后框上方 Y={roof_y:+.2f}，避开喉口；平盖 Z50.70。"],LID)
+           [f"量在喇叭后框上方 Y={roof_y:+.2f}，避开喉口；平盖 Z{COMMON_TOP:.2f}。"],LID)
     s.card(948,585,442,f"重叠区垂直净空：{back-PCB-stack:.2f}",
            [f"此纵剖的前后重叠 {min(y+dy,sy+10.1)-max(y-dy,sy-10.1):.2f}。",
             "没有三维重叠；配合余量须由首件确认。"],FIT)
@@ -450,7 +453,6 @@ def speaker_tf_section(meshes):
 
 
 PORT_HALF_Y = 5.5
-COMMON_TOP = 50.7
 
 
 def acoustic(meshes):
@@ -502,10 +504,10 @@ def acoustic(meshes):
               "剖面一穿过略向右后偏的喉口，仍落在扬声器发声窗内。其余两图分别剖切扬声器长边与功放白色插座。"
               "打印件均为实际网格剖面，买入器件只标规格与允许包络。")
     s.panel(30,132,546,702,"01  /  短声路与整机高度",f"X = {vx:.2f}　沿 Y–Z 剖开；虚线纵轴为底座 Y = 0")
-    legend(s,50,222,(("body","底座"),("lid","前盖"),("horn","号筒")))
+    legend(s,50,222,(("body","底壳"),("lid","盖板"),("horn","号筒")))
     outlines = board_outline()
     v = View(s,min(3.35,498/top),316,757)
-    v.grid(-50,0,50,top+1)
+    v.grid(-50,0,70,top+1)
     draw_board(v,outlines,0,vx)
     for part in ("body", "lid", "horn"):
         v.mesh(centre[part],part)
@@ -528,7 +530,7 @@ def acoustic(meshes):
     s.panel(590,132,820,359,"02  /  扬声器与浅胶槽",f"Y = {sy:+.2f}　沿 X–Z 横剖；出声面朝上，四周硬框承重。")
     v = View(s,5.25,905-sx*5.25,466+PCB*5.25)
     s.begin_clip((607,200,784,275))
-    v.grid(-42,29,59,80)
+    v.grid(-42,PCB-2,59,PCB+49)
     for part in ("body","lid","horn"):
         v.mesh(width_cut[part],part)
     draw_board(v,outlines,1,sy)
@@ -557,7 +559,7 @@ def acoustic(meshes):
     s.panel(590,503,820,331,"03  /  功放插头局部凸台",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；紫色虚线为接受包络，不是内部实物。")
     v = View(s,5.15,860-amp_y*5.15,792+PCB*5.15)
     s.begin_clip((607,573,432,237))
-    v.grid(amp_y-45,29,amp_y+34,75)
+    v.grid(amp_y-45,PCB-2,amp_y+34,PCB+44)
     for part in ("body","lid","horn"):
         v.mesh(amp_cut[part],part)
     draw_board(v,outlines,0,amp_x)
@@ -604,11 +606,11 @@ def key_section(meshes):
         v = View(s,scale, center-KEY*scale,564+PCB*scale)
         clip = (x+24,246,637,345)
         s.begin_clip(clip)
-        v.grid(KEY-33,28.5,KEY+25,57)
+        v.grid(KEY-33,PCB-2.4,KEY+25,PCB+26)
         v.mesh(body,"body")
         v.mesh(lid,"lid")
         board_edge = draw_board(v,outlines,1,KEY_Y)[0]
-        s.line(v.pt(KEY,29.3),v.pt(KEY,57),MUTED,1.2,"10 3 2 3")
+        s.line(v.pt(KEY,PCB_BOTTOM),v.pt(KEY,PCB+26),MUTED,1.2,"10 3 2 3")
         v.box(KEY-9.1,top-9,KEY+9.1,top,FIT,"none","7 4")
         s.line(v.pt(KEY-1.7,stem),v.pt(KEY+1.7,stem),SPEC,2.4)
         if pressed:
@@ -641,7 +643,7 @@ def key_section(meshes):
         s.text(x+655,606,f"世界 Z：帽顶 {top:.2f}  /  低唇 {lip:.2f}",16,MUTED,"end")
     s.card(30,644,428,"轴体与可更换的普通 1u 帽",["释放轴芯按低值 14.8；全行程按高值 4.3。","接受帽高 9–12，轴芯啮合 2–3.5。","虚线按 18.2 宽帽裙包络，不是壳体打印件。"],SPEC)
     s.card(470,644,464,"最坏组合：矮帽、深插、短轴芯",["释放：14.8 + 9.0 − 3.5 = 20.3（从 PCB 顶）。","按到底：20.3 − 4.3 = 16.0（从 PCB 顶）。","同一键帽仅下移；不把轴体与帽高直接相加。"],FIT)
-    s.card(946,644,464,"量到哪一圈？",["切面净孔 20.8；邻孔平唇 Z 46.50 = PCB +15.6。","20.3 − 15.6 = 4.7；16.0 − 15.6 = 0.4。","这是近孔凸出量，不是高于外围坡肩的保证。"],LID)
+    s.card(946,644,464,"量到哪一圈？",[f"切面净孔 20.8；邻孔平唇 Z {lip:.2f} = PCB +15.6。","20.3 − 15.6 = 4.7；16.0 − 15.6 = 0.4。","这是近孔凸出量，不是高于外围坡肩的保证。"],LID)
     s.text(31,813,"低台向正前方敞开；水平平台厚 2.4 mm。数字检查覆盖键帽行程，进指手感须用实际键帽试按。",17,MUTED)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s
@@ -658,11 +660,11 @@ def fastener_profile(meshes, mx, y):
         return right-left
     sign = -1 if mx > 0 else 1
     seat,flange = intersections(body,0,mx+2.25*sign)[:2]
-    close(seat,22.1)
-    close(flange,24.5)
-    floor = close(min(intersections(body,0,mx+3.65*sign)),19.5)
+    close(seat,2.6)
+    close(flange,5.0)
+    floor = close(min(intersections(body,0,mx+3.65*sign)),0)
     # A probe just outside the insert detects the long post's actual end.
-    mouth = close(min(intersections(lid,0,mx+2.8*sign)),24.9)
+    mouth = close(min(intersections(lid,0,mx+2.8*sign)),RIM-PRINT_Z)
     for z in (floor+.2,seat-.8):
         close(opening(body,z),6.8)
     close(opening(body,seat+1),3)
@@ -674,68 +676,85 @@ def fastener_profile(meshes, mx, y):
 
 
 def service(meshes):
-    s = Sheet("03","C—C　底装紧固与下穿 USB","维修剖面   /   方位及各自切面见图",
-              "左右两个底装短螺丝的轴线均沿 +Z；正前方不设安装柱。两个 X–Z 剖面显示盖底的塑料长柱及短螺杆。"
-              "右图沿电池仓左侧 USB 层间通道剖切。")
+    pocket = rear_pocket()
+    usb = pocket["ports"]["usb"]
+    gw,gt,gl = pocket["usb_go"]  # transverse width, thickness, length of the entire overmold
+    _,ua,ub,_,_,_ = pocket["under_usb"]
+    s = Sheet("03","C—C　底装紧固与整头穿线","桌面 Z = 0　 /　底面装线，槽口取用",
+              "左右底装短螺丝沿 +Z 锁盖。右图在 USB 通道纵剖，用整个包胶插头（而非薄排线）示意由底面入槽。")
     s.panel(30,132,845,486,"01  /  L2、L3　侧边短直螺丝","两处均从底面垂直锁入；下图同一倍率，只改变剖切位置。")
-    legend(s,50,222,(("body","底座"),("lid","前盖及长柱")), (("M2.5 × 8 外形包络",SPEC,"5 3"),))
+    legend(s,50,222,(("body","底壳"),("lid","盖板及长柱")), (("M2.5 × 8 外形包络",SPEC,"5 3"),))
     reaches = []
     for i,(mx,y) in enumerate(SCREWS):
         sections,seat,flange,mouth = fastener_profile(meshes,mx,y)
         xl = 48+408*i
         center = xl+197
-        v = View(s,5.1,center-mx*5.1,561)
+        v = View(s,8.2,center-mx*8.2,545)
         x1,x2=xl+7,xl+389
         s.rect(xl,238,397,356,"#fcfdfc","#dce4e2",radius=5)
         s.text(xl+12,265,f"L{i+2}",20,weight=700)
         s.text(xl+385,265,f"(X, Y) = ({num(mx)}, {num(y)})",15,MUTED,"end")
         s.begin_clip((x1,276,x2-x1,300))
-        v.grid((x1-v.x0)/v.scale,-2,(x2-v.x0)/v.scale,55)
+        v.grid((x1-v.x0)/v.scale,-2,(x2-v.x0)/v.scale,32)
         for part,loops in sections.items():
             v.mesh(loops,part)
         s.line(v.pt(mx,-1),v.pt(mx,36),MUTED,1.2,"2 4")
         v.box(mx-1.25,seat,mx+1.25,seat+SCREW_LENGTH,SPEC,"#fcf1de","4 2")
         v.box(mx-2.5,seat-2.5,mx+2.5,seat,SPEC,"#fcf1de","4 2")
-        s.arrow(v.pt(mx,.8),v.pt(mx,seat-4),SPEC,size=8)
+        s.arrow(v.pt(mx,-3),v.pt(mx,-.2),SPEC,size=8)
         s.end_clip()
         s.vdim(v.pt(mx+2.5,seat),v.pt(mx+1.25,seat+SCREW_LENGTH),center+46,"8.0",side=1)
         if i==0:
-            s.vdim(v.pt(mx-2.5,seat),v.pt(mx-3.65,19.5),xl+33,"沉孔深 2.60")
-            s.hdim(v.pt(mx-3.4,20),v.pt(mx+3.4,20),465,"Ø6.8")
+            s.vdim(v.pt(mx-2.5,seat),v.pt(mx-3.65,0),xl+33,"沉孔深 2.60")
+            s.hdim(v.pt(mx-3.4,1),v.pt(mx+3.4,1),568,"Ø6.8")
         else:
             s.vdim(v.pt(mx-2.8,mouth),v.pt(mx-2.8,JOINT),xl+68,"19.20")
             s.call(v.pt(mx+2.8,(flange+mouth)/2),(center+62,505),xl+384,"间隙 0.40")
         s.text(xl+385,587,"+X →",13,MUTED,"end")
         reaches.append(SCREW_LENGTH-(mouth-seat))
-    s.panel(887,132,523,486,"02  /  USB 由隔板下穿","Y = +15　沿 X–Z 剖开；左侧为电池仓外侧")
-    legend(s,907,222,(("body","底座"),("lid","盖裙")), (("软线中心示意",SPEC,"7 4"),))
-    cut = {k:meshes[k].section(1,15) for k in ("body","lid")}
-    v = View(s,9.2,1355,546)
-    s.begin_clip((902,252,486,299))
-    v.grid(-49,0,4,32)
+    s.panel(887,132,523,486,"02  /  包胶插头从底面装入",
+            f"X = {usb['center_x']:+.1f}，Y–Z 纵剖；右侧为前移后的槽斗。")
+    legend(s,907,222,(("body","实际壳壁"),), (("平送",FIT,"6 4"),("槽内转立",SPEC,"4 3")))
+    cut = {k:meshes[k].section(0,usb["center_x"]) for k in ("body","lid")}
+    v = View(s,8.4,873,459)
+    s.begin_clip((902,241,488,301))
+    v.grid(4,-9,62,26)
     for part in ("body","lid"):
         v.mesh(cut[part],part)
-    cable=[(-29,31),(-29,8),(-33,5.25),(-48,5.25)]
-    for a,b in zip(cable,cable[1:]):
-        s.line(v.pt(*a),v.pt(*b),SPEC,2,"6 3")
+    _,feed_y,feed_z=pocket["usb_launch"]
+    for z in (-gt/2-1, feed_z):
+        v.box(feed_y-gl/2,z-gt/2,feed_y+gl/2,z+gt/2,FIT,"#f7f0fa","5 3")
+    s.arrow(v.pt(feed_y,0),v.pt(feed_y,feed_z-gt/2),FIT,size=6)
+    s.arrow(v.pt(feed_y+gl/2,feed_z),v.pt(pocket["usb_feed_end"][1],feed_z),FIT,size=8)
+    # One intermediate pose of the verified sweep: keep the rear and lower extents fixed.
+    c,st=cos(radians(45)),sin(radians(45))
+    back=pocket["usb_feed_end"][1]+gl/2
+    cy=back-gl/2*c-gt/2*st
+    cz=feed_z-gt/2+gl/2*st+gt/2*c
+    corners=[v.pt(cy+dy*c-dz*st,cz+dy*st+dz*c)
+             for dy,dz in ((-gl/2,-gt/2),(gl/2,-gt/2),(gl/2,gt/2),(-gl/2,gt/2))]
+    s.poly(corners,"#fff4e3",SPEC,1.6,"4 3")
     s.end_clip()
-    s.call(v.pt(-29,20.7),(1160,319),1381,"隔板孔 6.5 × 12")
-    s.call(v.pt(-39,5.25),(1116,471),1379,"下侧壁出口 高 6 × 宽 12",SPEC)
+    roof_y=ub-2
+    bot,top=roof_over(cut["body"],roof_y,feed_z)
+    s.call(v.pt(roof_y,(top+bot)/2),(1165,297),928,f"桥顶实厚 {top-bot:.2f}",BODY)
+    s.text(907,564,f"从底凹托起整头，再送入共用后槽。通行段长 {num(ub-ua)}。",15)
     v.scale_bar(908,581,5)
-    s.text(1389,586,"先穿线再装 PCB；软线与插头转弯以实物试配。",15,MUTED,"end")
+    s.text(1389,586,"同一线头；橙框取槽内翻转 45° 时的位置。",15,MUTED,"end")
     s.card(30,635,421,"底部入口 → 盖内螺母",
-           ["隔板底面 Ø6.8 × 深 2.6 沉孔、Ø3.0 通孔。","螺头承面 Z 22.10；局部内侧 Z 24.50。","上盖柱端 Z 24.90，留 0.40 轴向间隙。","底部无套筒，螺丝刀可沿孔轴直进。"],BODY)
+           [f"底面 Ø6.8 × 深 {seat:.2f} 沉孔、Ø3.0 通孔。",f"螺头承面 Z {seat:.2f}；局部内侧 Z {flange:.2f}。",
+            f"上盖柱端 Z {mouth:.2f}，留 {mouth-flange:.2f} 轴向间隙。","底部无套筒，螺丝刀可沿孔轴直进。"],BODY)
     s.card(462,635,413,"M2.5 × 8　全部垂直安装",
            [f"两处从窝口起均伸入 {min(reaches):.2f}，不是螺纹长度。",
             "圆柱螺母 Ø4.5 × 5；可用螺纹最多 5.00。",
             "窝 Ø4.7 × 深 5.2，端部让位孔 Ø2.8。",
-            "螺尖 Z 30.10；至孔底 Z 31.90 还余 1.80。"],SPEC)
-    s.card(887,635,523,"从电池仓旁边出线",
-           ["上层后壁不设 USB 缺口；尾侧低处为电池开关。",
-            "薄头软数据线从隔板穿到电池仓左侧。",
-            "出口在底座左下侧，不占电池盖退出通道。",
+            f"螺尖 Z {seat+SCREW_LENGTH:.2f}；至孔底仍余 {mouth+7-seat-SCREW_LENGTH:.2f}。"],SPEC)
+    s.card(887,635,523,"整头通过，不以端口金属舌片估算",
+           [f"过孔量规 {num(gw)} 宽 × {num(gt)} 厚 × {num(gl)} 长，含包胶。",
+            f"开盖断电，从底板孔下放；抬壳 {num(pocket['underside']['bottom_rotation_lift'])} 在壳下转平、回送。",
+            "过桥后可在槽内转立、上提；不设插头专用卡位。",
             "接电脑前，必须物理断开 J10 的外部 5 V。"],LID)
-    s.text(31,812,"外裙下包 7.60；正前裙厚 1.20、单边间隙 0.30、底壳主壁 1.55。",17,MUTED)
+    s.text(31,812,"电池线和 Type-C 分孔过壁；两孔通向同一个开放槽斗，不分隔存放空间。",17,MUTED)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s
 
@@ -752,35 +771,69 @@ def skirt_section(meshes):
     close(lower[-1]-lower[0],case,.02)
     wall=close(lid[-1]-lid[-2],1.2,.02)
     gap=close(lid[-2]-body[-1],.30,.02)
-    s=Sheet("04","D—D　上盖外包裙边","横剖 Y = 0　/　尺寸来自 STL",
-            "蓝色上盖从外侧套住整段更细的绿色底壳。放大的右侧剖面显示实际单边间隙、承台和导入倒角。")
-    s.panel(30,132,915,684,"01  /  放大右侧装配接头","左为机内；右为机外。蓝色裙边挡住实际承压面。")
-    legend(s,50,222,(("body","整段底壳"),("lid","上盖及外包裙边")))
-    v=View(s,44,195-36*44,714+35.5*44)
+    s=Sheet("04","D—D　两侧盖裙与后部切边","侧面圆弧与后方直边   /   尺寸来自 STL",
+            "左图为保留的圆弧侧壁。右图以相同的桌面基准显示后方盖裙和筒身如何随槽斗前移而截短。")
+    s.panel(30,132,915,684,"01  /  放大右侧装配接头","Y = 0，沿 X–Z 横剖；左为机内，右为机外。")
+    legend(s,50,222,(("body","底壳圆弧侧壁"),("lid","上盖及外包裙边")))
+    v=View(s,44,195-36*44,714+(SKIRT_BOTTOM-1)*44)
     s.begin_clip((146,245,600,491))
-    v.grid(36,35.5,46,46,1)
+    v.grid(36,SKIRT_BOTTOM-1,46,JOINT+2,1)
     for name in ("body","lid"):
         v.mesh(cross[name],name)
     s.end_clip()
-    s.hdim(v.pt(body[-1],mid),v.pt(lid[-2],mid),v.pt(0,45.9)[1],f"{gap:.2f} 单边")
-    s.hdim(v.pt(lid[-2],mid),v.pt(lid[-1],mid),v.pt(0,35.8)[1],f"{wall:.2f} 裙边")
+    s.hdim(v.pt(body[-1],mid),v.pt(lid[-2],mid),v.pt(0,JOINT+1.8)[1],f"{gap:.2f} 单边")
+    s.hdim(v.pt(lid[-2],mid),v.pt(lid[-1],mid),v.pt(0,SKIRT_BOTTOM-.7)[1],f"{wall:.2f} 裙边")
     s.call(v.pt((body[-2]+body[-1])/2,JOINT),(356,358),172,"真实承压接缝",BODY)
     s.vdim(v.pt(lid[-1],JOINT),v.pt(lid[-1],SKIRT_BOTTOM),727,f"{JOINT-SKIRT_BOTTOM:.2f} 下包",1)
     v.scale_bar(166,770,1)
-    s.panel(960,132,450,684,"02  /  直径关系","圆弧区横剖；前方浅切边同样留间隙。")
-    s.card(979,228,412,f"上盖外径 Ø{outer:.2f}",["上盖比筒身宽，下口有自然的外包沿边。"],LID)
-    s.card(979,331,412,f"裙边内径 Ø{opening:.2f}",["内口下缘有导入倒角，不靠螺丝拉进。"],LID)
-    s.card(979,434,412,f"底壳筒身外径 Ø{case:.2f}",[f"总直径差 {opening-case:.2f}，单边 {gap:.2f}。",
-           "外裙内、外的筒身是同一个直径。"],BODY)
-    s.card(979,564,412,"整段直径，不做缩颈",["裙边在外，底壳整段在内。",
-           "电池仓下缘仍沿原造型圆滑内收。"],DIM)
+    s.text(335,774,f"侧面圆弧：筒身 Ø{case:.1f}　裙内 Ø{opening:.1f}　裙外 Ø{outer:.1f}",17)
+    s.panel(960,132,450,684,"02  /  槽斗前移，后壁削平",
+            f"俯视水平剖面 Z{num(mid)}，+Y 后方朝上。")
+    xy={name:meshes[name].section(2,mid) for name in ("body","lid")}
+    probe_x=12  # Outside the central TF card's extraction relief.
+    rear_lid=intersections(xy["lid"],0,probe_x)[-2:]
+    along_y=intersections(xy["body"],0,probe_x)
+    shell_y=max(y for y in along_y if y < rear_lid[0])
+    hopper_y=min(y for y in along_y if y > rear_lid[1])
+    pocket=rear_pocket()
+    compact=pocket["compact"]
+    close(body[-1]-body[-2],pocket["wall_thickness"])
+    close(rear_lid[1],compact["lid_rear_y"])
+    close(shell_y,compact["body_rear_chord_y"])
+    close(hopper_y,compact["pocket_front_y"])
+    close(rear_lid[0]-shell_y,gap)
+    close(rear_lid[1]-rear_lid[0],wall)
+    if not shell_y < rear_lid[0] < rear_lid[1] < min(outer/2,hopper_y):
+        raise ValueError("Rear chord, descending lid and pocket are not separated")
+    for x in (probe_x-.5,probe_x+.5):
+        close(intersections(xy["lid"],0,x)[-1],rear_lid[1])
+        close(max(y for y in intersections(xy["body"],0,x) if y<rear_lid[0]),shell_y)
+    v=View(s,4.35,1185,510)
+    s.begin_clip((973,208,423,235))
+    for name in ("body","lid"):
+        v.mesh(xy[name],name)
+    for deg in range(55,125,2):
+        a,b=radians(deg),radians(deg+2)
+        s.line(v.pt(outer/2*cos(a),outer/2*sin(a)),v.pt(outer/2*cos(b),outer/2*sin(b)),
+               MUTED,1.3,"3 2")
+    s.end_clip()
+    s.call(v.pt(probe_x,rear_lid[1]),(1153,387),994,"盖裙后直边",LID)
+    s.call(v.pt(2,hopper_y),(1239,292),1384,"单一开放后槽",BODY)
+    s.text(980,470,"灰虚线为侧面外圆延伸，仅作削平前对照。",16,MUTED)
+    s.card(978,495,414,f"避开 TF 退卡缺口，取 X = {num(probe_x)}",
+           [f"筒后壁外沿 Y{shell_y:+.2f}；盖裙外沿 Y{rear_lid[1]:+.2f}。",
+            f"较未削外圆前收 {outer/2-rear_lid[1]:.2f}；裙内滑隙 {gap:.2f}。",
+            f"前移后槽前壁 Y{hopper_y:+.2f}；至盖裙余 {hopper_y-rear_lid[1]:.2f}。"],LID)
+    s.text(980,685,f"整机前后深 {compact['previous_depth']:.2f} → {compact['depth']:.2f} mm，",18,BODY,weight=700)
+    s.text(980,714,f"缩短 {compact['saved_depth']:.2f} mm；未移动 PCB 或号筒。",17,BODY)
+    s.text(980,749,f"槽斗自由直壁与筒壁均为 {num(pocket['wall_thickness'])} mm。",16,MUTED)
     s.footer(tags({name:meshes[name] for name in cross}))
     return s
 
 
 STACK_GROUPS = (
     ("C3 substrate and pin solder","主控板与焊点"),
-    ("C3 mated USB plug","原生 USB 插头"),
+    ("C3 mated USB plug","板端已插合的 USB 头"),
     ("TF+socket","读卡器与排母"),
     ("amp board outside the plug allowance","功放板"),
     ("local amp plug and routed lead envelope","功放插座及线尾"),
@@ -795,8 +848,10 @@ def clearance_rows():
     board_file=MODELS.parent/"kicad/flower.kicad_pcb"
     if data["board_sha256"]!=sha256(board_file.read_bytes()).hexdigest():
         raise ValueError("Clearances do not match the saved board")
-    if data["lid_sha256"]!=sha256((MODELS/"lid.stl").read_bytes()).hexdigest():
-        raise ValueError("Clearances do not match the printed lid")
+    for part in ("lid","body"):
+        if data[f"{part}_sha256"]!=sha256((MODELS/f"{part}.stl").read_bytes()).hexdigest():
+            raise ValueError(f"Clearances do not match the printed {part}")
+    close(data["pcb_top"], PCB)
     return [(label,min((stack for stack in data["stacks"] if stack["name"]==name),key=lambda p:p["clearance"]))
             for name,label in STACK_GROUPS]
 
@@ -822,30 +877,145 @@ def stack_sections(meshes):
     return s
 
 
+def rear_pocket():
+    return json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())["rear_pocket"]
+
+
+def clear_span(loops,x,z):
+    crossings=intersections(loops,1,z)
+    if sum(t<x for t in crossings)%2:
+        raise ValueError(f"Expected open passage at X{x}, Z{z}")
+    return max(t for t in crossings if t<x), min(t for t in crossings if t>x)
+
+
+def roof_over(loops,x,z):
+    roots=intersections(loops,0,x)
+    if sum(t<z for t in roots)%2:
+        raise ValueError(f"Expected free space below the roof at X{x}, Z{z}")
+    above=[t for t in roots if t>z]
+    if len(above)<2:
+        raise ValueError(f"Missing overlying roof at X{x}, Z{z}")
+    return above[:2]
+
+
 def battery_service_section(meshes):
+    p = rear_pocket()
+    cx,cy = p["center"]
+    lo,hi = p["shared_cavity"]
+    floor_z, rim_z, lift = lo[2],hi[2],p["lift"]
+    gx,gy,gz = p["pack_gauge"]
     body = meshes["body"]
-    s = Sheet("08","H—H　电池盒尾端穿线与拨键","纵剖   /   +Y 向后",
-              "底壳轮廓来自 STL；电池盒、开关和导线位置为照片估算，不是原厂公差图。")
-    for left,x,title in ((30,-12.5,"01 / 双线直穿隔板"),(730,12,"02 / 尾侧伸指拨开关")):
-        s.panel(left,132,680,690,title,f"X = {x:+.2f}，Y–Z 纵剖；右侧为尾部。")
-        v = View(s,16,left-114,726)
-        s.begin_clip((left+12,224,652,506))
-        v.grid(8,0,48,33,5)
-        v.mesh(body.section(0,x),"body")
-        v.box(8,2.4,32.05,18.9,SPEC,"#fff4e3")
-        if x<0:
-            wire=[(31.9,18),(34.15,18),(34.15,24)]
-            for a,b in zip(wire,wire[1:]):
-                s.line(v.pt(*a),v.pt(*b),SPEC,3,"6 3")
-        else:
-            v.box(24.45,18.9,27.65,20,SPEC)
-            s.arrow(v.pt(46,25),v.pt(27,25),SPEC)
-        s.end_clip()
-        if x<0:
-            s.text(left+22,775,"7 × 4 mm 圆角孔；先从尾端穿双线，再固定电池盒。",16)
-        else:
-            s.text(left+22,775,"缺口名义宽 20 mm；从尾部伸入，拨动朝上的开关。",16)
-    s.footer(tags({"body":body}))
+    s = Sheet("08","H—H　共用后槽：空槽、取盒与藏线","桌面 Z = 0　 /　实体网格与装配量规",
+              "后槽是单一连续空间，电池盒和包胶插头没有固定分区。左图仅示一种放盒与直提姿态，右上显示未放物品的实际剖面；右下显示隐蔽的底凹和保留的桥顶。")
+    s.panel(30,132,684,699,"01 / 取盒示例：握住整盒向上提",
+            f"X={cx:+.1f}，Y–Z 纵剖；量规 {num(gx)} × {num(gy)} × {num(gz)}，不是定位结构。")
+    v=View(s,3.8,341,735)
+    v.grid(-42,0,71,floor_z+lift+gz,10)
+    for name in ("body","lid","horn"):
+        v.mesh(meshes[name].section(0,cx),name)
+    draw_board(v,board_outline(),0,cx)
+    y1,y2 = cy-gy/2,cy+gy/2
+    v.box(y1,floor_z,y2,floor_z+gz,SPEC,"#fff4e3","")
+    v.box(y1,floor_z+lift,y2,floor_z+lift+gz,FIT,"#f7f0fa","7 4")
+    s.arrow(v.pt(y2+10,floor_z+gz/2),v.pt(y2+10,floor_z+gz/2+lift),FIT,size=11)
+    s.text(*v.pt(y2+12,floor_z+gz/2+lift/2),f"↑ {num(lift)}",17,FIT,weight=700,halo=True)
+    s.call(v.pt(y1,floor_z+lift+gz*.7),(471,261),345,"提出后的同一盒",FIT)
+    s.call(v.pt(y2,floor_z+gz*.4),(608,626),692,"松放",SPEC)
+    s.text(53,774,f"盒底 Z{num(floor_z)} → Z{num(floor_z+lift)}；提出后到壳外开盒换电池。",17)
+    s.text(53,802,f"号筒与提盒路径沿 Y 至少相隔 {p['compact']['horn_pack_sweep_min_y_gap']:.2f}；握住盒体，不拉线。",16,MUTED)
+    s.panel(728,132,682,387,"02 / 空槽实剖：一个连续开口",
+            f"Y={cy:+.1f}，X–Z 横剖。电池盒、插头和余线共用，不设隔板。")
+    cut=body.section(1,cy)
+    v=View(s,3.85,920,486)
+    v.mesh(cut,"body")
+    # Intersect above the bridge and below the finger scallop to isolate all four free walls.
+    z=(JOINT+rim_z-p["grip_radius"])/2
+    front_back=body.section(0,cx)
+    for axis,section in enumerate((cut,front_back)):
+        outer0,inner0,inner1,outer1=intersections(section,1,z)
+        close(inner0,lo[axis])
+        close(inner1,hi[axis])
+        close(inner0-outer0,p["wall_thickness"])
+        close(outer1-inner1,p["wall_thickness"])
+    # Verify a single opening in every height interval, including below the former divider top.
+    # At the rounded lip the opening may widen; it must never constrict.
+    levels=sorted({floor_z,rim_z,*[zz for loop in cut for _,zz in loop if floor_z<zz<rim_z]})
+    for a,b in zip(levels,levels[1:]):
+        if b-a>.001:
+            roots=intersections(cut,1,(a+b)/2)
+            if len(roots)!=4 or roots[1]>lo[0]+.05 or roots[2]<hi[0]-.05:
+                raise ValueError(f"Shared cavity has an internal wall or constriction at Z{(a+b)/2:.3f}")
+    w,d=hi[0]-lo[0],hi[1]-lo[1]
+    s.hdim(v.pt(lo[0],z-2),v.pt(hi[0],z-2),v.pt(0,z+4)[1],f"贯通净宽 {num(w)}")
+    s.call(v.pt(lo[0]-p["wall_thickness"]/2,z/2),(829,425),1018,
+           f"自由直壁 {num(p['wall_thickness'])}",BODY)
+    s.text(1100,255,f"内净宽 {num(w)} × 前后深 {num(d)}",19,BODY,weight=700)
+    s.text(1100,287,"尺寸取直壁之间，不含圆角。",15,MUTED)
+    s.text(1100,320,f"四面直壁与筒壁同为 {num(p['wall_thickness'])}。",16)
+    s.text(1100,351,f"槽底 Z{num(floor_z)}；直边槽缘 Z{num(rim_z)}。",16)
+    gw,gt,gl=p["usb_go"]
+    s.text(1100,382,"开关、接头与余线按实物摆放。",16)
+    compact=p["compact"]
+    saving=100*compact["saved_vs_compact_mm3"]/compact["previous_compact_body_volume_mm3"]
+    s.text(1100,413,f"底壳网格体积 {compact['body_volume_mm3']/1000:.2f} cm³，",16,BODY)
+    s.text(1100,437,f"较上一紧凑版少 {saving:.2f}%。",16,BODY)
+    s.text(1100,473,"未称重或取得按重报价；强度未经实测。",15,MUTED)
+    usb,wire=p["under_usb"],p["under_wire"]
+    witness=p["underside"]
+    face_y=witness["section_y"]
+    if not max(usb[1],wire[1])<face_y<min(usb[2],wire[2]):
+        raise ValueError("No common service section through both underside recesses")
+    s.panel(728,535,682,296,"03 / 桥底藏线和减料，顶面不开槽",
+            f"Y={face_y:+.2f}，X–Z 横剖。①②虚框：通行量规；橙点：装好后的线心；③：减料腔。")
+    face=body.section(1,face_y)
+    v=View(s,7.5,1055,754)
+    s.begin_clip((738,608,660,153))
+    v.mesh(face,"body")
+    bore_sizes=[]
+    for i,(name,field) in enumerate((("Type-C","usb"),("电池双线","battery"))):
+        port=p["ports"][field]
+        x=port["center_x"]
+        z=p["usb_launch"][2] if field=="usb" else (port["sill"]+port["shoulder"])/2
+        width,thick=(gw,gt) if field=="usb" else p["wire_go"]
+        zlo,zhi=z-thick/2,z+thick/2
+        # A local groove for the working flex joins the bores at mid-height.
+        # Dimension the separate bores at the gauge's lower edge, not the combined opening.
+        a,b=clear_span(face,x,zlo)
+        close(b-a,port["width"])
+        probes={zlo,zhi,z,*[zz+e for loop in face for _,zz in loop for e in (-1e-5,1e-5)
+                             if zlo<zz+e<zhi]}
+        gaps=[]
+        for zz in probes:
+            left,right=clear_span(face,x,zz)
+            gaps.append(min(x-width/2-left,right-x-width/2))
+        if min(gaps)<=0:
+            raise ValueError(f"{field} plug gauge lacks lateral clearance in the service section")
+        bot,top=roof_over(face,x,z)
+        close(bot,port["crown"])
+        if top <= bot or min(intersections(face,0,x))<bot-.02:
+            raise ValueError(f"{field} underside is blocked or lacks a roof at Y{face_y}")
+        v.box(x-width/2,z-thick/2,x+width/2,z+thick/2,FIT,"#f7f0fa","5 3")
+        s.text(*v.pt(x,z-.6),str(i+1),14,FIT,"middle",700)
+        bore_sizes.append((b-a,min(gaps)))
+    for path in (p["usb_tail"],p["wire_path"]):
+        a,b=next((a,b) for a,b in zip(path,path[1:]) if a[1]<=face_y<b[1])
+        t=(face_y-a[1])/(b[1]-a[1])
+        wire_x,wire_z=a[0]+t*(b[0]-a[0]),a[2]+t*(b[2]-a[2])
+        clear_span(face,wire_x,wire_z)
+        px,py=v.pt(wire_x,wire_z)
+        s.rect(px-2.5,py-2.5,5,5,SPEC,radius=2.5)
+    x=witness["flute_x"]
+    depth,top=intersections(face,0,x)
+    skin=close(top-depth,witness["lightening_roof"])
+    web_bottom,web_top=intersections(face,0,witness["web_x"])
+    close(web_bottom,0)
+    close(web_top,top)
+    s.text(*v.pt(x,depth*.5),"③",17,BODY,"middle",700)
+    s.end_clip()
+    (uw,ug),(bw,bg)=bore_sizes
+    s.text(748,786,f"量规下缘处：① 孔宽 {num(uw)}；② 孔宽 {num(bw)}。全高最小横向单边余量：① {ug:.2f}；② {bg:.2f}。",15)
+    s.text(748,813,f"③ 底部抽空深 {depth:.2f}，上方仍有 {skin:.2f} 实顶（X{num(x)}）；尺寸均取此切面。",15,MUTED)
+    s.footer(tags(meshes))
     return s
 
 

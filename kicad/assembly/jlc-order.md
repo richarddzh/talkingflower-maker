@@ -1,6 +1,8 @@
 # 低成本电路板 · 嘉立创打样
 
-**打样参数：** [最新打板文件](../fabrication/flower-low-cost-pcb.zip)，选择 **2 层、1.6 mm FR-4、59.80 × 40.25 mm、常规工艺**。预览中整条上沿为直线，[正面](../renders/top.png)和[背面](../renders/bottom.png)都有小猫丝印；上方孔与[新版下壳](../../models/body.3mf)对应。
+**左移 H1 版打样参数：** [裸板 CAM ZIP](../fabrication/flower-low-cost-pcb.zip)，选择 **2 层、1.6 mm FR-4、59.80 × 40.25 mm、常规工艺**。工厂预览应有四个 Ø3.0 mm 非镀固定孔（不含机械轴的三个定位孔），与[四柱下壳](../../models/body.3mf)对应。[正面](../renders/top.png)和[背面](../renders/bottom.png)分别核对猫标和正读的 `PangMiaoMiao TalkingFlower`；正面另核对 `SW1 KEY io0`、J3/J4 信号名及小写 `io` 号码。
+
+**代焊资料另包：** 解压[插件装配包](flower-jlc-assembly.zip)，分别导入 `bom.csv` 和 `positions-jlc-review.csv`；不要把装配包作为 Gerber 上传。包内 `release.txt` 对应本版 PCB 和裸板包哈希。BOM 按国内页面字段排列：A **位号**、B **封装**（商城封装）、C **型号**（精确原厂型号）、D **嘉立创元器件编号**；「客户自有编号」留空。导入后应有 **6 种料、8 个位号**，不要把 `J1,J2` 或 `J6,J7` 当作一个器件。与已选料号一致时，不因一次 3D 预览加载较慢就改原点或旋转。四个安装孔和[自备紧固件](procurement.md)不交插件厂。
 
 需要嘉立创代焊时，在组装服务中按 **8 个直插件、41 个焊点/片** 报价；没有普通贴片或钢网需求。用[元件清单](bom.csv)和[装配坐标](positions-jlc-review.csv)，不要上传旧版坐标。预览时核对 C474892 横放、朝前进线、左正右负，机械轴两触点及排母方脚（J4-1 在右端，排母用 [C27985231](https://item.szlcsc.com/29721189.html)）。具体代焊库存与工艺以嘉立创订单匹配为准。子板和外部稳压模块不列为焊件。
 

@@ -2,7 +2,7 @@
 import math
 
 import pcbnew as k
-from profile_geometry import BLEND, FRONT, H2, H3, MODULE, POSTS, REAR, SIDE, SW1_Y, passive_profile
+from profile_geometry import BLEND, FRONT, MOUNTS, MODULE, POSTS, REAR, SIDE, SW1_Y, passive_profile
 
 # Conservative XY and Z gauges; see assets/references/README.md.
 TF_SIZE = (19, 28.5)
@@ -65,11 +65,21 @@ def geometry(board, overlay=False):
                 if max(abs(a.imag-REAR),abs(b.imag-REAR))<.002]
     assert len(rear_edges)==1 and abs(abs(rear_edges[0][1]-rear_edges[0][0])-2*(SIDE-BLEND))<.002
     assert area<2410 and abs(width-2*SIDE)<.002 and abs(height-(FRONT-REAR))<.002
-    for ref,p in {"H1":-20+6j,"H2":complex(*H2),"H3":complex(*H3),"SW1":complex(2.2,SW1_Y),
+    for ref,p in {**{r:complex(*xy) for r,xy in MOUNTS.items()},"SW1":complex(2.2,SW1_Y),
                   "J6":27.5+15.46j,"J7":19.88+15.46j}.items():
         assert abs(at(ref)-p)<.002,ref
         if ref.startswith("H"):
             assert outline_clearance(p,vertices)>3.3, f"{ref} screw head support"
+            for other,f in fp.items():
+                if other in MOUNTS: continue
+                for land in f.Pads():
+                    bb=land.GetBoundingBox()
+                    a,b=point(bb.GetOrigin()),point(bb.GetEnd())
+                    d=math.hypot(max(a.real-p.real,p.real-b.real,0),max(a.imag-p.imag,p.imag-b.imag,0))
+                    assert d>4.25, f"{ref} pillar vs {other}-{land.GetNumber()}: {d:.2f}"
+                box=f.GetBoundingBox(False,False)
+                a,b=point(box.GetOrigin()),point(box.GetEnd())
+                assert gap(rect(p,0,0),(a.real,a.imag,b.real,b.imag))>3.0, f"{ref} tool vs {other}"
 
     x,y,X,Y=MODULE
     assert (X-x,Y-y)==(13,17) and Y<REAR
@@ -125,8 +135,9 @@ def geometry(board, overlay=False):
         print(f"Centred on case, +Y down on board, +Y rear in case. One straight rear edge at y={REAR:g} mm; ends R{BLEND:g}.")
         print(f"Routed outline: {width:.2f} x {height:.2f} mm; area {area:.0f} mm² before drills.")
         print(f"13 x 17 mm clear rectangle behind PCB: x={x}..{X}, board y={y}..{Y}.")
-        print(f"H2 centre to routed edge: {outline_clearance(at('H2'),vertices):.2f} mm.")
+        for ref in MOUNTS:
+            print(f"{ref} centre to routed edge: {outline_clearance(at(ref),vertices):.2f} mm.")
         print(f"TF V3 XY gauge: {TF_SIZE[0]} x {TF_SIZE[1]} mm, "
               f"C3 clearance {gap(parts['TF'],parts['C3']):.2f} mm, "
               f"amp clearance {gap(parts['TF'],parts['amp']):.2f} mm.")
-        print("; ".join(f"{ref} ({at(ref).real:.2f},{at(ref).imag:.2f})" for ref in ("H1","H2","H3","SW1","J6","J7","J4","J10")))
+        print("; ".join(f"{ref} ({at(ref).real:.2f},{at(ref).imag:.2f})" for ref in (*MOUNTS,"SW1","J6","J7","J4","J10")))

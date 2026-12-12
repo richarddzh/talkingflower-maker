@@ -15,11 +15,11 @@ def write(board,parts,path):
         text(x+16,y+29,title,19)
     def proj(p): return 237+4.8*p.real,310+4.8*p.imag
     labels={
-        "J1":"5V GND 3V3/OUT IO0/KEY IO1/AMP-SD IO2/GAIN IO3/CLK IO4/BCLK IO5/WS".split(),
-        "J2":"IO21/MOSI IO20/MISO IO19/USB IO18/USB IO10/LED IO9/BOOT IO8/CS IO7/MIC IO6/DIN".split(),
-        "J3":"LRC/IO5 BCLK/IO4 DIN/IO6 GAIN/IO2 SD/IO1 GND VIN/5V".split(),
-        "J4":"GND 3V3 CS/IO8 CLK/IO3 MOSI/IO21 MISO/IO20".split(),
-        "J6":"SCK/IO4 WS/IO5 L/R/GND".split(), "J7":"SD/IO7 VDD/3V3 GND".split()}
+        "J1":"5V GND 3V3/OUT io0/KEY io1/AMP-SD io2/GAIN io3/CLK io4/BCLK io5/WS".split(),
+        "J2":"io21/MOSI io20/MISO io19/USB io18/USB io10/LED io9/BOOT io8/CS io7/MIC io6/DIN".split(),
+        "J3":"LRC/io5 BCLK/io4 DIN/io6 GAIN/io2 SD/io1 GND VIN/5V".split(),
+        "J4":"GND 3V3 CS/io8 CLK/io3 MOSI/io21 MISO/io20".split(),
+        "J6":"SCK/io4 WS/io5 L/R/GND".split(), "J7":"SD/io7 VDD/3V3 GND".split()}
     text(24,40,"元件面俯视｜从 PCB 正面插接，不是背面镜像",26)
     panel(20,62,436,490,"整板定位｜上沿整条直切")
     outline=k.SHAPE_POLY_SET()
@@ -27,8 +27,7 @@ def write(board,parts,path):
     c=outline.COutline(0)
     pts=" ".join("%.2f,%.2f"%proj(point(c.CPoint(i))) for i in range(c.PointCount()))
     svg.append(f'<polygon fill="#256450" points="{pts}"/>')
-    for ref,txt in {**{r:r for r in labels},"SW1":"SW1","J10":"J10",
-                    "H1":"H1","H2":"H2","H3":"H3"}.items():
+    for ref,txt in {**{r:r for r in parts if r.startswith("H") or r in labels},"SW1":"SW1 io0","J10":"J10"}.items():
         fp=parts[ref]
         x,y=proj(point(fp.GetPosition()))
         if ref in labels:

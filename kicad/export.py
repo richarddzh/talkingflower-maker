@@ -12,10 +12,11 @@ import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 import pcbnew as k
 from cat_silkscreen import verify_cats
+from jlc_assembly import pack as pack_assembly
 from mechanical import TF_CENTER_FROM_ROW, TF_SIZE, TF_STACK, geometry, point
 from pin_guide import write as write_pin_guide
-from profile_geometry import MODULE
-from generate import LEGENDS, REVISION
+from profile_geometry import MODULE, MOUNTS
+from generate import BRAND, LEGENDS, REVISION
 
 root = Path(__file__).resolve().parent
 pcb = root / "flower.kicad_pcb"
@@ -36,7 +37,7 @@ def pins(ref):
 
 parts = {f.GetReference(): f for f in board.GetFootprints()}
 assert all(f.GetLayer() == k.F_Cu for f in parts.values())
-assert set(parts) == {"H1","H2","H3","J1","J2","J3","J4","J6","J7","J10","SW1"}
+assert set(parts) == {*MOUNTS,"J1","J2","J3","J4","J6","J7","J10","SW1"}
 assert sum(p.GetAttribute()==k.PAD_ATTRIB_PTH for f in parts.values() for p in f.Pads()) == 41
 assert all(p.GetAttribute() in (k.PAD_ATTRIB_PTH,k.PAD_ATTRIB_NPTH) for f in parts.values() for p in f.Pads())
 def check(ref,*nets):
@@ -64,6 +65,12 @@ for ref,(legend,_) in LEGENDS.items():
         assert any(abs(d.real)<(1 if ref=="J4" else 7)
                    and abs(d.imag)<(7 if ref=="J4" else 1) for d in deltas),(ref,i,name)
 check("SW1","GND","KEY")
+assert not any("IO" in t.GetText() for t in top)
+for silk in (k.F_SilkS,k.B_SilkS):
+    wordmark,=[t for t in board.GetDrawings() if isinstance(t,k.PCB_TEXT) and t.GetText()==BRAND and t.GetLayer()==silk]
+    assert wordmark.IsMirrored()==(silk==k.B_SilkS)
+assert any(t.GetText()=="SW1 KEY io0" and abs(point(t.GetPosition())-point(parts["SW1"].GetPosition()))<10
+           for t in top)
 mechanical_log=StringIO()
 with redirect_stdout(mechanical_log):
     geometry(board)
@@ -82,18 +89,8 @@ assert parts["J10"].GetFPIDAsString() == "Flower:KF350_3.5_2P"
 assert all(p.GetDrillSize() == k.VECTOR2I(k.FromMM(1),k.FromMM(1))
            for p in parts["J10"].Pads())
 assert all("PinSocket" in f.GetFPIDAsString() for r,f in parts.items() if r.startswith("J") and r!="J10")
-for ref in ("H1","H2","H3"):
+for ref in MOUNTS:
     assert next(iter(parts[ref].Pads())).GetDrillSize().x == k.FromMM(3)
-
-from_bom = set()
-with (root/"assembly/bom.csv").open(encoding="utf-8-sig",newline="") as src:
-    for row in csv.DictReader(src):
-        code = row["LCSC Part #"]
-        assert code.startswith("C") and code[1:].isdigit(), row
-        for ref in map(str.strip,row["Designator"].split(",")):
-            assert ref not in from_bom and parts[ref].GetFPIDAsString() == row["Footprint"], ref
-            from_bom.add(ref)
-assert from_bom == parts.keys()-{"H1","H2","H3"}
 
 for folder in ("checks","assembly","fabrication","renders"):
     (root/folder).mkdir(exist_ok=True)
@@ -136,7 +133,7 @@ with (root/"assembly/positions.csv").open("w",newline="",encoding="utf-8-sig") a
     writer.writerow(columns)
     review.writerow(columns)
     for ref,f in sorted(parts.items()):
-        if ref in ("H1","H2","H3"): continue
+        if ref in MOUNTS: continue
         # Match the Gerber absolute origin. Header origins often sit on pad 1;
         # use the body outline, excluding fields and user text, for the midpoint.
         shapes=[s.GetBoundingBox() for s in f.GraphicalItems()
@@ -160,3 +157,5 @@ for side in ("top","bottom"):
     run("render","--side",side,"--width","1050","--height","950","--background","opaque",
         "-o",root/f"renders/{side}.png")
 write_pin_guide(board,parts,root/"renders/front-pin-guide.svg")
+
+pack_assembly(root, board)

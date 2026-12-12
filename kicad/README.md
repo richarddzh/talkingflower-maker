@@ -2,16 +2,23 @@
 
 **TF 第三版：双层 1.6 mm，零贴片、8 个插件、41 个焊点。** [打板文件](fabrication/flower-low-cost-pcb.zip) · [1:1 孔位](assembly/fit-1to1.pdf) · [正面脚序](renders/front-pin-guide.svg) · [装配与询价](assembly/jlc-order.md)。
 
-[正面小猫丝印](renders/top.png)位于左上角，宽约 6.5 mm；[背面小猫丝印](renders/bottom.png)保持原尺寸，为 J4 焊盘微移。两面都避开焊盘、安装孔和引脚标注。[原图](../assets/branding/cat-logo-original.png)单独原样保存。
+[正面小猫丝印](renders/top.png)位于上方偏右，标称宽 **10.8 mm**；[背面小猫丝印](renders/bottom.png)保留原尺寸 **17 mm**。两面均印 `PangMiaoMiao TalkingFlower`，从各自一侧正读；[猫标原图](../assets/branding/cat-logo-original.png)未改。所有 GPIO 丝印统一小写 `io`；按键旁为 `SW1 KEY io0`。
 
-板框 **59.80 × 40.25 mm**、面积约 **23.8 cm²**；整条后边为 **53.80 mm 长的直线**，两端接 R3 圆角。J4 前移给后方插卡留行程；H2 移至 (7.50, −7.50)，离后沿 **3.85 mm**，[下壳](../models/body.3mf)对应螺母柱同步移位。其他固定孔及元件位置不变。
+板框 **59.80 × 40.25 mm**、面积约 **23.8 cm²**；后边直线 **53.80 mm**、两端 R3。元件位置、焊盘网络和排针顺序不变。四角为 Ø3.0 mm 非镀孔，与[四柱下壳](../models/body.3mf)配套，不兼容旧三柱下壳。
+
+| 正面方位 | 位号 | 板坐标 X, Y（中心为原点，向下为 +Y，mm） | 孔心至最近板边 |
+|---|---|---|---|
+| 左上 | H1 | −25.00, −7.25 | 4.10 mm |
+| 右上 | H2 | +21.50, −7.40 | 3.95 mm |
+| 左下 | H3 | −23.50, +25.15 | 3.58 mm |
+| 右下 | H4 | +23.50, +25.15 | 3.58 mm |
 
 上沿外的右后方保留完整 **13 × 17 mm** 电源模块空间，X=12.5…25.5、Y=−28.5…−11.5 mm（板中心为原点，Y 向下）；整块空间在板外，不再用局部缺口。模块、端子线和胶层的高度按[装配说明](../models/README.md)确认。
 
 ### 供电与烧录
 
 - J10 从前侧进线：正面看左端接外部 **5 V**，右端接地。夹牢匹配线径的冷压端头，所有模块共地。
-- **接电脑前从 J10 断开外部 5 V。** 微雪原生 USB 的 VBUS 与 `5V` 脚同网。软数据线连微雪原生口，穿底壳隔板从电池仓左侧下孔引出。
+- **接电脑前从 J10 断开外部 5 V。** 微雪原生 USB 的 VBUS 与 `5V` 脚同网。Type‑C 软排线从电子舱经底壳的隐藏线道进入后侧开放槽，排线头和余线与电池盒同槽收纳，不在连接区外露。
 
 | 模块 | 实板供电焊盘 | 电压依据 |
 |---|---|---|
@@ -25,13 +32,13 @@
 | 位号 | 朝向与接线 |
 |---|---|
 | J1/J2 | 微雪双排连接，原生 USB 朝后；IO19/18 在载板上不连。 |
-| J3 | MAX98357A 从南端方孔向北：LRC(IO5)、BCLK(IO4)、DIN(IO6)、GAIN(IO2)、SD(IO1)、GND、VIN(5V)。按 [Minibox 实板](https://github.com/richarddzh/minibox/blob/f2a5e5e10b0da817c925b4c6f042dd9d1a24251d/kicad/minibox-carrier.kicad_pcb)的做法，GAIN 和 SD 各用一根 GPIO。喇叭两个差分输出端都不可接地。 |
-| J4 | 金属卡座朝下、卡口朝后；**右端方孔是 GND**。按 1→6（右至左）：GND、3.3 V、CS/IO8、CLK/IO3、MOSI/IO21、MISO/IO20。只插 3.3 V 内排；5 V 外排不插、不接触载板。[方向图](../assets/references/tf-v3-guide.svg) |
+| J3 | MAX98357A 从南端方孔向北：`LRC io5`、`BCLK io4`、`DIN io6`、`GAIN io2`、`SD io1`、`GND`、`VIN 5V`。按 [Minibox 实板](https://github.com/richarddzh/minibox/blob/f2a5e5e10b0da817c925b4c6f042dd9d1a24251d/kicad/minibox-carrier.kicad_pcb)的做法，GAIN 和 SD 各用一根 GPIO。喇叭两个差分输出端都不可接地。 |
+| J4 | 金属卡座朝下、卡口朝后；**右端方孔是 GND**。按 1→6（右至左）：`GND`、`3V3`、`CS io8`、`CLK io3`、`MOSI io21`、`MISO io20`。只插 3.3 V 内排；5 V 外排不插、不接触载板。[方向图](../assets/references/tf-v3-guide.svg) |
 | J6/J7 | 国产已焊 INMP441 看声孔/焊点面，SCK、SD 朝北。右列 SCK(IO4)、WS(IO5)、L/R→GND；左列 SD(IO7)、VDD→3V3、GND。J3 共用 BCLK/WS，DIN 接 GPIO6。 |
 | SW1 | 轴心和盖板键帽匹配；按下将 GPIO0 接地。 |
 
 正面每排丝印标出对应主控引脚号、电压和地。空间较窄处只印引脚号或电压；[逐孔图](renders/front-pin-guide.svg)同时列出信号功能、未接脚和原生 USB 的注意事项。
 
-先锁 H1–H3，再插子板。接功放前须核对实际子板 SD、GAIN 电平，不能把 5 V 加到 GPIO。参见[电气核对](checks/electrical-audit.md)和[GPIO 逐脚报告](../docs/pcb-report.html)。
+先锁 H1、H2、H4，再插子板。**左下 H3 可不拧，柱顶仍支撑 PCB。** 若补装，只用尼龙螺丝和尼龙螺母，不加金属垫片，以保持天线净空。接功放前核对实际子板 SD、GAIN 电平，不能把 5 V 加到 GPIO。参见[电气核对](checks/electrical-audit.md)和[GPIO 逐脚报告](../docs/pcb-report.html)。
 
 用 KiCad 10 自带 Python 执行 `kicad\generate.py` 重建载板，再执行 `kicad\export.py` 导出生产文件。手工改板后只执行后者。

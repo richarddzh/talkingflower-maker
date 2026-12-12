@@ -1,14 +1,16 @@
 """Build the offline pad and placement guide with KiCad's bundled Python."""
 import base64
-import csv
 from hashlib import sha256
 from html import escape
 from pathlib import Path
+import sys
 
 import pcbnew as k
 
 ROOT = Path(__file__).resolve().parents[1]
 KICAD = ROOT / "kicad"
+sys.path.insert(0,str(KICAD))
+from jlc_assembly import factory_bom
 ROLES = {
     "J1": "微雪左排：5V 输入、3V3 输出、按键、SPI 和 I²S。",
     "J2": "微雪右排：读卡器 SPI、麦克风和功放。IO18/19、IO9、IO10 不走载板。",
@@ -42,21 +44,22 @@ def build():
     if digest not in (KICAD / "checks" / "mechanical.txt").read_text(encoding="utf-8"):
         raise ValueError(f"Stale fabrication exports for {digest}")
     parts = {f.GetReference(): f for f in board.GetFootprints() if not f.GetReference().startswith("H")}
-    with (KICAD / "assembly" / "bom.csv").open(encoding="utf-8-sig", newline="") as src:
-        bom = {ref.strip(): row for row in csv.DictReader(src) for ref in row["Designator"].split(",")}
+    bom = factory_bom(KICAD,parts)
     if parts.keys() != bom.keys() or parts.keys() != ROLES.keys():
         raise ValueError("Placement guide, footprints and BOM disagree")
     rows = []
     for ref, role in ROLES.items():
         f = parts[ref]
-        if bom[ref]["Footprint"] != f.GetFPIDAsString():
-            raise ValueError(f"Stale BOM footprint for {ref}")
         pins = sorted((int(p.GetNumber()),p.GetNetname() or "NC") for p in f.Pads() if p.GetNumber())
         nets = escape(" · ".join(f"{n}: {name}" for n, name in pins))
-        code = escape(bom[ref]["LCSC Part #"])
+        code = escape(bom[ref]["嘉立创元器件编号"])
         rows.append(f'<tr id="{ref}"><th>{ref}</th><td><a href="https://www.lcsc.com/product-detail/{code}.html">{code}</a></td>'
                     f'<td>{escape(role)}<br><code>{nets}</code></td></tr>')
     guide = base64.b64encode((KICAD / "renders" / "front-pin-guide.svg").read_bytes()).decode("ascii")
+    sides = "".join(
+        f'<figure><img src="data:image/png;base64,{base64.b64encode((KICAD/"renders"/filename).read_bytes()).decode("ascii")}" '
+        f'alt="{caption}"><figcaption>{caption}</figcaption></figure>'
+        for filename,caption in (("top.png","正面：小写 io、功放与 TF 逐脚标注"),("bottom.png","背面：从焊点侧正读的品牌和猫标")))
     gpio_rows = "".join("<tr>"+"".join(f"<td>{escape(v)}</td>" for v in row)+"</tr>" for row in GPIO_ROWS)
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -64,10 +67,13 @@ def build():
 <style>
 body{{font:16px/1.6 system-ui,sans-serif;background:#f3f5ef;color:#16352e}}main{{max-width:1000px;margin:auto;padding:1rem}}
 img{{width:100%}}table{{border-collapse:collapse;background:white}}th,td{{border-bottom:1px solid #cbd9ce;padding:.55rem;text-align:left}}
+.sides{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}}figure{{margin:0}}
 footer{{overflow-wrap:anywhere}}
 </style></head><body><main><h1>低成本电路板 · 焊盘与装配</h1>
 <p>J10 的 5 V 直达主控和功放；主控的 3.3 V 输出给读卡器和麦克风。接电脑前从 J10 断开外部电源。</p>
 <img src="data:image/svg+xml;base64,{guide}" alt="实际板框、孔位、方脚与排母方向">
+<p>板号：{escape(board.GetTitleBlock().GetRevision())}。左上 H1 向左避开走线；四个 Ø3.0 mm 安装孔不进 BOM/CPL。左下 H3 可不拧，若固定只用尼龙件。两面猫标旁均印 PangMiaoMiao TalkingFlower；正面按键为 SW1 KEY io0，J3 功放、J4 TF 信号脚均同时标信号名及小写 io 号码。</p>
+<div class="sides">{sides}</div>
 <table><thead><tr><th>位号</th><th>立创料号</th><th>用途及实板焊盘网络</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>
 <h2>GPIO 逐脚核对</h2>

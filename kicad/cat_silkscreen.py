@@ -6,8 +6,8 @@ import pcbnew as k
 
 
 LOGOS = {
-    k.B_SilkS: ("Cat illustration", (16.25, .7), 17, .25),
-    k.F_SilkS: ("Front cat illustration", (-25.5, -7.5), 6.5, .18),
+    k.B_SilkS: ("Cat illustration", (17.4, 6.4), 17, .25),
+    k.F_SilkS: ("Front cat illustration", (12.7, -5.45), 10.8, .18),
 }
 
 # Reference-image coordinates, in the orientation seen from the printed side.

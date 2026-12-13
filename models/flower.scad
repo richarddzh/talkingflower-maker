@@ -21,7 +21,7 @@ case_inset=skirt_wall+skirt_gap;
 case_r=body_r-case_inset;
 key_chord=40.0;
 key_chord_angle=270;
-panel_base=pcb_z+1.6+17.4-rim;
+panel_base=pcb_z+1.6+19.9-rim;
 panel_top=panel_base+panel;
 board_shift=0;
 pcb_offset=[0,board_shift];
@@ -47,8 +47,7 @@ amp_at=amp_row+[-7.5,0];
 // Seller photo: seven 2.54 mm pads calibrate the white socket, not its height.
 amp_port=amp_row+[-13.55,.05];
 amp_port_roof=pcb_top+28.2-rim; // local acceptance envelope; confirm with the mated plug
-tf_roof=pcb_top+19.9-rim;
-seat=panel_top+7.9; // +8.9 from the low-socket lid, not a global deck lift.
+seat=39.10-rim; // Speaker shoulder and horn interface do not follow the common lid.
 horn_mount=seat+1.95;
 collar_top=horn_mount+3.9;
 key_lip=pcb_top+15.6-rim;
@@ -286,8 +285,18 @@ module body(){
         for(i=lid_indices) lid_body_cut(i);
     }
 }
+function arc_xy(x,y,rx,ry,a,b)=[for(i=[0:24]) let(t=a+(b-a)*i/24)
+    [x+rx*cos(t),y+ry*sin(t)]];
+module key_profile(through=false){
+    // One outline: three circular corners and a tangent elliptical return
+    // beside the amp. No separate corner keepout can leave a step in the rim.
+    w=through?10.4:11.4; front=through?-10.4:-37; rear=through?10.4:10.95;
+    r=through?1.8:3; rx=through?5.5:6.5; ry=through?1.2:1.9;
+    polygon(concat(arc_xy(w-r,front+r,r,r,-90,0),arc_xy(w-rx,rear-ry,rx,ry,0,90),
+                   arc_xy(-w+r,rear-r,r,r,90,180),arc_xy(-w+r,front+r,r,r,180,270)));
+}
 module key_tray(z,h,border=0){
-    at(on_board(key)+[0,-12.75],z) rounded(22.8+2*border,48.5+2*border,3+border,h);
+    at(on_board(key),z) linear_extrude(h) offset(delta=border) key_profile();
 }
 module cover_shell(){
     difference(){
@@ -300,7 +309,7 @@ module cover_shell(){
         }
         difference(){
             upper_slice(joint-eps,wall,panel_base-joint+eps);
-            key_tray(joint-2*eps,panel_base-joint+3*eps,.45);
+            key_tray(joint-2*eps,panel_base-joint+3*eps,.5);
         }
     }
 }
@@ -329,15 +338,21 @@ module speaker_plenum(){
     }
     at(voice,horn_mount-.35) cylinder(r=8.5*horn_scale,h=.35+eps);
 }
+module pod_plan(inset){
+    // Single L extrusion. One long right flank, one tangent inside return.
+    r=3; ri=2.7; left=-17.8; right=20.95; rear=35.95;
+    front=-7.35; shoulder=9.2; neck=8.95;
+    offset(delta=-inset) polygon(concat(
+        arc_xy(left+r,shoulder+r,r,r,180,270),
+        arc_xy(neck-ri,shoulder-ri,ri,ri,90,0),
+        arc_xy(neck+r,front+r,r,r,180,270),arc_xy(right-r,front+r,r,r,270,360),
+        arc_xy(right-r,rear-r,r,r,0,90),arc_xy(left+r,rear-r,r,r,90,180)));
+}
 module speaker_pod(){
-    // The local sleeve has a blind wire well: it vents to the electronics
-    // cavity below, never to the upper acoustic chamber or to outside air.
-    h=seat+1.55-panel_base;
-    at(speaker_at,panel_base) rounded(35.6,25.6,3,h);
-    at([14,11.85],panel_base) rounded(7.5,7.6,2.45,seat+.1-panel_base);
-    hull(){
-        at(speaker_at,seat+1.55-eps) rounded(35.6,25.6,3,eps);
-        at(voice,horn_mount+1.55-eps) cylinder(r=12.3,h=eps);
+    radius=.85;
+    translate([0,0,panel_top]) minkowski(){
+        linear_extrude(amp_port_roof+panel-panel_top-radius) pod_plan(radius);
+        sphere(r=radius,$fn=32);
     }
     at(voice,seat) cylinder(r=12.3,h=collar_top-seat);
 }
@@ -353,20 +368,15 @@ module face(){
             }
             for(i=lid_indices) lid_insert(i);
             speaker_pod();
-            // Only the TF footprint needs higher headroom. It merges with the
-            // rear sleeve, but stops before the lowered MX tray at the front.
-            at(tf_at,panel_top-eps) rounded(23.2,32.6,2.3,tf_roof+panel-panel_top+eps);
-            at(amp_port,panel_top-eps)
-                rounded(14,16,2.7,amp_port_roof+panel-panel_top+eps);
         }
-        at(amp_port,panel_base-eps) rounded(10,12.2,.7,amp_port_roof-panel_base+eps);
-        at(tf_at,panel_base-eps) rounded(tf_size.x+.8,tf_size.y+.8,.6,tf_roof-panel_base+eps);
+        at(amp_port+[.05,0],panel_base-eps) rounded(9,12.2,.4,amp_port_roof-panel_base+eps);
         at(speaker_at,panel_base-eps)
             rounded(speaker.x+2*speaker_gap,speaker.y+2*speaker_gap,1,seat-panel_base+eps);
-        at([14,11.85],panel_base-eps) rounded(3.9,4,.65,seat-2.0-panel_base+eps);
+        // Open underneath for laying in the pair. Stop below the entire glue
+        // shoulder: this joins only the electronics side, never the sound plenum.
+        hull() for(p=[[14.6,4.2],[14,12.0]])
+            at(p,panel_base-eps) cylinder(d=5.8,h=seat-1.6-panel_base+eps);
         speaker_plenum();
-        // Clear the relocated amp corner without opening the lowered key tray.
-        at(amp_at+[-8.7,-8.1],pcb_top-rim-eps) rounded(3.4,4,.5,13.9+eps);
         socket_d=horn_od*horn_scale+.6;
         at(voice,horn_mount-eps) cylinder(d=17*horn_scale,h=2.4*horn_scale);
         at(voice,horn_mount) cylinder(d=socket_d,h=horn_spigot*horn_scale+.1);
@@ -377,7 +387,7 @@ module face(){
             translate([-1.3*horn_scale-.2,8*horn_scale,0])
                 cube([2.6*horn_scale+.4,2.25*horn_scale+.4,collar_top-horn_mount+horn_key_drop+eps]);
         key_tray(key_lip,panel_top-key_lip+eps);
-        at(on_board(key),key_lip-panel-eps) rounded(20.8,20.8,1.8,16);
+        at(on_board(key),key_lip-panel-eps) linear_extrude(16) key_profile(true);
         through(on_board(mic),panel_base-eps,panel+2*eps,3.4);
         for(i=lid_indices) lid_insert_cut(i);
     }
@@ -453,7 +463,7 @@ module horn(){
 }
 module cap_envelope(){
     // Not a manufactured part: preview the user's ordinary replaceable cap.
-    hull(){rounded(18.2,18.2,1.6,1);translate([0,0,cap_height-1]) rounded(13,13,1.5,1);}
+    hull(){rounded(18.3,18.3,1.6,1);translate([0,0,cap_height-1]) rounded(13,13,1.5,1);}
 }
 module speaker_example(){
     color(dark) at(speaker_at,-speaker.z) rounded(speaker.x,speaker.y,2.6,speaker.z);
@@ -506,23 +516,28 @@ module board_example(){
 module electronics(){
     board_example();
     tf_example();
+    substrate=1.6+8.5+2.5;
+    face_z=substrate+1.6;
     for(b=[concat(c3_at,[18,23.5]),concat(amp_at,[20,18.5])]){
-        color([.12,.35,.44]) at([b.x,b.y],10.1) rounded(b[2],b[3],1,1.6);
+        color([.12,.35,.44]) at([b.x,b.y],substrate) rounded(b[2],b[3],1,1.6);
     }
-    for(row=[pads_J1,pads_J2,pads_J3,pads_J6,pads_J7])
+    for(row=[pads_J1,pads_J2,pads_J3,pads_J6,pads_J7]){
         at((row[0]+row[len(row)-1])/2,1.6+4.25) color(dark)
             cube([2.6+abs(row[0].x-row[len(row)-1].x),2.6+abs(row[0].y-row[len(row)-1].y),8.5],center=true);
-    color([.60,.65,.66]) at(c3_at+[0,9.25],11.7) rounded(9,8,.65,3.4);
-    for(x=[-5.2,5.2]) color(pale) at(c3_at+[x,1.3],11.7) rounded(4,5,.65,2.4);
-    color([.67,.24,.21]) at(c3_at+[0,-10.65],11.7) rounded(7,1.9,.2,1.8);
-    color(pale) at(amp_port,11.7) rounded(5.5,6.6,.6,6.2);
-    color([.74,.72,.68]) at(amp_port,17.9) rounded(5.2,6.4,.5,7.5);
-    color([.18,.31,.35]) at(mic,10.1) difference(){
-        cylinder(d=14,h=1);
-        cylinder(d=1.3,h=1.1);
+        at((row[0]+row[len(row)-1])/2,substrate-1.25) color(dark)
+            cube([2.5+abs(row[0].x-row[len(row)-1].x),2.5+abs(row[0].y-row[len(row)-1].y),2.5],center=true);
+    }
+    color([.60,.65,.66]) at(c3_at+[0,9.25],face_z) rounded(9,8,.65,3.4);
+    for(x=[-5.2,5.2]) color(pale) at(c3_at+[x,1.3],face_z) rounded(4,5,.65,2.4);
+    color([.67,.24,.21]) at(c3_at+[0,-10.65],face_z) rounded(7,1.9,.2,1.8);
+    color(pale) at(amp_port,face_z) rounded(5.5,6.6,.6,6.2);
+    color([.74,.72,.68]) at(amp_port,face_z+6.2) rounded(5.2,6.4,.5,7.5);
+    color([.18,.31,.35]) at(mic,substrate) difference(){
+        cylinder(d=14,h=1.6);
+        cylinder(d=1.3,h=1.7);
     }
     for(p=concat(pads_J6,pads_J7))
-        color([.65,.67,.67]) at(p,11.1) cylinder(d1=1.6,d2=.5,h=2.5);
+        color([.65,.67,.67]) at(p,face_z) cylinder(d1=1.6,d2=.5,h=2.5);
     color(dark) at(key,1.6) rounded(15.6,15.6,1,11.5);
     // The short terminal's row is horizontal; wire entries face the front.
     at(pcb_J10,1.6) translate([1.75,0,0]){

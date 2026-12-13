@@ -17,10 +17,10 @@ from xml.sax.saxutils import escape
 MODELS = Path(__file__).resolve().parents[1] / "models"
 PCB_BOTTOM, PCB = 9.8, 11.4
 RIM, PRINT_Z = 28.1, 22.7  # The trimmed lid retains its print datum.
-COMMON_TOP = PCB + 19.8
+COMMON_TOP = PCB + 19.9 + 2.4
 JOINT = PCB + 15.6 - 2.4
 SKIRT_BOTTOM = JOINT - 7.6
-SEAT, MOUNT = COMMON_TOP + 7.9, COMMON_TOP + 9.85
+SEAT, MOUNT = 39.10, 41.05
 SPEAKER, THROAT, HORN_YAW = (0,22), (2.5,23.5), 0
 KEY, KEY_Y = 2.2, -20
 FACE = 41.7
@@ -371,13 +371,15 @@ def lead_section(meshes):
     x,port_y = amp_port_position()
     clearances = dict(clearance_rows())
     amp = clearances["功放插座及线尾"]
-    fit=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())["speaker_tf"]
+    report=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())
+    fit,bridge=report["speaker_tf"],report["speaker_bridge"]
+    crest=max(fit["wire"],key=lambda p:p[2])
     terminal = clearances["矮型电源端子"]
     tx,ty = terminal["center"]
     s = Sheet("06", "F—F　喇叭引线与电源端子避让", "尺寸以桌面 Z = 0 为基准",
               "蓝绿轮廓取自打印网格；端子、喇叭、电线为装配包络或示意，非实物测量。")
     outlines = board_outline()
-    s.panel(30,132,810,700,"01 / 功放白座 → 喇叭前侧","沿 Y–Z 纵剖，取白座中心 X；右侧为 +Y 后方。")
+    s.panel(30,132,810,700,"01 / 同一凸罩：白座 → 高位线桥 → 喇叭","沿白座中心 X 取 Y–Z 纵剖；引线侧投影，右侧为 +Y。")
     v = View(s,12.5,330,700+(PCB-.9)*12.5)
     s.begin_clip((46,218,776,505))
     v.grid(-20,PCB-3,33,PCB+35,5)
@@ -385,23 +387,38 @@ def lead_section(meshes):
         v.mesh(meshes[part].section(0,x),part)
     draw_board(v,outlines,0,x)
     v.box(port_y-8.7,PCB,port_y+9.2,PCB+13,FIT,"#f7f0fa")
-    v.box(port_y-3.3,PCB+10.1,port_y+3.3,PCB+16.3,SPEC,"#fff4e3")
-    v.box(port_y-5.5,PCB+16.3,port_y+5.5,amp["top"],FIT)
-    v.box(port_y-3.2,PCB+16.3,port_y+3.2,PCB+23.8,SPEC,"#fff4e3")
+    v.box(port_y-3.3,PCB+13,port_y+3.3,PCB+19.2,SPEC,"#fff4e3")
+    v.box(port_y-5.5,PCB+19.2,port_y+5.5,amp["top"],FIT)
+    v.box(port_y-3.2,PCB+19.2,port_y+3.2,PCB+26.7,SPEC,"#fff4e3")
     v.box(11.9,SEAT-7.7,32.1,SEAT-.5,SPEC)
     wire=[(y,z) for _,y,z in fit["wire"]]
     for a,b in zip(wire,wire[1:]):
-        s.line(v.pt(*a),v.pt(*b),SPEC,3,"6 3")
+        s.line(v.pt(*a),v.pt(*b),SPEC,v.scale*fit["wire_diameter"])
+    s.line(v.pt(-16,COMMON_TOP),v.pt(11.9,COMMON_TOP),DIM,1,"5 3")
     s.end_clip()
-    s.call(v.pt(10.65,33),(650,351),795,"前右线窝不通外表面",SPEC)
-    s.call(v.pt(7.2,27.45),(612,548),795,"绕过盖底接功放",SPEC)
+    s.call(v.pt(11.9,SEAT),(638,290),797,"闭环胶肩；线在下方",LID)
+    s.call(v.pt(*crest[1:]),(618,401),797,f"双线侧投影；R{num(bridge['bend_radius'])}",SPEC)
+    s.call(v.pt(-9,COMMON_TOP),(143,453),58,"共同外面",DIM)
     s.text(60,744,f"PCB 顶 Z{PCB:.2f}；排母＋功放板验收上限 Z{PCB+13:.2f}。",16)
-    s.text(60,771,f"白座本体预览顶 Z{PCB+16.3:.2f}；腔顶 Z{amp['roof']:.2f}，上方空间 {amp['roof']-PCB-16.3:.2f}。",16)
-    s.text(60,798,f"含插头与线尾量规顶 Z{amp['top']:.2f}，净空 {amp['clearance']:.2f}；实物需试配。",16)
-    s.panel(858,132,552,700,"02 / 键盘轴与电源端子",f"沿 X–Z 横剖，Y = {ty:+.2f}，穿过电源端子。")
-    v = View(s,13,1225,690+(PCB-1.9)*13)
-    s.begin_clip((875,218,517,497))
-    v.grid(-27,PCB-3,13,PCB+33,5)
+    s.text(60,771,f"白座／已插头验收顶 Z{PCB+19.2:.2f}／{PCB+26.7:.2f}；含线尾整体净空 {amp['clearance']:.2f}。",16)
+    s.text(60,798,f"合盖弧长仅 {bridge['installed_lead_arc_length']:.2f}，不是剪线长度；另留可释放余线，先试开盖再封胶。",16)
+    s.panel(858,132,552,377,"02 / 穿过线桥的两根导线",f"Y = {crest[1]:+.3f}，X–Z 横剖；圆为 Ø1.1 绝缘外皮。")
+    v = View(s,23,1137-crest[0]*23,403+COMMON_TOP*23)
+    s.begin_clip((879,205,508,233))
+    v.mesh(meshes["lid"].section(1,crest[1]),"lid")
+    xlo,xhi=bridge["clear_span_x"]
+    v.box(xlo,COMMON_TOP,xhi,bridge["roof"],FIT)
+    radius=fit["wire_diameter"]/2
+    for dx,c in ((-radius,SPEC),(radius,DIM)):
+        s.poly([v.pt(crest[0]+dx+radius*cos(i*tau/32),crest[2]+radius*sin(i*tau/32))
+                for i in range(32)],c)
+    s.end_clip()
+    s.text(877,461,f"全段保证通规 {bridge['min_usable_width']:.2f} 宽 × {bridge['min_usable_height']:.2f} 高（自 Z{COMMON_TOP:.2f}）。",16,FIT)
+    s.text(877,487,f"双线最小侧隙约 {bridge['pair_side_clearance']:.2f}，上隙约 {bridge['pair_overhead_clearance']:.2f}；下方可敷线。",15)
+    s.panel(858,522,552,310,"03 / 键槽与 J10",f"Y = {ty:+.2f}，X–Z 横剖；电线从端子前方进入。")
+    v = View(s,7,1177,744+PCB*7)
+    s.begin_clip((875,588,517,170))
+    v.grid(-27,PCB-3,13,PCB+25,5)
     for part in ("body","lid"):
         v.mesh(meshes[part].section(1,ty),part)
     draw_board(v,outlines,1,ty)
@@ -409,9 +426,8 @@ def lead_section(meshes):
     v.box(tx-half_width,PCB,tx+half_width,terminal["top"],SPEC,"#fff4e3")
     v.box(KEY-9.15,PCB+7,KEY+9.15,PCB+16,FIT)
     s.end_clip()
-    s.text(877,744,f"端子顶 Z{terminal['top']:.2f}，最低盖内面 Z{terminal['roof']:.2f}，净空 {terminal['clearance']:.2f}。",16)
-    s.text(877,771,"键孔边盖面下沉 4.20；按到底键帽仍露出 0.40。",16)
-    s.text(877,798,"另见 B—B 的 4.30 mm 完整行程和最矮键帽组合。",16)
+    s.text(877,779,f"端子顶 Z{terminal['top']:.2f}，最低盖内面 Z{terminal['roof']:.2f}，净空 {terminal['clearance']:.2f}。",16)
+    s.text(877,805,f"键孔边低于共面 {COMMON_TOP-PCB-15.6:.2f}；按到底仍露出 0.40（见 B—B）。",16)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s
 
@@ -543,7 +559,7 @@ def acoustic(meshes):
     s.call(v.pt(vy+10.25*scale,MOUNT),(464,505),550,f"后方键槽直插  Z {MOUNT:.2f}",HORN)
     s.call(v.pt(lip_y,lip_z),(225,359),154,"花口中心",HORN)
     s.call(v.pt(vy,(SEAT+MOUNT)/2),(270,509),156,"偏心短声腔",LID)
-    s.call(v.pt(-21,COMMON_TOP),(221,613),153,f"共面 Z {COMMON_TOP:.1f}",LID)
+    s.call(v.pt(2,COMMON_TOP),(221,613),153,f"共面 Z {COMMON_TOP:.1f}",LID)
     s.call(v.pt(-40,SKIRT_BOTTOM),(150,641),73,"外裙遮缝",LID)
     s.text(329, 750, "底面 Z 0", 15, MUTED, halo=True)
     s.text(131, 796, "← 前方  −Y", 15, MUTED)
@@ -578,7 +594,7 @@ def acoustic(meshes):
     s.text(1100,372,f"安装基准   Z {MOUNT:.2f}",17,halo=True)
     s.text(1100,401,"硬框闭环密封；胶层 ≤0.50。",16,halo=True)
     s.text(1100,430,f"声腔轴向深 {MOUNT-SEAT:.2f}；不横向导声。",16,halo=True)
-    s.panel(590,503,820,331,"03  /  功放插头局部凸台",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；紫色虚线为接受包络，不是内部实物。")
+    s.panel(590,503,820,331,"03  /  联通凸罩：功放端",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；双线高位连通见 F—F。")
     v = View(s,5.15,860-amp_y*5.15,792+PCB*5.15)
     s.begin_clip((607,573,432,237))
     v.grid(amp_y-45,PCB-2,amp_y+34,PCB+44)
@@ -604,6 +620,8 @@ def acoustic(meshes):
 
 
 def key_section(meshes):
+    fit=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())["key_sweep"]
+    cap_half=fit["skirt_square"]/2
     lid = meshes["lid"].section(1,KEY_Y)
     body = meshes["body"].section(1,KEY_Y)
     outlines = board_outline()
@@ -612,8 +630,7 @@ def key_section(meshes):
     right = min(x for x in intersections(lid,1,lip-.7) if x > KEY)
     close(right-left,20.8)
     s = Sheet("02", "B—B　按键凹盘与全行程", "按键横剖   /   沿 +Y 看向 X–Z 平面",
-              "两幅图用同一把尺、同一切面和固定的 PCB 顶面。虚线表示允许的键帽外包络，"
-              "不代表键帽内壁或轴体实物。凸出量量到紧邻键孔的低唇，不量到凹盘外围。")
+              "横剖展示最矮帽的端位；下方俯视展示最大方裙与最近接触方向。净空取整个有限行程和整个盖件。")
     released = 14.8 + 9 - 3.5
     for i,pressed in enumerate((False,True)):
         x = 30 + 696*i
@@ -633,13 +650,13 @@ def key_section(meshes):
         v.mesh(lid,"lid")
         board_edge = draw_board(v,outlines,1,KEY_Y)[0]
         s.line(v.pt(KEY,PCB_BOTTOM),v.pt(KEY,PCB+26),MUTED,1.2,"10 3 2 3")
-        v.box(KEY-9.1,top-9,KEY+9.1,top,FIT,"none","7 4")
+        v.box(KEY-cap_half,top-9,KEY+cap_half,top,FIT,"none","7 4")
         s.line(v.pt(KEY-1.7,stem),v.pt(KEY+1.7,stem),SPEC,2.4)
         if pressed:
             s.line(v.pt(KEY-7,top+4.3),v.pt(KEY+7,top+4.3),MUTED,1.4,"3 4")
         s.end_clip()
         # The two extensions come from the actual ledge and the cap top.
-        wx = v.pt(KEY+9.1,top)
+        wx = v.pt(KEY+cap_half,top)
         wl = v.pt(KEY+10.55,lip)
         dx = v.pt(KEY+13.5,0)[0]
         for p in (wx,wl):
@@ -663,10 +680,28 @@ def key_section(meshes):
         s.text(x+597,558,"PCB 顶",15,BOARD,"end",650,halo=True)
         v.scale_bar(x+26,602)
         s.text(x+655,606,f"世界 Z：帽顶 {top:.2f}  /  低唇 {lip:.2f}",16,MUTED,"end")
-    s.card(30,644,428,"轴体与可更换的普通 1u 帽",["释放轴芯按低值 14.8；全行程按高值 4.3。","接受帽高 9–12，轴芯啮合 2–3.5。","虚线按 18.2 宽帽裙包络，不是壳体打印件。"],SPEC)
-    s.card(470,644,464,"最坏组合：矮帽、深插、短轴芯",["释放：14.8 + 9.0 − 3.5 = 20.3（从 PCB 顶）。","按到底：20.3 − 4.3 = 16.0（从 PCB 顶）。","同一键帽仅下移；不把轴体与帽高直接相加。"],FIT)
-    s.card(946,644,464,"量到哪一圈？",[f"切面净孔 20.8；邻孔平唇 Z {lip:.2f} = PCB +15.6。","20.3 − 15.6 = 4.7；16.0 − 15.6 = 0.4。","这是近孔凸出量，不是高于外围坡肩的保证。"],LID)
-    s.text(31,813,"低台向正前方敞开；水平平台厚 2.4 mm。数字检查覆盖键帽行程，进指手感须用实际键帽试按。",17,MUTED)
+    s.rect(30,637,462,200,"white","#d3dedd",radius=8)
+    s.text(44,662,"俯视：右后角才是最紧处",18,weight=700)
+    v=View(s,5.3,172-KEY*5.3,770+KEY_Y*5.3)
+    s.begin_clip((42,670,438,158))
+    for z,col in ((26,LID),(32.45,DIM),(35,HORN)):
+        for loop in meshes["lid"].section(2,z):
+            s.poly([v.pt(*p) for p in loop],"none",col,1.3)
+    x,y,X,Y=fit["swept_xy"]
+    v.box(x,y,X,Y,FIT,"none","4 2")
+    p,q=(v.pt(*fit[k]) for k in ("closest_cap_xy","closest_lid_xy"))
+    s.call(q,(288,706),469,f"整盖最近 {fit['min_lid_side_gap']:.2f}",FIT)
+    s.end_clip()
+    s.card(502,637,441,"完整三维扫掠，不只看横剖",[
+        "方裙 18.3×18.3；XY 各向 ±0.20，Z ±0.20。",
+        f"帽高 9–12，啮合 2–3.5，全行程 {fit['travel']:.1f}。",
+        f"扫掠 Z{fit['swept_z'][0]:.2f}–{fit['swept_z'][1]:.2f}；全盖不碰。",
+        f"凸罩单独最小侧隙 {fit['min_raised_hood_side_gap']:.2f}。"],FIT)
+    s.card(953,637,457,"底边净空 ≠ 帽顶露出",[
+        f"压到底最低裙边 Z{fit['swept_z'][0]:.2f}，下方无盖料。",
+        f"至载板 Z{PCB:.2f} 净 {fit['bottom_to_carrier']:.2f}；轴体在帽内。",
+        f"最低帽顶计入 Z 偏差后高出低唇 {fit['pressed_crown_above_lip']:.2f}。",
+        "帽内筋、轴体配合、晃动回弹仍须实物试按。"],LID)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s
 
@@ -854,12 +889,12 @@ def skirt_section(meshes):
 
 
 STACK_GROUPS = (
-    ("C3 substrate and pin solder","主控板与焊点"),
+    ("C3 RGB LED and populated surface","主控板：灯、芯片与阻容"),
     ("C3 mated USB plug","板端已插合的 USB 头"),
     ("TF+socket","读卡器与排母"),
-    ("amp board outside the plug allowance","功放板"),
+    ("amp IC and populated surface","功放板：芯片与阻容"),
     ("local amp plug and routed lead envelope","功放插座及线尾"),
-    ("mic individual protruding solder/pin","麦克风焊针"),
+    ("mic MEMS and populated surface","麦克风：封装与焊针"),
     ("short KF350 terminal","矮型电源端子"),
     ("external module gauge","电源模块占位"),
 )
@@ -879,12 +914,28 @@ def clearance_rows():
 
 
 def stack_sections(meshes):
-    s=Sheet("05","E—E　模块高度与合盖净空","实网格截面   /   各模块中心 Y",
-            "紫色为设计包络，底面标在电路板元件面；净空由整个包络范围内的盖板最低表面计算。")
+    report=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())
+    heights={r["label"]:r for r in report["module_heights"]}
+    def top(name): return f"{heights[name]['top']:.2f}"
+    notes=(f"普通焊峰 Z{top('C3 整板焊峰')}；贴片 ≤3.0。",
+           f"母座 Z{top('C3 原生 Type-C 母座')}，与插头分别验。",
+           f"8.5 标准顶 Z{top('TF 标准 8.5 排母')}；图示旧件。",
+           f"整板焊峰 Z{top('功放整板焊峰')}；含靠键槽板角。",
+           f"座顶 Z{top('功放白色喇叭座')}／头顶 Z{top('功放已插喇叭头')}。",
+           f"六针顶 Z{top('麦克风六处焊针')}；Ø16 全域另查。",
+           "键槽低台单独验算，不据共面推断。",
+           "模块、稳压输出线与固定胶整体限高。")
+    s=Sheet("05","E—E　模块高度与合盖净空",f"共面内 Z{COMMON_TOP-2.4:.2f} ／外 Z{COMMON_TOP:.2f}　·　量规非实测",
+            "紫色为设计包络，底面标在载板元件面；净空由整个包络范围内的盖板最低表面计算。")
     outlines=board_outline()
     for i,(label,row) in enumerate(clearance_rows()):
         x,y=row["center"]
         width=row["size"][0]
+        if i==5:  # Whole mic is checked in circumscribing strips, show its full diameter.
+            strips=[r for r in report["stacks"] if r["name"]==row["name"]]
+            lo=min(r["center"][0]-r["size"][0]/2 for r in strips)
+            hi=max(r["center"][0]+r["size"][0]/2 for r in strips)
+            x,width=(lo+hi)/2,hi-lo
         left,top=30+(i%4)*347,122+(i//4)*340
         s.panel(left,top,332,310,label,f"Y = {y:+.2f}　最低净空 {row['clearance']:.2f} mm")
         v=View(s,3.8,left+166,top+255+PCB*3.8)
@@ -894,6 +945,7 @@ def stack_sections(meshes):
         draw_board(v,outlines,1,y)
         v.box(x-width/2,PCB,x+width/2,row["top"],FIT,"#f7f0fa")
         s.end_clip()
+        s.text(left+16,top+268,notes[i],14,FIT)
         s.text(left+16,top+290,f"元件顶 Z{row['top']:.2f}　盖板最低 Z{row['roof']:.2f}",14,MUTED)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s

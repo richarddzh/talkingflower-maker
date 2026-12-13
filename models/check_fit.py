@@ -2,8 +2,9 @@
 from collections import Counter, defaultdict
 import argparse
 from hashlib import sha256
+from itertools import product
 import json
-from math import acos, ceil, cos, sin, tan, radians, pi, sqrt, hypot, fsum, isfinite
+from math import acos, atan2, ceil, cos, sin, tan, radians, pi, sqrt, hypot, fsum, isfinite, floor, dist
 from pathlib import Path
 import struct
 from zipfile import ZipFile
@@ -106,13 +107,29 @@ def load(name):
     indexed = [tuple(points[i] for i in face) for face in faces]
     check_topology(f"{name}.stl", triangles)
     check_topology(f"{name}.3mf", indexed)
+    def oriented(tri):
+        return min(tri, tri[1:] + tri[:1], tri[2:] + tri[:2])
     if name == "body":
-        def oriented(tri):
-            return min(tri, tri[1:] + tri[:1], tri[2:] + tri[:2])
         assert {oriented(t) for t in triangles} == {oriented(t) for t in indexed}, \
             "body.3mf must preserve the exact oriented STL triangles"
         check_bearing_seam("body.stl", triangles)
         check_bearing_seam("body.3mf", indexed)
+    if name == "lid":
+        # OpenSCAD writes decimal 3MF coordinates in a different vertex order.
+        # Transfer the measured STL fits only when the two oriented skins match.
+        bins=defaultdict(list)
+        key=lambda v:tuple(floor(c*10000) for c in v)
+        for v in {v for tri in triangles for v in tri}: bins[key(v)].append(v)
+        mapping={}
+        for p in points:
+            cell=key(p)
+            near=[v for d in product((-1,0,1),repeat=3)
+                  for v in bins.get(tuple(a+b for a,b in zip(cell,d)),()) if dist(v,p)<.00001]
+            assert near,("3MF vertex differs from checked STL",p)
+            mapping[p]=min(near,key=lambda v:dist(v,p))
+        assert len(set(mapping.values()))==len(points)
+        assert {oriented(tuple(mapping[v] for v in t)) for t in indexed}=={oriented(t) for t in triangles}, \
+            "3MF must reproduce the checked lid triangles within 0.00001 mm"
     return triangles
 
 
@@ -127,10 +144,19 @@ def cross(a,b):
 def dot(a,b):
     return sum(x*y for x,y in zip(a,b))
 
+spatial={}
+def candidates(mesh,lo,hi):
+    bins=spatial.get(id(mesh))
+    if bins is None: return mesh
+    xs=range(floor(lo[0]/4),floor(hi[0]/4)+1)
+    ys=range(floor(lo[1]/4),floor(hi[1]/4)+1)
+    if len(xs)*len(ys)>80: return mesh
+    return (mesh[i] for i in set().union(*(bins.get((x,y),()) for x in xs for y in ys)))
+
 def clear_box(mesh,lo,hi,label):
     """Test the complete swept box against triangles, not just corner rays."""
     center=tuple((a+b)/2 for a,b in zip(lo,hi));half=tuple(b-a for a,b in zip(lo,center))
-    for tri in mesh:
+    for tri in candidates(mesh,lo,hi):
         if any(max(c)<l or min(c)>h for c,l,h in zip(zip(*tri),lo,hi)):continue
         pts=[minus(v,center) for v in tri]
         edges=[minus(pts[i],pts[i-1]) for i in range(3)]
@@ -148,7 +174,7 @@ def hits(mesh,p,q):
     direction=minus(q,p)
     bounds=[(min(a,b),max(a,b)) for a,b in zip(p,q)]
     out=set()
-    for tri in mesh:
+    for tri in candidates(mesh,[b[0] for b in bounds],[b[1] for b in bounds]):
         if any(all(v[i]<lo for v in tri) or all(v[i]>hi for v in tri)
                for i,(lo,hi) in enumerate(bounds)): continue
         a,b,c=tri; e=minus(b,a); f=minus(c,a); h=cross(direction,f); det=dot(e,h)
@@ -259,6 +285,14 @@ def check_lid_fasteners(body,lid):
 
 
 body,lid,horn=map(load,("body","lid","horn"))
+for mesh in (body,lid,horn):
+    bins=defaultdict(list)
+    for i,tri in enumerate(mesh):
+        x,y,_=zip(*tri)
+        for u in range(floor(min(x)/4),floor(max(x)/4)+1):
+            for v in range(floor(min(y)/4),floor(max(y)/4)+1):
+                bins[u,v].append(i)
+    spatial[id(mesh)]=bins
 carrier=interface()
 anchors=carrier["anchors"]
 params={}
@@ -303,19 +337,16 @@ for j in range(24):
     assert not hits(lid,(x,y,lz(seat_z-1)),(x,y,lz(mount_z+4))),("blocked vertical outlet",x,y)
 
 # Measure the raised sleeve between the flat deck and the glue shoulder.
-# At the blind lead recess, use its own axis; it must not pierce the outside skin.
+# The exit at front right now joins the plug, so it is not a sleeve wall.
 pod_walls=[]
 for z in (34,35.5,37):
-    for x,y,dx,dy in ((sx,sy,1,0),(sx,sy,-1,0),(sx,sy,0,1),(sx,sy,0,-1),
-                       (14,sy,0,-1)):
+    for x,y,dx,dy in ((sx,sy,1,0),(sx,sy,-1,0),(sx,sy,0,1),(sx,sy,0,-1)):
         spans=hits(lid,(x,y,lz(z)),(x+32*dx,y+32*dy,lz(z)))
         assert len(spans)>=2,("open speaker sleeve",x,y,z,spans)
         pod_walls.append(32*(spans[1]-spans[0]))
 assert min(pod_walls)>=1.78,("thin sleeve sidewall",min(pod_walls))
-relief_cap=[50*t for t in hits(lid,(14,10.45,lz(0)),(14,10.45,lz(50)))]
-assert len(relief_cap)==2 and relief_cap[1]-relief_cap[0]>=1.8,("lead well not blind",relief_cap)
 # Continuous seating/sealing band around the complete rounded sound window;
-# the blind lead well is below this hard-frame bearing, not a bypass duct.
+# the wire channel stays below this hard-frame bearing, not a bypass duct.
 band=[]
 for side in (-1,1):
     band += [(sx+side*14.15,sy+t*.5) for t in range(-15,16)]
@@ -520,8 +551,17 @@ assert hits(lid,(cx-6.02,cy+1.46,lz(17.5)),(cx-6.02,cy+1.46,lz(38.5))), "BOOT st
 key_xy=anchors["SW1"]
 kx,ky=key_xy
 assert ky+9.15<0, "entire 1u cap must be in front of the centreline"
-clear_box(lid,(kx-9.15,ky-9.15,lz(15.5)),(kx+9.15,ky+9.15,lz(38.5)),"stock 1u cap stroke")
-clear_box(body,(kx-9.15,ky-9.15,15.5),(kx+9.15,ky+9.15,38.5),"cap stroke / body wall")
+cap_size,cap_xy_tol,cap_z_tol=18.3,.20,.20
+stem_min,stem_max=14.8,15.4
+engage_min,engage_max=2.,3.5
+cap_h_min,cap_h_max,travel=9.,12.,4.3
+cap_half=cap_size/2+cap_xy_tol
+bottom_z=pcb_top+stem_min-engage_max-travel-cap_z_tol
+cap_max_z=pcb_top+stem_max-engage_min+cap_h_max+cap_z_tol
+cap_xy=(kx-cap_half,ky-cap_half,kx+cap_half,ky+cap_half)
+for mesh,dz in ((body,0),(lid,lz(0))):
+    clear_box(mesh,(*cap_xy[:2],bottom_z+dz),(*cap_xy[2:],cap_max_z+dz),
+              "complete tolerated 1u outer skirt, lower edge and crown / whole printed enclosure")
 for x,y in ((10.55,0),(-10.55,0),(0,10.55),(0,-10.55)):
     assert hits(lid,(kx+x,ky+y,lz(22.5)),(kx+x,ky+y,lz(31.5)))
     assert not hits(lid,(kx+x,ky+y,lz(27.06)),(kx+x,ky+y,lz(40.5))), \
@@ -865,26 +905,32 @@ def lid_height(h):return lz(pcb_top+h)
 stack_report=[]
 
 
-def clipped_roof(mesh,x,y,X,Y):
-    """Minimum height of the actual lid surface inside the entire plan envelope."""
+def clip_polygon(poly,limits):
+    for axis,limit,keep in limits:
+        clipped=[]
+        for a,b in zip(poly,poly[1:]+poly[:1]):
+            inside=(a[axis]-limit)*keep>=0
+            if inside: clipped.append(a)
+            if inside!=((b[axis]-limit)*keep>=0):
+                f=(limit-a[axis])/(b[axis]-a[axis])
+                clipped.append(tuple(u+(v-u)*f for u,v in zip(a,b)))
+        poly=clipped
+    return poly
+
+def clipped_levels(mesh,x,y,X,Y):
+    """Clip triangles to a rectangle, including the edges and interior of each face."""
     heights=[]
-    for tri in mesh:
+    for tri in candidates(mesh,(x,y),(X,Y)):
         if max(p[0] for p in tri)<x or min(p[0] for p in tri)>X or max(p[1] for p in tri)<y or min(p[1] for p in tri)>Y:
             continue
-        polygon=list(tri)
-        for axis,limit,keep in ((0,x,1),(0,X,-1),(1,y,1),(1,Y,-1)):
-            clipped=[]
-            for a,b in zip(polygon,polygon[1:]+polygon[:1]):
-                inside=(a[axis]-limit)*keep>=0
-                if inside: clipped.append(a)
-                if inside!=((b[axis]-limit)*keep>=0):
-                    fraction=(limit-a[axis])/(b[axis]-a[axis])
-                    clipped.append(tuple(u+(v-u)*fraction for u,v in zip(a,b)))
-            polygon=clipped
+        polygon=clip_polygon(list(tri),((0,x,1),(0,X,-1),(1,y,1),(1,Y,-1)))
         heights.extend(p[2] for p in polygon)
     if not heights:
         raise ValueError(f"No lid surface over {(x,y,X,Y)}")
-    return assembled_lid_z(min(heights))
+    return [assembled_lid_z(z) for z in heights]
+
+def clipped_roof(mesh,x,y,X,Y):
+    return min(clipped_levels(mesh,x,y,X,Y))
 
 
 def clear_stack(label,cx,cy,dx,dy,height,margin):
@@ -898,7 +944,9 @@ def clear_stack(label,cx,cy,dx,dy,height,margin):
 # The photo identifies each part and XY, but does not specify Z dimensions.
 socket_max=8.8  # PM254 drawing: 8.5 with one-decimal ±0.30 mm tolerance.
 c3_board=socket_max+2.55+1.6
-clear_stack("C3 substrate and pin solder",cx,cy,9.1,11.85,c3_board+1,.75)
+clear_stack("C3 substrate",cx,cy,9.1,11.85,c3_board,.75)
+clear_stack("C3 substrate and pin solder",cx,cy,9.1,11.85,c3_board+2,.75)
+clear_stack("C3 RGB LED and populated surface",cx,cy,9.1,11.85,c3_board+3,.75)
 clear_stack("C3 mated USB plug",cx,plug_y+6,5,6,28.3-pcb_top,.25)
 power_min,power_max=carrier["power_module_xy"]
 clear_stack("external module gauge",sum((power_min[0],power_max[0]))/2,
@@ -907,33 +955,53 @@ for i in range(37):
     a,b=cx-9.1+i*.5,min(cx+9.1,cx-8.6+i*.5)
     d=max(0,cx-8.05-b,a-cx-8.05)
     reach=10.8+sqrt(max(0,1.05**2-d*d))
-    clear_box(body,(a,cy-reach,pcb_top),(b,cy+reach,pcb_top+c3_board+1.75),"C3 / full reduced body")
+    clear_box(body,(a,cy-reach,pcb_top),(b,cy+reach,pcb_top+c3_board+3.75),"C3 / full reduced body")
 clear_stack("C3 native Type-C shell",cx,cy+9.25,4.6,4.1,c3_board+3.4,1.0)
 for dx,name in ((-5.2,"BOOT"),(5.2,"RESET")):
     clear_stack(f"C3 {name} released",cx+dx,cy+1.3,2.1,2.6,c3_board+2.4,.9)
 clear_stack("C3 ceramic antenna",cx,cy-10.65,3.6,1.05,c3_board+1.8,1.1)
 ax,ay=anchors["J3"][0]-7.5,anchors["J3"][1]+7.62
 clear_stack("amp board outside the plug allowance",ax,ay,10,9.25,13,.8)
+clear_stack("amp ordinary solder",ax,ay,10,9.25,15,.8)
+clear_stack("amp IC and populated surface",ax,ay,10,9.25,16,.8)
 clear_stack("amp pin solder above the header",ax+7.5,ay,1.25,8.8,15.5,.8)
+clear_stack("amp white socket",ax-6.05,ay+.05,2.75,3.3,19.2,.8)
+clear_stack("amp mated head",ax-6.05,ay+.05,2.6,3.2,26.7,.8)
 clear_stack("local amp plug and routed lead envelope",ax-6.05,ay+.05,4.4,5.5,27,1.1)
 mic_x=(anchors["J6"][0]+anchors["J7"][0])/2
 mic_y=anchors["J6"][1]-2.54
 assert mic_y+8<0, "entire microphone envelope must be in the front semicircle"
 def cover_top(x,y):
     return max(assembled_lid_z(t*70) for t in hits(lid,(x,y,0),(x,y,70)))
-for x,y in ((cx,cy),(mic_x+2.5,mic_y),(-21,9),(24,18),(12,35.25),(-19,22),(19,28),(-16,7)):
-    assert abs(cover_top(x,y)-31.2)<.025,("common lid plane outside the collar reinforcement",x,y)
+common_inner,common_outer=31.30,33.70
+ordinary_fields={}
+def flat_field(label,rect):
+    zz=clipped_levels(lid,*rect)
+    assert max(abs(z-v) for z,v in ((min(zz),common_inner),(max(zz),common_outer)))<.005 \
+        and all(min(abs(z-common_inner),abs(z-common_outer))<.005 for z in zz),("nonflat roof",label,rect,min(zz),max(zz))
+    ordinary_fields[label]={"xy":rect,"inner":min(zz),"outer":max(zz)}
+flat_field("C3 PCB",[cx-9.1,cy-11.85,cx+9.1,cy+11.85])
+flat_field("mated native USB outside speaker shell",[cx-5,plug_y,-18,plug_y+12])
+flat_field("amp IC / header field",[22,ay-9.25,ax+10,ay+9.25])
+flat_field("mic left populated field",[mic_x-5,mic_y-4,mic_x-1.8,mic_y+4])
+flat_field("mic right populated field",[mic_x+1.8,mic_y-4,mic_x+5,mic_y+4])
+flat_field("power module outside speaker shell",[22,11.5,25.5,28.5])
+for x,y in ((-21,9),(24,18),(12,36.5),(-19,22),(-16,7)):
+    assert abs(cover_top(x,y)-common_outer)<.025,("common lid plane outside housing",x,y)
 assert abs(cover_top(ax-6.05,ay+.05)-42)<.025,"local amp plug roof"
-mic_board=socket_max+2.55+1.0
+mic_board=socket_max+2.55+1.6
 for i in range(16):
     x=-8+i
     dy=sqrt(8**2-min(abs(x),abs(x+1))**2)
     clear_stack("mic Ø16 outline",mic_x+x+.5,mic_y,.5,dy,mic_board,.8)
+    clear_stack("mic ordinary solder",mic_x+x+.5,mic_y,.5,dy,mic_board+2,.8)
+    clear_stack("mic MEMS and populated surface",mic_x+x+.5,mic_y,.5,dy,mic_board+3,.8)
 for x,y in carrier["pads"]["J6"]+carrier["pads"]["J7"]:
     clear_stack("mic individual protruding solder/pin",x,y,.95,.95,mic_board+2.5,.9)
 tx,ty=anchors["J10"]
 clear_stack("short KF350 terminal",tx+1.75,ty+.05,3.95,3.45,8.8,1.5)
 for x in (tx,tx+3.5):
+    clear_stack("J10 wire end",x,ty-4.9,1,1.5,16.1-pcb_top,.35)
     # Check the final 3 mm of flexible lead before the front-facing entry.
     for solid,dz in ((body,0),(lid,lz(0))):
         clear_box(solid,(x-1,ty-6.4,14.1+dz),(x+1,ty-3.4,16.1+dz),"front-facing terminal wire entry")
@@ -946,7 +1014,10 @@ standard_stack=carrier["tf_stack_standard"]
 assert abs(standard_stack-sum((8.8,.7,2.7,1.8,2)))<.001
 assert 0<=tf_stack-sum((5.3,9.3,1.8,2))<=.11
 clear_stack("TF+socket",tf_x,tf_y,tf_dx,tf_dy,tf_stack,1.3)
+clear_stack("TF standard",tf_x,tf_y,tf_dx,tf_dy,standard_stack,1.3)
 tf_roof=clipped_roof(lid,tf_x-tf_dx,tf_y-tf_dy,tf_x+tf_dx,tf_y+tf_dy)
+flat_field("TF full width ahead of speaker housing",[tf_x-tf_dx,tf_y-tf_dy,tf_x+tf_dx,6])
+flat_field("TF up to speaker sleeve",[tf_x-tf_dx,6,6.8,9.1])
 for x,y in ((tf_x,tf_y-10),(tf_x-8,tf_y-13.5),(tf_x+8,tf_y-13.5)):
     levels=[50*t for t in hits(lid,(x,y,lz(0)),(x,y,lz(50)))]
     assert len(levels)==2 and abs(levels[1]-levels[0]-2.4)<.01,("TF roof skin",x,y,levels)
@@ -995,13 +1066,55 @@ print(f"TF V3: legacy / standard speaker gaps {speaker_tf_gap:.2f} / "
 clear_box(lid,(sx-15.1,sy-10.1,lz(15)),(sx+15.1,sy+10.1,lz(actual_seat-.01)),
           "full insertion of max-size face-up speaker")
 amp_port_x,amp_port_y=ax-6.05,ay+.05
-# A continuous twin-lead sweep from the frame, down the blind well, below
-# the fixed deck, and up to the rear exit of the mated plug (not through it).
+# At a horizontal cut above the common skin, an outer boundary enclosing ONE
+# hole proves the sleeve and connector are a single raised wall and passage.
+def raised_contours(z):
+    edges=defaultdict(set)
+    for tri in lid:
+        pts=[]
+        for a,b in zip(tri,tri[1:]+tri[:1]):
+            if (a[2]<lz(z))!=(b[2]<lz(z)):
+                f=(lz(z)-a[2])/(b[2]-a[2])
+                pts.append(tuple(round(a[j]+f*(b[j]-a[j]),8) for j in (0,1)))
+        if pts and pts[0]!=pts[1]:
+            a,b=pts
+            edges[a].add(b); edges[b].add(a)
+    assert all(len(n)==2 for n in edges.values()),"open / branched raised-section contour"
+    loops=[]
+    while edges:
+        prev=next(iter(edges))
+        loop=[prev]; here=next(iter(edges[prev]))
+        while here!=loop[0]:
+            loop.append(here)
+            nxt,=edges[here]-{prev}
+            prev,here=here,nxt
+        for p in loop: del edges[p]
+        loops.append(loop)
+    return loops
+def encloses(loop,x,y):
+    return sum((a[1]>y)!=(b[1]>y) and x<a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])
+               for a,b in zip(loop,loop[1:]+loop[:1]))%2
+section_z=common_outer+.13
+loops=raised_contours(section_z)
+assert len(loops)==2 and all(encloses(loop,x,y) for loop in loops
+                             for x,y in ((sx,sy),(amp_port_x,amp_port_y),(14.3,7.875))), \
+    "speaker and plug must be inside the SAME two nested outlines (one connected hood with one bore)"
+for loop in loops:
+    for x,y in loop:
+        assert (-17.81<=x<=20.96 and 9.16<=y<=35.96 or hypot(x-voice_x,y-voice_y)<=12.32 or
+                6.7<=x<=21.02 and -7.36<=y<=15.6),("raised outside localized hood",x,y)
 wire=params["speaker_lead"]
 wire_r=params["speaker_lead_d"]/2
 assert abs(wire[0][1]-(sy-10.1))<.01 and speaker_back+1<wire[0][2]<actual_seat-1
 assert abs(wire[-1][0]-amp_port_x)<.01 and amp_port_y+3.1<wire[-1][1]<amp_port_y+3.3
-wire_pad=.12
+wire_pad=.35
+wire_length=sum(dist(a,b) for a,b in zip(wire,wire[1:]))
+terminal_span=dist(wire[0],wire[-1])
+assert min(p[2] for p in wire)-wire_r-wire_pad>common_outer
+arc_radii=[dist(a,b)*dist(b,c)*dist(a,c)/(2*hypot(*cross(minus(b,a),minus(c,a))))
+           for a,b,c in zip(wire,wire[1:],wire[2:])]
+assert all(abs(r-10)<.025 for r in arc_radii),"speaker route is not a gentle R10 arc"
+wire_roof_gap=[]
 def box_disjoint(lo,hi,other_lo,other_hi):
     return any(b<c or d<a for a,b,c,d in zip(lo,hi,other_lo,other_hi))
 for leg,(a,b) in enumerate(zip(wire,wire[1:])):
@@ -1013,27 +1126,54 @@ for leg,(a,b) in enumerate(zip(wire,wire[1:])):
         hi=[max(q)+r for q,r in zip(zip(*ends),radii)]
         for mesh,dz in ((body,0),(lid,lz(0))):
             clear_box(mesh,(*lo[:2],lo[2]+dz),(*hi[:2],hi[2]+dz),"complete speaker lead with clearance")
-        if leg<len(wire)-2:
-            assert box_disjoint(lo,hi,(amp_port_x-2.6,amp_port_y-3.2,pcb_top+16.3),
-                                (amp_port_x+2.6,amp_port_y+3.2,pcb_top+23.8)), \
-                ("speaker wire crosses mated plug before its cable entry",leg)
+        wire_roof_gap.append(clipped_roof(lid,*lo[:2],*hi[:2])-hi[2]+wire_pad)
+        if not box_disjoint(lo,hi,(amp_port_x-2.6,amp_port_y-3.2,pcb_top+19.2),
+                            (amp_port_x+2.6,amp_port_y+3.2,pcb_top+26.7)):
+            assert min(p[1] for p in ends)>=amp_port_y+3.2-.001 and leg>=len(wire)-3 \
+                and lo[2]>pcb_top+19.2 and hi[2]<pcb_top+26.7,"entry must approach the rear face"
         for label,p,q in (
             ("TF & solder",(tf_x-tf_dx,tf_y-tf_dy,pcb_top),(tf_x+tf_dx,tf_y+tf_dy,pcb_top+tf_stack)),
-            ("amp substrate",(ax-10,ay-9.25,pcb_top),(ax+10,ay+9.25,pcb_top+13)),
+            ("amp populated surface",(ax-10,ay-9.25,pcb_top),(ax+10,ay+9.25,pcb_top+16)),
             ("white socket",(amp_port_x-2.75,amp_port_y-3.3,pcb_top),
-                            (amp_port_x+2.75,amp_port_y+3.3,pcb_top+16.3)),
+                            (amp_port_x+2.75,amp_port_y+3.3,pcb_top+19.2)),
             ("regulator",(*power_min,9.8),(*power_max,24.4))):
             assert box_disjoint(lo,hi,p,q),("speaker leads hit",label,lo,hi)
+# Intersect every triangle with the complete Y/Z strip, not a few transverse
+# stations. The resulting inner X extrema bound a straight, usable prism even
+# where the bore swings sideways. Its lower edge is the common OUTER top.
+y0,y1=wire[-1][1],wire[0][1]
+bridge_roof=clipped_roof(lid,13.3,y0,15.2,y1)
+xc=14.3; left,right=-100.,100.
+for tri in lid:
+    poly=clip_polygon(list(tri),((1,y0,1),(1,y1,-1),(2,lz(common_outer+.001),1),(2,lz(bridge_roof-.001),-1)))
+    if not poly: continue
+    xlo,xhi=min(p[0] for p in poly),max(p[0] for p in poly)
+    assert not xlo<=xc<=xhi,"channel divided"
+    if xhi<xc: left=max(left,xhi)
+    if xlo>xc: right=min(right,xlo)
+bridge_height=bridge_roof-common_outer
+assert 5<=right-left<10 and 3.75<bridge_height<5,(left,right,bridge_roof)
+clear_box(lid,(left+.002,y0,lz(common_outer+.001)),(right-.002,y1,lz(bridge_roof-.001)),
+          "straight high open prism from the plug exit to the frame")
+side_gap=min(min(p[0] for p in wire)-2*wire_r-left,right-max(p[0] for p in wire)-2*wire_r)
+assert side_gap>1 and min(wire_roof_gap)>.7
+bridge_skin=clipped_levels(lid,13.0,7,15.6,9.5)
+neck_skin_min=min(z for z in bridge_skin if z>40)-max(z for z in bridge_skin if z<40)
+assert neck_skin_min>2
+# Confirm the continuous shoulder has material, not just regularly spaced hits.
+band_order=sorted(set(band),key=lambda p:atan2(p[1]-sy,p[0]-sx))
+for a,b in zip(band_order,band_order[1:]+band_order[:1]):
+    clear_box(lid,(min(a[0],b[0])-.18,min(a[1],b[1])-.18,lz(seat_z+.01)),
+              (max(a[0],b[0])+.18,max(a[1],b[1])+.18,lz(seat_z+1.50)),
+              "solid continuous front-chamber seal band")
 power_overlap_x=min(power_max[0],sx+15.1)-max(power_min[0],sx-15.1)
 power_overlap_y=min(power_max[1],sy+10.1)-max(power_min[1],sy-10.1)
 if power_overlap_x>0 and power_overlap_y>0:
     assert speaker_back-24.4>=1
     print(f"Power gauge under speaker: {power_overlap_x:.2f} mm overlaps in X; top Z24.4, gap {speaker_back-24.4:.2f}.")
 assert sy-10.1>ay+9.25 and sy-10.1>mic_y+8, "high module overlaps rear speaker"
-# Check the whole cap plus a 1.15 mm band; don't probe outside the rounded key well.
-clear_box(lid,(kx-10.3,ky-10.3,lid_height(15.65)),(kx+10.3,ky+10.3,lz(45.5)),"high lip around key")
 rim_above_pcb=assembled_lid_z(max(60*t for t in hits(lid,(kx+10.55,ky,0),(kx+10.55,ky,60))))-pcb_top
-min_released=14.8+9-3.5
+min_released=stem_min+cap_h_min-engage_max
 assert abs(rim_above_pcb-15.6)<.06 and min_released-4.3-rim_above_pcb>.35
 # Probe the shared chord away from the rounded shoulders. The tray reaches
 # the outer edge with its full floor thickness, not a tapering sliver.
@@ -1053,6 +1193,81 @@ for u in (-8,-4,0,4,8):
     assert tray_span and abs(tray_span[-1]-wall_span[-1]-1.5)<.025 and abs(tray_span[-1]-40.0)<.025
 print(f"Keycap above local cover: >= {min_released-rim_above_pcb:.1f} mm released, "
       f"{min_released-4.3-rim_above_pcb:.1f} mm bottomed.")
+def nearest_on_segment(p,a,b):
+    d=minus(b,a); n=dot(d,d)
+    t=max(0,min(1,dot(minus(p,a),d)/n)) if n else 0
+    return tuple(v+t*w for v,w in zip(a,d))
+
+rect=[(cap_xy[0],cap_xy[1]),(cap_xy[2],cap_xy[1]),(cap_xy[2],cap_xy[3]),(cap_xy[0],cap_xy[3])]
+def sweep_side_gap(zmin):
+    # Clip every lid triangle to the complete swept height. clear_box above
+    # already rejects overlap; disjoint projected convex polygons attain
+    # minimum separation at a vertex and an edge, including corner contacts.
+    best=(float("inf"),None,None)
+    for tri in lid:
+        poly=[p[:2] for p in clip_polygon(list(tri),((2,lz(zmin),1),(2,lz(cap_max_z),-1)))]
+        if not poly: continue
+        xx,yy=zip(*poly)
+        if max(cap_xy[0]-max(xx),min(xx)-cap_xy[2],cap_xy[1]-max(yy),min(yy)-cap_xy[3])>=best[0]: continue
+        for p,a,b,reverse in [(p,a,b,False) for p in rect for a,b in zip(poly,poly[1:]+poly[:1])]+[
+                              (p,a,b,True) for p in poly for a,b in zip(rect,rect[1:]+rect[:1])]:
+            q=nearest_on_segment(p,a,b); d=dist(p,q)
+            if d<best[0]: best=(d,q,p) if reverse else (d,p,q)
+    return best
+cap_gap,cap_point,lid_point=sweep_side_gap(bottom_z)
+hood_gap,_,_=sweep_side_gap(common_outer+.001)
+assert cap_gap>.49 and hood_gap>3.2,(cap_gap,hood_gap)
+levels_below={}
+for label,mesh,shift in (("body",body,0),("lid",lid,assembled_lid_z(0))):
+    low=[]
+    for tri in candidates(mesh,cap_xy[:2],cap_xy[2:]):
+        poly=clip_polygon(list(tri),((0,cap_xy[0],1),(0,cap_xy[2],-1),(1,cap_xy[1],1),
+                                     (1,cap_xy[3],-1),(2,bottom_z-shift,-1)))
+        low.extend(v[2]+shift for v in poly)
+    levels_below[label]=max(low) if low else None
+assert levels_below["lid"] is None and levels_below["body"]<pcb_top
+# The switch housing occupies the hollow underside, not the skirt. The gauge
+# accepts a cap hollow ≥16.3 square up through the switch top, excluding the
+# intentional stem interface. Internal ribs need a real cap/switch trial.
+switch_side=(16.3-15.6)/2-cap_xy_tol
+assert switch_side>.14
+def area(loop): return abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(loop,loop[1:]+loop[:1])))
+def crossings_at(loop,axis,at):
+    return [a[1-axis]+(b[1-axis]-a[1-axis])*(at-a[axis])/(b[axis]-a[axis])
+            for a,b in zip(loop,loop[1:]+loop[:1]) if (a[axis]>at)!=(b[axis]>at)]
+smooth={}
+for z in (35,41.98):
+    outer=max(raised_contours(z),key=area)
+    stations=sorted({-4.1,32.8,*[y for _,y in outer if -4.1<y<32.8]})
+    flank=[max(crossings_at(outer,1,y)) for y in stations]
+    inset=20.95-max(flank)
+    assert max(flank)-min(flank)<.012,("stepped right flank",z,flank)
+    r=2.7+inset
+    errors=[]
+    for a in range(5,90,3):
+        x=6.25+r*cos(radians(a)); y=6.5+r*sin(radians(a))
+        yy=min(crossings_at(outer,0,x))
+        errors.append(abs(hypot(x-6.25,yy-6.5)-r))
+    assert max(errors)<.035,("not a single tangent inside fillet",z,max(errors))
+    smooth[str(z)]={"right_straight_span_y":[stations[0],stations[-1]],
+                    "right_line_deviation":max(flank)-min(flank),"inside_arc_radial_error":max(errors)}
+key_cut=raised_contours(32.45)
+errors=[]
+for a in range(5,90,3):
+    x=kx+4.9+6.5*cos(radians(a))
+    near=min(v for loop in key_cut for v in crossings_at(loop,0,x) if v>ky)
+    errors.append(abs(near-(ky+9.05+1.9*sin(radians(a)))))
+assert max(errors)<.04,("step on the rear key return",max(errors))
+# Verify the critical material at the amp-facing corner with a normal to the
+# aperture ellipse near its closest approach to the recess return.
+corner=(kx+4.9,ky+9.2)
+a=radians(48); v=(5.5*cos(a),1.2*sin(a)); p=tuple(c+d for c,d in zip(corner,v))
+d=(cos(a)/5.5,sin(a)/1.2); u=tuple(t/hypot(*d) for t in d)
+stops=[3*t for t in hits(lid,(*(v-.1*j for v,j in zip(p,u)),lz(26)),(*(v+2.9*j for v,j in zip(p,u)),lz(26)))]
+assert len(stops)>=2 and stops[1]-stops[0]>.98,("rear key corner ligament",stops)
+px,py=(v+.15*j for v,j in zip(p,u))
+ledge=[50*t for t in hits(lid,(px,py,lz(0)),(px,py,lz(50)))]
+assert len(ledge)==2 and abs(ledge[1]-ledge[0]-2.4)<.005,("thin rear key ledge",ledge)
 print("Body/lid, component heights, direct speaker outlet, cap stroke, PCB installation and rear service paths pass.")
 if case_only:
     print("Case-only run: horn fit not checked.")
@@ -1065,11 +1280,72 @@ else:
         blockers.append(str(error))
     if blockers: raise AssertionError("Full product release blocked: "+"; ".join(blockers))
 if args.report:
+    heights=[]
+    def feature(name,label,basis):
+        r=min((r for r in stack_report if r["name"]==name),key=lambda r:r["clearance"])
+        heights.append({"label":label,"basis":"验收预算："+basis,"height":round(r["top"]-pcb_top,3),
+                        **{k:round(r[k],3) for k in ("top","roof","clearance")}})
+    pcb_basis="8.80 排母＋2.55 公针肩＋1.60 模块板"
+    for spec in (
+        ("C3 substrate","C3 模块板面",pcb_basis),
+        ("C3 substrate and pin solder","C3 整板焊峰","12.95＋2.00；全板投影"),
+        ("C3 RGB LED and populated surface","C3 RGB 灯／芯片／阻容","12.95＋3.00；全板贴片上限，与焊峰取大"),
+        ("C3 native Type-C shell","C3 原生 Type-C 母座","12.95＋3.40；不含插头"),
+        ("C3 mated USB plug","C3 原生口已插薄头","薄头量规 10×12×4.5，底 Z23.80；顶相对载板 16.90"),
+        ("C3 BOOT released","C3 BOOT 松手","12.95＋2.40"),
+        ("C3 RESET released","C3 RESET 松手","12.95＋2.40"),
+        ("C3 ceramic antenna","C3 陶瓷天线","12.95＋1.80"),
+        ("mic Ø16 outline","麦克风模块板面",pcb_basis+"；Ø16 外包络"),
+        ("mic ordinary solder","麦克风整板焊峰","12.95＋2.00；覆盖 Ø16"),
+        ("mic MEMS and populated surface","麦克风 MEMS／贴片","12.95＋3.00；覆盖 Ø16"),
+        ("mic individual protruding solder/pin","麦克风六处焊针","12.95＋2.50；逐针验收"),
+        ("amp board outside the plug allowance","功放模块板面",pcb_basis+"＝12.95，取 13.00"),
+        ("amp ordinary solder","功放整板焊峰","13.00＋2.00；含邻近键凹盘的板角"),
+        ("amp IC and populated surface","功放 IC／阻容","13.00＋3.00；覆盖 20×18.5 全板"),
+        ("amp pin solder above the header","功放针列露尖","13.00＋2.50；针列局部上限"),
+        ("amp white socket","功放白色喇叭座","13.00＋6.20；本体 5.5×6.6"),
+        ("amp mated head","功放已插喇叭头","13.00＋6.20＋7.50；头体 5.2×6.4"),
+        ("local amp plug and routed lead envelope","功放插座及线尾","插头／线尾整体量规 8.8×11，顶不超载板上 27.00"),
+        ("TF standard","TF 标准 8.5 排母","8.80 排母＋0.70 未坐实＋2.70 肩＋1.80 板＋2.00 焊；6.5 自由针不重复叠加"),
+        ("TF+socket","TF 旧 5.0 排母","5.30＋9.30 整针连肩＋1.80 板＋2.00 焊＝18.40，取 18.50；不扣插深"),
+        ("external module gauge","外接稳压模块及线／胶","13×17 占位；底 Z9.80、总厚 14.60，顶限 Z24.40"),
+        ("short KF350 terminal","J10 矮型端子","载板上 8.80；另查前向进线的完整量规"),
+        ("J10 wire end","J10 进线双端","端头各 2×3×2 高；范围 Z14.10–16.10"),
+    ): feature(*spec)
+    wire_top=max(p[2] for p in wire)+wire_r
+    heights.append({"label":"喇叭双线外皮峰顶","basis":"合盖路径量规：R10 弧面中心峰＋Ø1.10 半径；不含检修余线",
+                    "height":round(wire_top-pcb_top,3),"top":round(wire_top,3),
+                    "roof":round(bridge_roof,3),"clearance":round(min(wire_roof_gap),3)})
     (root/"renders/assembly-clearance.json").write_text(json.dumps({
         "board_sha256":carrier["board_sha256"],"lid_sha256":sha256((root/"lid.stl").read_bytes()).hexdigest(),
         "body_sha256":sha256((root/"body.stl").read_bytes()).hexdigest(),
         "horn_sha256":sha256((root/"horn.stl").read_bytes()).hexdigest(),"pcb_top":pcb_top,
         "rear_pocket":rear_pocket,
+        "module_heights":heights,
+        "key_sweep":{"skirt_square":cap_size,"xy_allowance_each":cap_xy_tol,"z_allowance_each":cap_z_tol,
+                     "height_range":[cap_h_min,cap_h_max],"released_stem_range":[stem_min,stem_max],
+                     "engagement_range":[engage_min,engage_max],"travel":travel,"swept_xy":cap_xy,
+                     "swept_z":[bottom_z,cap_max_z],"min_lid_side_gap":cap_gap,"closest_cap_xy":cap_point,
+                     "closest_lid_xy":lid_point,"min_raised_hood_side_gap":hood_gap,
+                     "highest_surfaces_below_skirt":levels_below,"bottom_to_carrier":bottom_z-pcb_top,
+                     "accepted_cap_inner_square":16.3,"switch_body_square":15.6,"inner_side_gap":switch_side,
+                     "pressed_crown_above_lip":min_released-travel-cap_z_tol-rim_above_pcb},
+        "smooth_outlines":{"hood_sections":smooth,"key_return_z":32.45,"key_arc_y_error":max(errors)},
+        "lid_profile":{"ordinary_inner":min(v["inner"] for v in ordinary_fields.values()),
+                       "ordinary_outer":max(v["outer"] for v in ordinary_fields.values()),
+                       "flat_fields":ordinary_fields,"raised_section_z":section_z,
+                       "raised_components":len(loops)-1,"connected_bores":1,
+                       "key_corner_ligament":stops[1]-stops[0],"key_ledge_thickness":ledge[1]-ledge[0]},
+        "speaker_bridge":{"extent_y":[y0,y1],"clear_span_x":[left,right],
+                          "min_usable_width":right-left,"min_usable_height":bridge_height,
+                          "lower_datum":common_outer,"roof":bridge_roof,
+                          "pair_side_clearance":side_gap,"pair_overhead_clearance":min(wire_roof_gap),
+                          "pair_above_common_outer":min(p[2] for p in wire)-wire_r-common_outer,
+                          "checked_radial_allowance":wire_pad,"bend_radius":round(min(arc_radii),2),
+                          "installed_lead_arc_length":wire_length,
+                          "bare_arc_max_lift_before_taut":sqrt(wire_length**2-terminal_span**2),
+                          "roof_skin_at_neck":neck_skin_min,
+                          "seal_band_gauge_width":.36,"seal_band_gauge_height":1.49},
         "speaker_tf":{"tf_top":pcb_top+tf_stack,"speaker_bottom":speaker_back,
                       "speaker_top":actual_seat-.5,"seat":actual_seat,"clearance":speaker_tf_gap,
                       "center":[sx,sy],"horn_mount":[voice_x,voice_y,mount_z],
@@ -1084,7 +1360,6 @@ if args.report:
                       "down_facing_cage_gauge":[metal_w,metal_d,metal_drop],
                       "card_sweep_z":[card_z_min,card_z_max],
                       "min_sleeve_wall_sample":min(pod_walls),
-                      "wire_well_roof":relief_cap[1]-relief_cap[0],
                       "wire":wire,"wire_diameter":params["speaker_lead_d"],
                       "overlap":[min(tf_x+tf_dx,sx+15.1)-max(tf_x-tf_dx,sx-15.1),
                                  min(tf_y+tf_dy,sy+10.1)-max(tf_y-tf_dy,sy-10.1)]},

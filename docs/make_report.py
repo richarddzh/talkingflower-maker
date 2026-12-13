@@ -26,7 +26,7 @@ photos = [
 ]
 piece_views = {
     "底壳":[("body-inside","一体的薄壁单槽底壳","四柱托板，H3 可不锁；后槽无分格，供盒体与线头自由排布。"),("body-bottom","翻面看走线与减料","从底面装线，保留顶皮、承重筋和桌面支撑，电池槽不用另做一个盖。"),("body-side","侧看连接处","主筒后弧收成圆角短边，为槽斗向前让位；电源线和软排线不跨外侧。")],
-    "盖板":[("lid-outer","外侧","保留原按键高度；声腔和功放插头的局部盖面见剖面。"),("lid-inner","喇叭承肩与胶槽","喇叭发声面朝上；硬框坐在胶肩上，功放插头有独立装配空间。"),("lid-edge","侧面","外裙下包 7.6 mm，经过 USB 上方仍连续，不带细长吊耳。")],
+    "盖板":[("lid-outer","共面外侧","四个普通模块上方同高，无 TF 小罩；只有喇叭和功放插头共用的隆起。"),("lid-inner","接线腔与胶肩","喇叭出线到功放插头同腔贯通；振膜侧声窗与喇叭硬框密封带不穿线。"),("lid-edge","侧面","保留键沿操作高度，外裙下包 7.6 mm。")],
     "号筒":[("horn-mouth","正对花冠","浅六瓣开口朝听者。"),("horn-profile","侧面看弯道","细颈很短，声道由底部快速展开。"),("horn-throat","根部蝴蝶结","宽圆叶片与号筒一体打印，不侵入声道；Ø15.14 mm 小端进定位圈，只在外圈点胶。")],
 }
 
@@ -104,9 +104,12 @@ files+= [(f"models/{name}.{ext}",f"{label} · {ext.upper()}") for name,label in
 files.append(("firmware/bringup/README.md","ESP-IDF 首件诊断：编译与实物测试"))
 files.append(("kicad/checks/electrical-audit.md","PCB 电路核对与首件检查"))
 files.append(("docs/pcb-report.html","PCB 焊盘网络与位置"))
+files.append(("docs/module-heights.md","模块高度与上盖逐项验收表"))
 files.append(("kicad/assembly/jlc-order.md","嘉立创国内下单材料与方向核对"))
 files.append(("kicad/assembly/flower-jlc-assembly.zip","四角版插件 BOM、工厂 CPL 与版本校验"))
 files.append(("models/jlc-3d.md","嘉立创 3D 打印备料与试装"))
+files.append(("models/print-bom.csv","本版三个打印件：用量、外包与 STL 校验"))
+files.append(("docs/voice-clock/report.html","语音闹钟固件设计与实现"))
 files.extend([("models/renders/battery-section.svg","后槽、双穿线孔和整盒提取尺寸"),
               ("models/pocket.scad","后槽尺寸、圆角及两路走线"),
               ("models/renders/assembly-clearance.json","整机装配量规与净空数据"),
@@ -122,6 +125,16 @@ if board_sha not in (root/"kicad/checks/mechanical.txt").read_text(encoding="utf
 if f'board_sha="{board_sha}";' not in (root/"models/carrier-interface.scad").read_text(encoding="utf-8"):
     raise ValueError("Enclosure interface does not match the reviewed PCB")
 stamps={p:f"{p} {sha256((root/'models'/f'{p}.stl').read_bytes()).hexdigest()[:10]}" for p in ("body","lid","horn")}
+with (root/"models/print-bom.csv").open("w",encoding="utf-8-sig",newline="") as out:
+    writer=csv.writer(out)
+    writer.writerow(["打印件","每台数量","STL","3MF","X mm","Y mm","Z mm","实体 cm³","STL SHA-256"])
+    for p,label in [("body","带电池后槽底壳"),("lid","共面上盖"),("horn","花筒")]:
+        triangles=mesh(p)
+        spans=[max(v[i] for t in triangles for v in t)-min(v[i] for t in triangles for v in t) for i in range(3)]
+        volume=sum(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0])
+                   for a,b,c in triangles)
+        writer.writerow([label,1,p+".stl",p+".3mf",*(f"{v:.2f}" for v in spans),f"{abs(volume)/6000:.2f}",
+                         sha256((root/"models"/(p+".stl")).read_bytes()).hexdigest()])
 for view,parts in (("acoustic",("body","lid","horn")),("key",("body","lid")),("service",("body","lid")),
                    ("skirt",("body","lid")),("stacks",("body","lid")),("lead",("body","lid")),
                    ("speaker-tf",("body","lid")),("battery",("body","lid","horn"))):
@@ -161,6 +174,26 @@ stack_rows="".join(
     f"<tr><th>{label}</th><td>{r['center'][0]:+.2f}, {r['center'][1]:+.2f}</td>"
     f"<td>{r['size'][0]:.2f} × {r['size'][1]:.2f}</td><td>{r['top']-PCB:.2f}</td>"
     f"<td>{r['roof']-PCB:.2f}</td><td>{r['clearance']:.2f}</td></tr>" for label,r in clearances.items())
+features=fit["module_heights"]
+md=["# 模块高度与上盖验收表", "",
+    "输入约束见[整机设计要求](design-requirements.md)及[模块叠高的计算口径](../models/README.md#模块叠高与验收口径)。"
+    "本表记录计算与最终 STL 核验，不是实物测高；所有数值单位为 mm。","",
+    f"桌面 Z0，载板元件面 Z{PCB:.2f}。占高从载板元件面量起，绝对顶 Z＝载板元件面 Z＋占高；"
+    "净空＝该组件整个验收占位内的最低盖内面 Z－绝对顶 Z。共面指可见外表面，按键低台下方或音频隆起内的实际内面按网格另算。","",
+    "| 模块 / 部位 | 组成或依据 | 载板以上占高 | 绝对顶 Z | 最低盖内 Z | 最小净空 |",
+    "|---|---|---:|---:|---:|---:|"]
+for r in features:
+    if abs(r["top"]-PCB-r["height"])>.01 or abs(r["roof"]-r["top"]-r["clearance"])>.01 or r["clearance"]<0:
+        raise ValueError(f"Inconsistent height or interference: {r['label']}")
+    md.append("| {} | {} | {:.2f} | {:.2f} | {:.2f} | {:.2f} |".format(
+        r["label"].replace("|","／"),r["basis"].replace("|","／"),r["height"],r["top"],r["roof"],r["clearance"]))
+md.extend(["", "## 从设计反查成品", "",
+    f"- 普通模块外平面 Z{COMMON_TOP:.2f}，无 TF 专属小罩；[上盖外侧](../models/renders/lid-outer.png)。",
+    f"- 标准 TF 与喇叭净空 {speaker_tf['cases']['standard']['speaker_clearance']:.2f}；旧矮座包络与喇叭净空 {speaker_tf['cases']['legacy']['speaker_clearance']:.2f}；[重叠区剖面](../models/renders/speaker-tf-section.svg)。",
+    "- 喇叭和功放插头上方为连续隆起；[双线贯通剖面](../models/renders/lead-section.svg)与[实际验收数据](../models/renders/assembly-clearance.json)对应。"
+    "实物须复核线尾、连接器配合和胶封，网格不能证明气密或电接触。",
+    "", f"核验上盖 STL SHA-256：`{fit['lid_sha256']}`。"])
+(here/"module-heights.md").write_text("\n".join(md)+"\n",encoding="utf-8")
 for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{height:.2f}","depth":f"{depth:.2f}","saved_depth":f"{107.4-depth:.2f}","body_cm3":f"{body_cm3:.2f}","seat":f"{SEAT:.2f}","mount":f"{MOUNT:.2f}","rim":f"{RIM:.2f}","pcb_bottom":f"{PCB_BOTTOM:.2f}","pcb":f"{PCB:.2f}","cam_status":cam_status,"gallery":"".join(map(photo,photos[1:])),
                   "assembly_notices":(here/"assembly-notices.html").read_text(encoding="utf-8"),
                   "body_sha":fit["body_sha256"],"lid_sha":fit["lid_sha256"],"wall":num(pocket["wall_thickness"]),
@@ -180,7 +213,11 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "clearance_proof":f"花型口与内收槽斗沿前后方向至少相隔 {pocket['compact']['horn_pocket_min_y_gap']:.3f} mm，整盒上提扫掠与花型口至少相隔 {pocket['compact']['horn_pack_sweep_min_y_gap']:.3f} mm。保留 TF 卡完整后拔行程后的最小余量为 {pocket['compact']['tf_service_min_y_gap']:.2f} mm。",
                   "cable_gauges":f"收纳端直式 Type-C 整头量规（宽 × 厚 × 长）{sizes(pocket['usb_go'])} mm；电源线束量规 {sizes(pocket['wire_go'])} mm。断电开盖，抬壳至少 {num(pocket['underside']['bottom_rotation_lift'])} mm 从底部转平回送；这与板端薄插头的插合高度不同。不能据此保证任意直角头或长尾套都能通过。",
                   "speaker_fit":f"以载板顶面 Z{PCB:.2f} 为基准，标准 J4 量规最高焊点 Z{standard_tf_top:.2f}；兼容旧座的更高量规顶 Z{speaker_tf['tf_top']:.2f}。喇叭底 / 顶 Z{speaker_tf['speaker_bottom']:.2f} / Z{speaker_tf['speaker_top']:.2f}，胶肩实网格 Z{speaker_tf['seat']:.2f}。{speaker_relation} 平盖顶 Z{COMMON_TOP:.2f}。",
-                  "amp_fit":f"功放含排母板顶量规 Z{PCB+13:.2f}，白色端子本体预览顶 Z{PCB+16.3:.2f}；盖内最低 Z{amp['roof']:.2f}，距端子估算顶 {amp['roof']-PCB-16.3:.2f} mm。插头及线尾合并量规最高 Z{amp['top']:.2f}，最低净空 {amp['clearance']:.2f} mm。",
+                  "amp_fit":f"功放板体、焊点和板上贴片按各自包络核高（见下表），不是把白座顶当作整块功放板的上表面。插头及线尾合并量规最高 Z{amp['top']:.2f}，接线区盖内最低 Z{amp['roof']:.2f}，净空 {amp['clearance']:.2f} mm。",
+                  "common_top":f"{COMMON_TOP:.2f}",
+                  "feature_rows":"".join(f"<tr><th>{escape(r['label'])}</th><td>{escape(r['basis'])}</td>"
+                      f"<td>{r['height']:.2f}</td><td>{r['top']:.2f}</td><td>{r['roof']:.2f}</td>"
+                      f"<td>{r['clearance']:.2f}</td></tr>" for r in fit["module_heights"]),
                   "terminal_fit":f"电源端子量规顶 Z{terminal['top']:.2f}，占位上方最低盖内面 Z{terminal['roof']:.2f}，净空 {terminal['clearance']:.2f} mm。",
                   "stack_rows":stack_rows,
                   "multiview":"".join(f'<h3>{part}</h3><div class="grid">'+

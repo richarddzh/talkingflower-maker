@@ -6,6 +6,10 @@ argument-hint: "说明仅核对资料、准备报价，还是已有明确授权�
 
 # 嘉立创载板与全装配交付
 
+工厂匹配排母时除针数、节距还要核对塑高；本项目标准选型是 8.5 mm。不要接受只有节距相同的矮款替代料。当前预览、缓存物料和已提交订单不会因本地 BOM 更新而自动换料。
+
+遇非常规配置、换料或已下单版差异，按根目录 `AGENTS.md` 在两份报告首页、BOM 对应行和下单说明显著标注（**加粗并高亮**）：写明旧/新料号、尺寸、配合限制和订单处置，不能把“系统匹配到”当作实物验收。
+
 从 Minibox `order-jlc-minibox` 提取可复用的流程；旧工程的物料、工厂库零角、订单号、数量和报价不适用于本板。
 
 - **资料。** 读 [载板设计技能](../design-route-flower-pcb/SKILL.md)、[采购核对](../../../kicad/assembly/procurement.md)、[电源/USB 选型](../../../kicad/assembly/power-parts.md)。PCB 使用 `kicad/fabrication` 下当前的纯 CAM ZIP；KiCad 配套的装配表是 [bom.csv](../../../kicad/assembly/bom.csv) 和 [positions.csv](../../../kicad/assembly/positions.csv)。不是模型、整仓库或 HTML 包。先比对文件来自同一保存版 PCB，CAM 层名、单一闭合板框、单位和两类钻孔重合。

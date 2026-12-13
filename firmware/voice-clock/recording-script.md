@@ -1,6 +1,8 @@
 # 会说话的花 · 中文录音台本
 
-**给录音的人：**打开[逐条录音单 recordings.csv](recordings.csv)，每行只念 `spoken`，按 `file` 原名交付一条 WAV。`direction` 是表演提示，不念。全套 289 条；下表的整句是拼接试听稿，不用再录一遍。目前只交文字，没有音频，也没有调用语音服务。
+**给录音的人：**打开[逐条录音单 recordings.csv](recordings.csv)，每行只念 `spoken`，按 `file` 原名交付一条 WAV。`direction` 是表演提示，不念。全套 289 条；下表的整句是拼接试听稿，不用再录一遍。本项目已用用户指定的 Minibox 音色 **S_yOMisdm22**、资源 `seed-icl-2.0` 合成这一批，生成物在 `scripts\local\S_yOMisdm22\flower-voice-pack.zip`，不提交私人音色素材到 Git。
+
+**制卡：** 将 ZIP 的 `VOICE` 目录解压到 FAT 卡根目录（不要再套一层文件夹）。重建时用[生成脚本](../../scripts/make-voice-pack.py)；密钥只放在 `DOUBAO_TTS_API_KEY`。脚本以精确的资源、音色、采样率及台词作为缓存键；遇鉴权或网络错误立即停止，不换音色、不自动重发计费请求。Windows 已打开的 PowerShell 若没有继承新变量，可用 `$env:DOUBAO_TTS_API_KEY=[Environment]::GetEnvironmentVariable('DOUBAO_TTS_API_KEY','User')`，不要打印其值。
 
 把自己想成窗台上一朵爱找人聊天的小花。早上像拉开窗帘，晚上像隔着枕头说话；高兴不等于大喊。用自己的声音，不模仿游戏角色或演员，不采样游戏录音。名言组中标明了古典原句出处，花接的话用自己的口气说。
 

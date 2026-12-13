@@ -1,0 +1,502 @@
+#include "clock_media.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <inttypes.h>
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "board.h"
+#include "key_wav.h"
+#include "mic_pcm.h"
+#include "driver/i2s_std.h"
+#include "driver/sdspi_host.h"
+#include "esp_attr.h"
+#include "esp_log.h"
+#include "esp_random.h"
+#include "esp_timer.h"
+#include "esp_vfs_fat.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/event_groups.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "sdmmc_cmd.h"
+
+#define MOUNT "/tf"
+#define TMP MOUNT "/TMP"
+enum {
+    DEBOUNCE_US = 30000, HOLD_US = 650000, LIMIT_US = 10000000,
+    SETTLE_BLOCKS = 40, DMA_BLOCKS = 6, QUEUE_BLOCKS = 128,
+    MAX_BLOCKS = 10 * MIC_RATE / MIC_BLOCK,
+};
+
+static sdmmc_card_t *card;
+static bool spi_owned;
+
+static esp_err_t first_error(esp_err_t first, esp_err_t next)
+{
+    return first == ESP_OK ? next : first;
+}
+
+static esp_err_t deselect(void)
+{
+    esp_err_t err = gpio_set_level(PIN_TF_CS, 1);
+    const gpio_config_t cs = {
+        .pin_bit_mask = 1ULL << PIN_TF_CS, .mode = GPIO_MODE_OUTPUT, .pull_up_en = GPIO_PULLUP_ENABLE,
+    };
+    return first_error(err, gpio_config(&cs));
+}
+
+esp_err_t clock_card_unmount(void)
+{
+    esp_err_t err = ESP_OK;
+    if (card) {
+        // All callers close/sync their files first. The SDSPI driver polls card busy on writes.
+        err = sdmmc_get_status(card);
+        err = first_error(err, esp_vfs_fat_sdcard_unmount(MOUNT, card));
+        card = NULL;
+    }
+    if (spi_owned) {
+        esp_err_t freed = spi_bus_free(SDSPI_DEFAULT_HOST);
+        spi_owned = freed != ESP_OK;
+        err = first_error(err, freed);
+    }
+    return first_error(err, deselect());
+}
+
+esp_err_t clock_card_mount(void)
+{
+    if (card) return ESP_OK;
+    if (spi_owned) return ESP_ERR_INVALID_STATE;
+    const spi_bus_config_t bus = {
+        .mosi_io_num = PIN_TF_MOSI, .miso_io_num = PIN_TF_MISO, .sclk_io_num = PIN_TF_CLK,
+        .quadwp_io_num = -1, .quadhd_io_num = -1, .max_transfer_sz = 4096,
+    };
+    sdmmc_host_t host = SDSPI_HOST_DEFAULT();
+    host.max_freq_khz = 4000;
+    sdspi_device_config_t dev = SDSPI_DEVICE_CONFIG_DEFAULT();
+    dev.host_id = host.slot;
+    dev.gpio_cs = PIN_TF_CS;
+    const esp_vfs_fat_sdmmc_mount_config_t opts = {
+        .format_if_mount_failed = false, .max_files = 5, .disk_status_check_enable = true,
+    };
+    esp_err_t err = deselect();
+    if (err == ESP_OK) err = spi_bus_initialize(dev.host_id, &bus, SPI_DMA_CH_AUTO);
+    if (err != ESP_OK) return err;
+    spi_owned = true;
+    err = gpio_set_pull_mode(PIN_TF_MISO, GPIO_PULLUP_ONLY);
+    if (err == ESP_OK) {
+        sdmmc_card_t *mounted = NULL;
+        vTaskDelay(1);
+        err = esp_vfs_fat_sdspi_mount(MOUNT, &host, &dev, &opts, &mounted);
+        if (err == ESP_OK) card = mounted;
+    }
+    if (err != ESP_OK) clock_card_unmount();
+    return err;
+}
+
+static esp_err_t idle_pins(void)
+{
+    const gpio_config_t outputs = {
+        .pin_bit_mask = (1ULL << PIN_AMP_SD) | (1ULL << PIN_AMP_DIN) | (1ULL << PIN_WS) | (1ULL << PIN_BCLK),
+        .mode = GPIO_MODE_OUTPUT,
+    };
+    const gpio_config_t inputs = {
+        .pin_bit_mask = (1ULL << PIN_MIC_SD) | (1ULL << PIN_AMP_GAIN), .mode = GPIO_MODE_INPUT,
+    };
+    esp_err_t err = gpio_set_level(PIN_AMP_SD, 0);
+    err = first_error(err, gpio_set_level(PIN_AMP_DIN, 0));
+    err = first_error(err, gpio_set_level(PIN_WS, 0));
+    err = first_error(err, gpio_set_level(PIN_BCLK, 0));
+    err = first_error(err, gpio_config(&outputs));
+    return first_error(err, gpio_config(&inputs));
+}
+
+void clock_audio_idle(void)
+{
+    idle_pins();
+    if (!spi_owned) deselect();
+}
+
+typedef struct {
+    i2s_chan_handle_t chan;
+    bool enabled;
+    volatile bool overflow;
+} audio_t;
+
+static bool IRAM_ATTR rx_overflow(i2s_chan_handle_t chan, i2s_event_data_t *event, void *ctx)
+{
+    ((audio_t *)ctx)->overflow = true;
+    return false;
+}
+
+static esp_err_t audio_start(audio_t *bus, bool capture)
+{
+    i2s_chan_config_t chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    chan.dma_desc_num = DMA_BLOCKS;
+    chan.dma_frame_num = MIC_BLOCK;
+    chan.auto_clear = true;
+    const i2s_std_config_t std = {
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(MIC_RATE),
+        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
+        .gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED, .bclk = PIN_BCLK, .ws = PIN_WS,
+            .dout = capture ? I2S_GPIO_UNUSED : PIN_AMP_DIN, .din = capture ? PIN_MIC_SD : I2S_GPIO_UNUSED,
+        },
+    };
+    esp_err_t err = idle_pins();
+    if (err == ESP_OK) err = i2s_new_channel(&chan, capture ? NULL : &bus->chan, capture ? &bus->chan : NULL);
+    if (err == ESP_OK) err = i2s_channel_init_std_mode(bus->chan, &std);
+    if (err == ESP_OK && capture) {
+        const i2s_event_callbacks_t callbacks = {.on_recv_q_ovf = rx_overflow};
+        err = i2s_channel_register_event_callback(bus->chan, &callbacks, bus);
+        if (err == ESP_OK) err = gpio_set_pull_mode(PIN_MIC_SD, GPIO_PULLDOWN_ONLY);
+    }
+    if (err == ESP_OK) {
+        err = i2s_channel_enable(bus->chan);
+        bus->enabled = err == ESP_OK;
+    }
+    return err;
+}
+
+static esp_err_t audio_stop(audio_t *bus)
+{
+    esp_err_t err = gpio_set_level(PIN_AMP_SD, 0);
+    if (bus->enabled) err = first_error(err, i2s_channel_disable(bus->chan));
+    if (bus->chan) err = first_error(err, i2s_del_channel(bus->chan));
+    return first_error(err, idle_pins());
+}
+
+static esp_err_t transfer(audio_t *bus, bool capture, void *slots, size_t length)
+{
+    size_t bytes = 0;
+    esp_err_t err = capture ? i2s_channel_read(bus->chan, slots, length, &bytes, 200)
+                            : i2s_channel_write(bus->chan, slots, length, &bytes, 200);
+    if (err != ESP_OK) return err;
+    return bytes == length && !bus->overflow ? ESP_OK : ESP_ERR_INVALID_RESPONSE;
+}
+
+typedef struct {
+    FILE *file;
+    const uint8_t *buffer;
+    size_t length, pos;
+} source_t;
+
+static bool seek_to(source_t *src, size_t pos)
+{
+    if (pos > src->length || (src->file && fseek(src->file, (long)pos, SEEK_SET) != 0)) return false;
+    src->pos = pos;
+    return true;
+}
+
+static bool get_bytes(source_t *src, void *out, size_t length)
+{
+    if (length > src->length - src->pos) return false;
+    if (src->file) {
+        if (fread(out, 1, length, src->file) != length) return false;
+    } else {
+        memcpy(out, src->buffer + src->pos, length);
+    }
+    src->pos += length;
+    return true;
+}
+
+static uint32_t le32(const uint8_t *p)
+{
+    return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+static esp_err_t wav_data(source_t *src, size_t *data_size)
+{
+    uint8_t h[16];
+    if (!get_bytes(src, h, 12) || memcmp(h, "RIFF", 4) || memcmp(h + 8, "WAVE", 4) ||
+        le32(h + 4) != src->length - 8) return ESP_ERR_INVALID_RESPONSE;
+    bool fmt = false;
+    size_t data_pos = 0;
+    for (unsigned chunks = 0; src->pos < src->length; ++chunks) {
+        if (chunks == 128 || !get_bytes(src, h, 8)) return ESP_ERR_INVALID_RESPONSE;
+        uint32_t size = le32(h + 4);
+        size_t left = src->length - src->pos;
+        if (size > left || (size & 1) > left - size) return ESP_ERR_INVALID_SIZE;
+        size_t next = src->pos + size + (size & 1);
+        if (!memcmp(h, "fmt ", 4)) {
+            const wav_header_t expected = mic_wav_header(0);
+            if (fmt || size < 16 || !get_bytes(src, h, 16) ||
+                memcmp(h, (const uint8_t *)&expected + offsetof(wav_header_t, codec), 16))
+                return ESP_ERR_NOT_SUPPORTED;
+            fmt = true;
+        } else if (!memcmp(h, "data", 4)) {
+            if (!fmt || data_pos || !size || (size & 1)) return ESP_ERR_INVALID_RESPONSE;
+            data_pos = src->pos;
+            *data_size = size;
+        }
+        if (next == src->length) break; // fstat/buffer length already bounded this final chunk.
+        if (next != src->pos && !seek_to(src, next)) return ESP_FAIL;
+    }
+    if (!data_pos) return ESP_ERR_INVALID_RESPONSE;
+    return seek_to(src, data_pos) ? ESP_OK : ESP_FAIL;
+}
+
+static bool key_interrupt(int64_t *down_since)
+{
+    if (gpio_get_level(PIN_KEY)) {
+        *down_since = -1;
+        return false;
+    }
+    int64_t now = esp_timer_get_time();
+    if (*down_since < 0) *down_since = now;
+    return now - *down_since >= DEBOUNCE_US;
+}
+
+static esp_err_t play(source_t *src, bool interruptible)
+{
+    int64_t down_since = -1;
+    if (interruptible) key_interrupt(&down_since);
+    size_t left = 0;
+    esp_err_t err = wav_data(src, &left);
+    if (err != ESP_OK) return err;
+    if (interruptible && key_interrupt(&down_since)) return ESP_ERR_NOT_FINISHED;
+    audio_t bus = {0};
+    err = audio_start(&bus, false);
+    if (err == ESP_OK) {
+        vTaskDelay(1); // Stable silent clocks before enabling the amplifier.
+        err = gpio_set_level(PIN_AMP_SD, 1);
+    }
+    int16_t pcm[MIC_BLOCK];
+    int32_t slots[MIC_BLOCK][2];
+    for (unsigned drain = 0; err == ESP_OK && (left || drain <= DMA_BLOCKS);) {
+        if (interruptible && key_interrupt(&down_since)) { err = ESP_ERR_NOT_FINISHED; break; }
+        size_t n = MIC_BLOCK;
+        if (left) {
+            if (left < sizeof(pcm)) n = left / sizeof(*pcm);
+            if (!get_bytes(src, pcm, n * sizeof(*pcm))) { err = ESP_FAIL; break; }
+            left -= n * sizeof(*pcm);
+            // Same output headroom as the bring-up acoustic check; mic gain lives at capture only.
+            for (size_t i = 0; i < n; ++i) slots[i][0] = slots[i][1] = (int32_t)pcm[i] * 16384;
+        } else {
+            memset(slots, 0, sizeof(slots));
+            ++drain;
+        }
+        err = transfer(&bus, false, slots, n * sizeof(slots[0]));
+    }
+    return first_error(err, audio_stop(&bus));
+}
+
+static esp_err_t from_file(const char *absolute_path, bool playback)
+{
+    if (!absolute_path || strncmp(absolute_path, MOUNT "/", sizeof(MOUNT "/") - 1)) return ESP_ERR_INVALID_ARG;
+    if (!card) return ESP_ERR_INVALID_STATE;
+    FILE *file = fopen(absolute_path, "rb");
+    if (!file) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
+    struct stat st;
+    esp_err_t err = ESP_ERR_INVALID_SIZE;
+    if (!fstat(fileno(file), &st) && st.st_size >= 12 && st.st_size <= LONG_MAX) {
+        source_t src = {.file = file, .length = (size_t)st.st_size};
+        size_t bytes = 0;
+        err = playback ? play(&src, true) : wav_data(&src, &bytes);
+    }
+    return first_error(err, fclose(file) ? ESP_FAIL : ESP_OK);
+}
+
+esp_err_t clock_play_wav(const char *path) { return from_file(path, true); }
+esp_err_t clock_probe_wav(const char *path) { return from_file(path, false); }
+
+esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes)
+{
+    if (!wav) return ESP_ERR_INVALID_ARG;
+    source_t src = {.buffer = wav, .length = bytes};
+    return play(&src, false);
+}
+
+typedef int16_t pcm_block_t[MIC_BLOCK];
+enum { HELD = BIT0, READY = BIT1, DONE = BIT2, CANCEL = BIT3, PREROLL_BLOCKS = 80 };
+typedef struct {
+    QueueHandle_t pcm;
+    EventGroupHandle_t events;
+    int64_t start, up_since;
+    time_t released;
+    bool held;
+    esp_err_t result;
+} take_t;
+
+static bool update_key(take_t *t, int64_t now)
+{
+    if (gpio_get_level(PIN_KEY)) {
+        if (t->up_since < 0) {
+            t->up_since = now;
+            t->released = time(NULL);
+        }
+    } else {
+        t->up_since = -1;
+    }
+    if ((t->up_since < 0 ? now : t->up_since) - t->start >= HOLD_US) t->held = true;
+    return t->up_since >= 0 && now - t->up_since >= DEBOUNCE_US;
+}
+
+static bool audible_block(const int16_t *pcm)
+{
+    int64_t sum = 0, squares = 0;
+    for (unsigned i = 0; i < MIC_BLOCK; ++i) {
+        sum += pcm[i];
+        squares += pcm[i] * pcm[i];
+    }
+    // AC RMS in compensated PCM counts. This rejects quiet/stuck inputs, not arbitrary room noise.
+    const int64_t gate = 64 * MIC_PCM_GAIN;
+    return squares * MIC_BLOCK - sum * sum >= gate * gate * MIC_BLOCK * MIC_BLOCK;
+}
+
+static void capture_task(void *arg)
+{
+    take_t *t = arg;
+    audio_t bus = {0};
+    esp_err_t err = audio_start(&bus, true);
+    int32_t slots[MIC_BLOCK][2];
+    pcm_block_t pcm;
+    mic_pcm_t filter = {0};
+    unsigned blocks = 0, active = 0;
+    bool sound = false, committed = false;
+    for (;;) {
+        int64_t now = esp_timer_get_time();
+        bool was_held = t->held;
+        bool released = update_key(t, now);
+        if (t->held && !was_held) xEventGroupSetBits(t->events, HELD);
+        if (released || now - t->start >= LIMIT_US || blocks == MAX_BLOCKS ||
+            (xEventGroupGetBits(t->events) & CANCEL)) break;
+        if (err != ESP_OK) {
+            // A missing microphone must not turn a short offline clock request into an error.
+            if (t->held) break;
+            vTaskDelay(1);
+            continue;
+        }
+        err = transfer(&bus, true, slots, sizeof(slots));
+        if (err != ESP_OK) continue;
+        for (unsigned i = 0; i < MIC_BLOCK; ++i) pcm[i] = mic_pcm_sample(&filter, slots[i][0]);
+        if (++blocks <= SETTLE_BLOCKS) continue; // Cold/unknown INMP441: 327680 BCLK edges.
+        if (!sound) {
+            active = audible_block(pcm) ? active + 1 : 0;
+            sound = active >= 5;
+        }
+        // Until eligible, retain the onset, not seconds of preceding silence. Leave space for SD stalls.
+        if (!committed && uxQueueMessagesWaiting(t->pcm) >= PREROLL_BLOCKS)
+            xQueueReceive(t->pcm, slots, 0);
+        if (xQueueSend(t->pcm, pcm, 0) != pdTRUE) {
+            err = ESP_ERR_INVALID_RESPONSE; // Never submit a take with missing frames.
+            continue;
+        }
+        if (!committed && t->held && sound && blocks - SETTLE_BLOCKS >= 25) {
+            committed = true;
+            xEventGroupSetBits(t->events, READY);
+        }
+    }
+    err = first_error(err, audio_stop(&bus));
+    if (bus.overflow || err == ESP_ERR_INVALID_RESPONSE) err = ESP_ERR_NOT_FOUND;
+    t->result = !t->held ? ESP_OK : err != ESP_OK ? err : committed ? ESP_OK : ESP_ERR_NOT_FOUND;
+    xEventGroupSetBits(t->events, DONE);
+    vTaskDelete(NULL);
+}
+
+enum { PATH_CAP = sizeof(TMP "/INFFFFFF.WAV") };
+
+static int new_take(char name[PATH_CAP])
+{
+    if (mkdir(TMP, 0700) && errno != EEXIST) return -1;
+    for (unsigned i = 0; i < 12; ++i) {
+        snprintf(name, PATH_CAP, TMP "/IN%06" PRIX32 ".WAV", esp_random() & UINT32_C(0xFFFFFF));
+        int fd = open(name, O_CREAT | O_EXCL | O_WRONLY, 0600);
+        if (fd >= 0 || errno != EEXIST) return fd;
+    }
+    return -1;
+}
+
+static bool write_all(int fd, const void *input, size_t left)
+{
+    const uint8_t *p = input;
+    while (left) {
+        ssize_t n = write(fd, p, left);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return false;
+        left -= n;
+        p += n;
+    }
+    return true;
+}
+
+static esp_err_t save_take(take_t *t, const char *name, int fd)
+{
+    static pcm_block_t batch[8];
+    unsigned used = 0, samples = 0;
+    wav_header_t header = mic_wav_header(0);
+    bool ok = write_all(fd, &header, sizeof(header));
+    while (ok) {
+        bool done = (xEventGroupGetBits(t->events) & DONE) != 0;
+        if (xQueueReceive(t->pcm, batch[used], done ? 0 : pdMS_TO_TICKS(40)) != pdTRUE) {
+            if (done) break;
+            continue;
+        }
+        samples += MIC_BLOCK;
+        if (++used == sizeof(batch) / sizeof(*batch)) {
+            ok = write_all(fd, batch, sizeof(batch));
+            used = 0;
+        }
+    }
+    if (!ok) xEventGroupSetBits(t->events, CANCEL);
+    xEventGroupWaitBits(t->events, DONE, pdFALSE, pdTRUE, portMAX_DELAY);
+    esp_err_t err = ok ? t->result : ESP_FAIL;
+    if (err == ESP_OK) {
+        header = mic_wav_header(samples);
+        if (!write_all(fd, batch, used * sizeof(*batch)) || lseek(fd, 0, SEEK_SET) != 0 ||
+            !write_all(fd, &header, sizeof(header)) || fsync(fd)) err = ESP_FAIL;
+    }
+    if (close(fd)) err = ESP_FAIL;
+    if (err != ESP_OK) ESP_LOGW("clock_media", "Uncommitted take %s; not reused or removed", name);
+    return err;
+}
+
+esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at)
+{
+    if (!path || !capacity || !long_press) return ESP_ERR_INVALID_ARG;
+    path[0] = '\0';
+    *long_press = false;
+    take_t t = {.start = esp_timer_get_time(), .up_since = -1, .released = time(NULL)};
+    if (released_at) *released_at = t.released;
+    // Fast GPIO wake: snapshot the first high, not the end of debounce or a card operation.
+    while (gpio_get_level(PIN_KEY)) {
+        if (update_key(&t, esp_timer_get_time())) {
+            if (released_at) *released_at = t.released;
+            return ESP_OK;
+        }
+        vTaskDelay(1);
+    }
+    t.up_since = -1;
+    t.pcm = xQueueCreate(QUEUE_BLOCKS, sizeof(pcm_block_t));
+    t.events = xEventGroupCreate();
+    esp_err_t err = ESP_OK;
+    if (!t.pcm || !t.events || xTaskCreate(capture_task, "clock_mic", 5120, &t, 6, NULL) != pdPASS) {
+        while (!update_key(&t, esp_timer_get_time()) && !t.held) vTaskDelay(1);
+        if (t.held) err = ESP_ERR_NO_MEM;
+    } else {
+        // Capture/debounce runs independently during slow mount, file creation and sector writes.
+        EventBits_t bits = xEventGroupWaitBits(t.events, HELD | DONE, pdFALSE, pdFALSE, portMAX_DELAY);
+        if (bits & HELD) {
+            err = capacity < PATH_CAP ? ESP_ERR_INVALID_SIZE : clock_card_mount();
+            if (err == ESP_OK)
+                bits = xEventGroupWaitBits(t.events, READY | DONE, pdFALSE, pdFALSE, portMAX_DELAY);
+            if (err == ESP_OK && (bits & READY) && (!(bits & DONE) || t.result == ESP_OK)) {
+                char name[PATH_CAP];
+                int fd = new_take(name);
+                err = fd < 0 ? ESP_FAIL : save_take(&t, name, fd);
+                if (err == ESP_OK) memcpy(path, name, strlen(name) + 1);
+            }
+        }
+        if (err != ESP_OK) xEventGroupSetBits(t.events, CANCEL);
+        xEventGroupWaitBits(t.events, DONE, pdFALSE, pdTRUE, portMAX_DELAY);
+        err = first_error(err, t.result);
+    }
+    *long_press = t.held;
+    if (released_at) *released_at = t.released;
+    if (t.events) vEventGroupDelete(t.events);
+    if (t.pcm) vQueueDelete(t.pcm);
+    return err;
+}

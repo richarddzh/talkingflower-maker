@@ -1,0 +1,155 @@
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include "clock_net_store.h"
+#include "esp_random.h"
+#include "mbedtls/gcm.h"
+#include "mbedtls/platform_util.h"
+#include "nvs.h"
+
+static const char *const slots[] = {"/tf/CFG/NETA.BIN", "/tf/CFG/NETB.BIN"};
+static const char pending[] = "/tf/CFG/NET.NEW";
+typedef struct {
+    uint8_t magic[4], generation[4], nonce[12];
+    uint8_t ciphertext[sizeof(clock_credential_t)], tag[16];
+} envelope_t;
+_Static_assert(sizeof(clock_credential_t) == 100 && sizeof(envelope_t) == 136, "slot v1 layout");
+
+bool clock_credential_valid(const clock_credential_t *c)
+{
+    if (!c->ssid_len || c->ssid_len > sizeof(c->ssid) || memchr(c->ssid, 0, c->ssid_len) ||
+        c->utc_offset_hours != 8) return false;
+    if (c->security == 0) return c->pass_len == 0;
+    if (c->security != 1 || c->pass_len < 8 || c->pass_len > 64) return false;
+    for (unsigned i = 0; i < c->pass_len; ++i) {
+        uint8_t x = c->pass[i];
+        if (x < 32 || x > 126) return false;
+        if (c->pass_len == 64 && !(x >= '0' && x <= '9') &&
+            !(x >= 'a' && x <= 'f') && !(x >= 'A' && x <= 'F')) return false;
+    }
+    return true;
+}
+
+esp_err_t clock_factory_blob(const char *name, void *out, size_t size)
+{
+    nvs_handle_t nvs;
+    size_t n = size;
+    esp_err_t err = nvs_open(CLOCK_FACTORY_NS, NVS_READONLY, &nvs);
+    if (err == ESP_OK) {
+        err = nvs_get_blob(nvs, name, out, &n);
+        nvs_close(nvs);
+    }
+    if (err == ESP_ERR_NVS_NOT_FOUND) return ESP_ERR_NOT_FOUND;
+    if (err == ESP_OK && n != size) return ESP_ERR_INVALID_SIZE;
+    return err;
+}
+
+static esp_err_t open_cipher(mbedtls_gcm_context *g)
+{
+    uint8_t key[32], zero[32] = {0};
+    esp_err_t err = clock_factory_blob("tfkey", key, sizeof(key));
+    if (err == ESP_OK && (!memcmp(key, zero, sizeof(key)) ||
+        mbedtls_gcm_setkey(g, MBEDTLS_CIPHER_ID_AES, key, 256))) err = ESP_FAIL;
+    mbedtls_platform_zeroize(key, sizeof(key));
+    return err;
+}
+
+static esp_err_t read_slot(mbedtls_gcm_context *g, const char *path, clock_credential_t *out, uint32_t *gen)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
+    envelope_t e;
+    size_t n = fread(&e, 1, sizeof(e), f);
+    int extra = fgetc(f);
+    bool io_error = ferror(f);
+    if (fclose(f) != 0 || io_error) return ESP_FAIL;
+    if (n != sizeof(e) || extra != EOF || memcmp(e.magic, "TFN1", 4)) return ESP_ERR_INVALID_CRC;
+    if (mbedtls_gcm_auth_decrypt(g, sizeof(*out), e.nonce, sizeof(e.nonce), (uint8_t *)&e, 8,
+                                 e.tag, sizeof(e.tag), e.ciphertext, (uint8_t *)out)) return ESP_ERR_INVALID_CRC;
+    *gen = (uint32_t)e.generation[0] << 24 | (uint32_t)e.generation[1] << 16 |
+           (uint32_t)e.generation[2] << 8 | e.generation[3];
+    return *gen && clock_credential_valid(out) ? ESP_OK : ESP_ERR_INVALID_CRC;
+}
+
+static esp_err_t newest(mbedtls_gcm_context *g, clock_credential_t *out, uint32_t *gen, int *active,
+                        bool writing)
+{
+    *gen = 0;
+    *active = -1;
+    clock_credential_t tmp;
+    esp_err_t result = ESP_ERR_NOT_FOUND;
+    for (int i = 0; i < 2; ++i) {
+        uint32_t candidate = 0;
+        esp_err_t err = read_slot(g, slots[i], &tmp, &candidate);
+        if (err == ESP_OK && candidate > *gen) {
+            *out = tmp;
+            *gen = candidate;
+            *active = i;
+            result = ESP_OK;
+        } else if (err != ESP_OK && err != ESP_ERR_NOT_FOUND && err != ESP_ERR_INVALID_CRC) {
+            /* Do not overwrite an unreadable slot: it might be the latest backup. */
+            if (writing) { result = err; break; }
+            if (*active == -1) result = err;
+        }
+    }
+    mbedtls_platform_zeroize(&tmp, sizeof(tmp));
+    return result;
+}
+
+esp_err_t clock_store_load(clock_credential_t *out)
+{
+    mbedtls_gcm_context g;
+    mbedtls_gcm_init(&g);
+    esp_err_t err = open_cipher(&g);
+    uint32_t gen;
+    int active;
+    if (err == ESP_OK) err = newest(&g, out, &gen, &active, false);
+    mbedtls_gcm_free(&g);
+    return err;
+}
+
+static esp_err_t verify(mbedtls_gcm_context *g, const char *path, const clock_credential_t *c, uint32_t gen)
+{
+    clock_credential_t tmp;
+    uint32_t actual = 0;
+    esp_err_t err = read_slot(g, path, &tmp, &actual);
+    if (err == ESP_OK && (actual != gen || memcmp(c, &tmp, sizeof(tmp)))) err = ESP_FAIL;
+    mbedtls_platform_zeroize(&tmp, sizeof(tmp));
+    return err;
+}
+
+esp_err_t clock_store_save(const clock_credential_t *c)
+{
+    if (!clock_credential_valid(c)) return ESP_ERR_INVALID_ARG;
+    if (mkdir("/tf/CFG", 0700) && errno != EEXIST) return ESP_FAIL;
+    mbedtls_gcm_context g;
+    mbedtls_gcm_init(&g);
+    esp_err_t err = open_cipher(&g);
+    clock_credential_t tmp;
+    uint32_t gen = 0;
+    int active = -1;
+    if (err != ESP_OK) goto done;
+    err = newest(&g, &tmp, &gen, &active, true);
+    if (err != ESP_OK && err != ESP_ERR_NOT_FOUND) goto done;
+    err = ESP_FAIL;
+    if (gen == UINT32_MAX) goto done;
+    ++gen;
+    envelope_t e = { .magic = {'T','F','N','1'},
+                     .generation = {gen >> 24, gen >> 16, gen >> 8, gen} };
+    esp_fill_random(e.nonce, sizeof(e.nonce)); /* only called with an active STA */
+    if (mbedtls_gcm_crypt_and_tag(&g, MBEDTLS_GCM_ENCRYPT, sizeof(*c), e.nonce, sizeof(e.nonce),
+                                  (uint8_t *)&e, 8, (const uint8_t *)c, e.ciphertext, 16, e.tag)) goto done;
+    FILE *f = fopen(pending, "wb");
+    if (!f) goto done;
+    bool ok = fwrite(&e, 1, sizeof(e), f) == sizeof(e) && !fflush(f) && !fsync(fileno(f));
+    if (fclose(f) || !ok || verify(&g, pending, c, gen) != ESP_OK) goto done;
+    const char *target = slots[active == 0 ? 1 : 0];
+    if (unlink(target) && errno != ENOENT) goto done;
+    if (!rename(pending, target)) err = verify(&g, target, c, gen);
+done:
+    mbedtls_platform_zeroize(&tmp, sizeof(tmp));
+    mbedtls_gcm_free(&g);
+    return err;
+}

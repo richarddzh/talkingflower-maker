@@ -83,9 +83,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT/"scripts/local"/SPEAKER)
     parser.add_argument("--only", metavar="/VOICE/HOUR/H07.WAV", help="Generate one exact manifest path")
+    parser.add_argument("--offline", action="store_true", help="Rebuild from the selected voice cache only; never call TTS")
     args = parser.parse_args()
     key = os.environ.get("DOUBAO_TTS_API_KEY")
-    if not key:
+    if not args.offline and not key:
         parser.error("DOUBAO_TTS_API_KEY is missing from this process environment")
     with (ROOT/"firmware/voice-clock/recordings.csv").open(encoding="utf-8-sig", newline="") as src:
         rows = list(csv.DictReader(src))
@@ -105,6 +106,8 @@ def main():
                                            ensure_ascii=False).encode()).hexdigest()
         cached = cache/(ident+".wav")
         if not cached.exists():
+            if args.offline:
+                raise SystemExit(f"{name}: no verified-voice cache entry; no API call made")
             try:
                 audio = synthesize(client, key, row["spoken"])
             except (OSError, ValueError, RuntimeError) as error:

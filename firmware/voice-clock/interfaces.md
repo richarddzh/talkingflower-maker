@@ -1,6 +1,6 @@
 # 语音闹钟：卡上数据、配网与语音服务
 
-本文是[产品固件设计](README.md)的接口约定，不是已发布的 API 或卡镜像。本阶段不生成收费语音、不上传录音，不把账号或密钥写入仓库。
+本文是[产品固件](README.md)的接口约定。289 条预置音频由制卡电脑调用已授权 TTS 生成；设备不会为日常报时在线合成。用户录音只在有效长按的本轮对话中交给已配置网关，不把账号或密钥写入仓库。
 
 ## TF 卡：离线播放优先
 
@@ -9,6 +9,7 @@
 | 路径示例（卡根） | 数据与使用者 |
 |---|---|
 | `/CFG/NETA.BIN`、`NETB.BIN` | 两槽配置：版本、代数、设备绑定和加密封装；载荷为 SSID 的字节序列、安全类型、口令及首版固定时区设置。验证标签和字段长度后选择代数最高的有效槽；无明文 JSON 口令。 |
+| `/VOICE/HASHES.SUM` | 生成器为每个 WAV 输出 SHA-256 和完整卡路径。彩蛋 F 文件先分配有界 RAM、读全并验证摘要，成功后整段播完；缺索引、损坏、文件太大或内存不足都只播真实时刻。 |
 | `/VOICE/INDEX.JSN` | 素材包版本、采样格式、资源 ID→相对路径、样本数和 SHA-256。制卡时做完整校验；开机轻量校验索引，播放时检查 RIFF、长度、采样率与通道。不为每次唤醒扫描整卡。 |
 | `/VOICE/OPEN/O01.WAV` … `O11.WAV`、`/VOICE/HOUR/H01.WAV` … `H12.WAV`、`/VOICE/TAIL/T0701.WAV` … `T2305.WAV` | 整点可省开头，不省真钟点或尾句。H 取十二小时制，文件内已重复两次；尾句按真实 24 小时选，编号以清单为准，不假定连续。 |
 | `/VOICE/FIX/F10.WAV` … `F16.WAV` | 仅对应真实 10～16 点的整点；单个不可拆段替换 H，不另叠 H。先快一小时（十二进位），紧接改口并说两次真钟点；不进半点、按键或系统池。 |
@@ -38,10 +39,10 @@
 |---|---|
 | ASR · `doubao_asr_client.c` | WSS `wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_nostream`，参考资源 `volc.seedasr.sauc.duration`。用语音服务鉴权及每轮 request ID；先发格式元数据（PCM raw、16 kHz、16 bit、1 声道、zh-CN），再按协议分块发送 WAV 的 PCM 部分，恰好一个结束标记，只采纳本轮最终识别文本。转录为空就不调 Agent/TTS。 |
 | Agent · `doubao_agent_client.c` | `POST https://open.feedcoopapi.com/agent_api/agent/chat/completion`，Bearer 鉴权，`bot_id`、`stream:false`、`messages` 中放用户文本；检查 HTTP 及业务状态后取 `message.content`。这是 Minibox 实际对接的 Agent 服务，**不是**假定任意方舟聊天 endpoint 均兼容。限定文本/回复长度，不让模型直接操纵闹钟配置或文件。 |
-| TTS · `doubao_tts_player.c` | `POST https://openspeech.bytedance.com/api/v3/tts/unidirectional`，参考资源 `seed-icl-2.0`；`X-Api-Key`、`X-Api-Resource-Id`、连接 ID，指定授权音色、文本、PCM、16 kHz。按 API 的消息边界和完成状态逐块解析、解码音频，不把 HTTP 分块边界当音频边界；和离线制卡共享音色/格式参数。C3 首版可先写短临时 WAV、成功后关网再从卡播，降低 Wi-Fi 与功放峰值叠加，代价是多一次写卡和等待。 |
+| TTS · `doubao_tts_player.c` | `POST https://openspeech.bytedance.com/api/v3/tts/unidirectional`，资源 `seed-icl-2.0`、音色 `S_yOMisdm22`；`X-Api-Key`、`X-Api-Resource-Id`、`X-Api-Connect-Id`，文本、PCM、16 kHz。按消息边界和完成状态解码，不把 HTTP 分块边界当音频边界。与离线制卡使用同一固定音色；无权限即报错。C3 把完整的回答写入本轮新 WAV，成功后关网再从卡播，避免 Wi-Fi 与功放峰值叠加。 |
 
 三段依次运行，一次最多一个 TLS 会话；释放前一段内存再启下一段。建议每轮录音 ≤10 s、总联网预算 90 s，STA/ASR/Agent/TTS 分段各有超时并服从总截止时间；过长回答在送 TTS 前限长。校验证书链和主机名；不能因时间不可信就关闭 TLS 校验。区分 STA 不通、时间无效、401/403、配额/429、服务超时、卡写满和播放失败。已发出的有计费副作用请求不盲目自动重发；失败播本地提示，不重放上轮结果。
 
-**密钥边界：** 建议产品经自有 HTTPS 网关调用上述三项服务，三个供应商凭据留服务端，设备只持可吊销的设备凭据；制卡端使用独立、限权的 TTS 凭据。单台开发板直连验证时，使用该板专用的限权测试凭据，分开注入，不放源码、网页、日志或可拔出的 TF 明文。未授权不跑真实 API；不把 Minibox 的账号、token、bot ID 或私有音色搬过来。
+**密钥和音色边界：** 产品经自有 HTTPS 网关调用上述三项服务，供应商凭据只留服务端，设备只持可吊销的网关凭据；制卡端单独使用 TTS 凭据。按照用户明确指定，制卡与网关统一用 Minibox 的 `seed-icl-2.0` / `S_yOMisdm22`，鉴权或音色权限失败即停，不回退到公版音色。不从 Minibox 复制账号、密钥或录音。未授权时不跑真实 API。
 
 **可借鉴、不照搬：** Minibox `voice_chat.c` 的阶段交接、`audio_io.c` 在采集端产出共享 PCM、`wifi_time.c` 的 SNTP 等待/去初始化值得复用。它的 `chime_player.c` 在线生成报时，`wifi_provision.c` 是 SoftAP/HTTP，硬件有 PCF8563 且 S3 有 PSRAM；本板分别改为离线 TF 素材、Web Bluetooth、C3 片内 RTC、按块卡流，不照搬常在线刷新或双 I²S/双核假设。

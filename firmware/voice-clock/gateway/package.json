@@ -1,0 +1,8 @@
+{
+  "name": "flower-dialog-gateway",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": { "start": "node gateway.mjs", "test": "node --test gateway.test.mjs" },
+  "dependencies": { "ws": "8.23.2" }
+}

@@ -1,0 +1,21 @@
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <time.h>
+#include "esp_err.h"
+
+// Single controller/owner. Mount once per transaction, unmount before sleep.
+esp_err_t clock_card_mount(void);
+esp_err_t clock_card_unmount(void);
+void clock_audio_idle(void);
+
+// A debounced key interrupts card playback (ESP_ERR_NOT_FINISHED), never the buffered FIX clip.
+esp_err_t clock_play_wav(const char *absolute_path);
+esp_err_t clock_probe_wav(const char *absolute_path);
+esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes);
+
+// Call immediately on wake/press; if not mounted yet, a long press mounts /tf on demand.
+// The caller owns a returned /tf/TMP/*.WAV and unmounts the card after the transaction.
+// A quiet long press returns ESP_ERR_NOT_FOUND. At the limit the caller waits for release.
+esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at);

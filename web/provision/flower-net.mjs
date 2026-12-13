@@ -1,5 +1,8 @@
+import {beginSecurity1} from "./sec1.mjs";
+
 export const serviceUUID = "a3c4f100-4191-45ab-91ad-3651db2fb640";
-const networkUUID = "a3c4f103-4191-45ab-91ad-3651db2fb640";
+const sessionUUID = "a3c4f104-4191-45ab-91ad-3651db2fb640";
+const networkUUID = "a3c4f105-4191-45ab-91ad-3651db2fb640";
 export const fragmentBytes = 11; // Default ATT MTU (23) minus write overhead (3) and frame header (9).
 
 export function flowerNumber(name) {
@@ -15,19 +18,64 @@ async function gattStep(stage, action) {
     }
 }
 
+async function writeGatt(characteristic, bytes) {
+    if (characteristic.properties?.write !== false && characteristic.writeValueWithResponse) {
+        return characteristic.writeValueWithResponse(bytes);
+    }
+    if (characteristic.properties?.writeWithoutResponse && characteristic.writeValueWithoutResponse) {
+        return characteristic.writeValueWithoutResponse(bytes);
+    }
+    throw new Error("gatt-write");
+}
+
+async function exchange(characteristic, bytes, stage) {
+    await gattStep(`写入${stage}`, () => writeGatt(characteristic, bytes));
+    const response = await gattStep(`读取${stage}`, () => characteristic.readValue());
+    return new Uint8Array(response.buffer, response.byteOffset, response.byteLength);
+}
+
+async function secureEndpoint(session, network) {
+    const setup = await beginSecurity1();
+    const response0 = await exchange(session, setup.command0, "安全会话");
+    const finish = await setup.acceptResponse0(response0);
+    const response1 = await exchange(session, finish.command1, "安全会话");
+    const stream = await finish.acceptResponse1(response1);
+    return {
+        async writeValueWithResponse(bytes) {
+            const encrypted = await stream.update(bytes);
+            try { return await writeGatt(network, encrypted); }
+            finally { encrypted.fill(0); }
+        },
+        async readValue() {
+            const value = await network.readValue();
+            const encrypted = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+            const plain = await stream.update(encrypted);
+            return new DataView(plain.buffer);
+        },
+    };
+}
+
 export async function connect(device) {
-    const server = device.gatt.connected ? device.gatt : await gattStep("建立蓝牙连接", () => device.gatt.connect());
-    const service = await gattStep("查找配网服务", () => server.getPrimaryService(serviceUUID));
-    return gattStep("查找配网特征", () => service.getCharacteristic(networkUUID));
+    for (let attempt = 0; ; ++attempt) {
+        const server = device.gatt.connected ? device.gatt : await gattStep("建立蓝牙连接", () => device.gatt.connect());
+        try {
+            const service = await gattStep("查找配网服务", () => server.getPrimaryService(serviceUUID));
+            const session = await gattStep("查找安全会话特征", () => service.getCharacteristic(sessionUUID));
+            const network = await gattStep("查找配网特征", () => service.getCharacteristic(networkUUID));
+            return await secureEndpoint(session, network);
+        } catch (e) {
+            if (attempt || device.gatt.connected) throw e;
+        }
+    }
 }
 
 export async function connectForSetup(device) {
     try {
         const endpoint = await connect(device);
-        await request(endpoint, 2, 1); // No credentials; this also exercises OS pairing.
+        await request(endpoint, 2, 1); // No credentials; verifies the fresh encrypted session.
         return endpoint;
     } catch (e) {
-        if (device.gatt.connected) device.gatt.disconnect(); // The board has only one connection slot.
+        if (device.gatt.connected) device.gatt.disconnect();
         throw e;
     }
 }

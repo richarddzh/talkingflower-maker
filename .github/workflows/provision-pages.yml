@@ -30,7 +30,7 @@ jobs:
       - name: Stage static setup page only
         run: |
           mkdir site
-          for asset in index.html garden.css setup.mjs flower-net.mjs assembly.png; do
+          for asset in index.html garden.css setup.mjs flower-net.mjs sec1.mjs assembly.png; do
             test -s "web/provision/$asset"
             cp "web/provision/$asset" site/
           done

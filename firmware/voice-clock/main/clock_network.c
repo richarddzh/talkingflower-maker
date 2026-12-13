@@ -19,9 +19,10 @@
 #include "mbedtls/platform_util.h"
 #include "nvs_flash.h"
 #include "protocomm_ble.h"
+#include "protocomm_security1.h"
 
-#if !CONFIG_BT_NIMBLE_ENABLED || CONFIG_ESP_PROTOCOMM_KEEP_BLE_ON_AFTER_BLE_STOP
-#error "Voice Clock requires NimBLE and BLE shutdown on transport stop"
+#if !CONFIG_BT_NIMBLE_ENABLED || !CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1 || CONFIG_ESP_PROTOCOMM_KEEP_BLE_ON_AFTER_BLE_STOP
+#error "Voice Clock requires NimBLE, Security 1 and BLE shutdown on transport stop"
 #endif
 
 #define IP_UP BIT0
@@ -322,18 +323,18 @@ esp_err_t clock_net_provision(unsigned number)
     esp_err_t err = init_core();
     if (err != ESP_OK) return err;
     static protocomm_ble_name_uuid_t endpoints[] = {
-        {"flower-net", 0xf103},
+        {"prov-session", 0xf104}, {"flower-net", 0xf105},
     };
     /* a3c4f100-4191-45ab-91ad-3651db2fb640, Bluetooth little endian */
     protocomm_ble_config_t ble = {
         .service_uuid = {0x40,0xb6,0x2f,0xdb,0x51,0x36,0xad,0x91,0xab,0x45,0x91,0x41,0x00,0xf1,0xc4,0xa3},
-        .nu_lookup = endpoints, .nu_lookup_count = 1,
-        .ble_link_encryption = 1, .ble_sm_sc = 1,
+        .nu_lookup = endpoints, .nu_lookup_count = sizeof(endpoints) / sizeof(endpoints[0]),
     };
     snprintf(ble.device_name, sizeof(ble.device_name), "Flower-%02u", number);
     transaction_t t = {0};
     protocomm_t *pc = NULL;
     if (err == ESP_OK && !(pc = protocomm_new())) err = ESP_ERR_NO_MEM;
+    if (err == ESP_OK) err = protocomm_set_security(pc, "prov-session", &protocomm_security1, NULL);
     if (err == ESP_OK) err = protocomm_add_endpoint(pc, "flower-net", endpoint, &t);
     if (err == ESP_OK) err = protocomm_ble_start(pc, &ble);
     if (err == ESP_OK) {

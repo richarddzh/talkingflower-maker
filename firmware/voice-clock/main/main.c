@@ -154,9 +154,8 @@ static bool setup_clock(void)
             if (err==ESP_OK) {
                 prompt("SAVED");
                 if (try_sync()) return true;
-            } else {
+            } else if (err!=ESP_ERR_NOT_FINISHED) {
                 log_error("provision",err);
-                prompt(err==ESP_ERR_TIMEOUT ? "CANCEL" : "BADPASS");
             }
             continue;
         }

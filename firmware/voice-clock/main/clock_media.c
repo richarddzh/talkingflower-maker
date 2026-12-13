@@ -239,7 +239,7 @@ esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, 
         if (!gpio_get_level(PIN_KEY)) {
             if (down < 0) down = now;
             up = -1;
-            if (now - down >= LIMIT_US + 2000000) return ESP_ERR_TIMEOUT;
+            if (!setup_menu && now - down >= LIMIT_US + 2000000) return ESP_ERR_TIMEOUT;
         } else if (down >= 0) {
             if (up < 0) {
                 up = now;
@@ -251,7 +251,7 @@ esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, 
                 return ESP_OK;
             }
         }
-        if (down < 0 && now - start > 180000000) return ESP_ERR_TIMEOUT;
+        if (!setup_menu && down < 0 && now - start > 180000000) return ESP_ERR_TIMEOUT;
         vTaskDelay(1);
     }
 }

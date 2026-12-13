@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "board.h"
 #include "clock_net_store.h"
 #include "esp_event.h"
 #include "esp_log.h"
@@ -247,10 +248,9 @@ static esp_err_t endpoint(uint32_t session, const uint8_t *in, ssize_t len,
 
 static esp_err_t window(transaction_t *t)
 {
-    int64_t deadline = esp_timer_get_time() + MS_US(180000);
-    int64_t receipt_deadline = 0;
-    esp_err_t last = ESP_ERR_TIMEOUT;
-    while (esp_timer_get_time() < (receipt_deadline ? receipt_deadline : deadline)) {
+    int64_t receipt_deadline = 0, pressed_at = -1;
+    bool key_armed = false;
+    for (;;) {
         int64_t now = esp_timer_get_time();
         bool run, ack;
         clock_credential_t c;
@@ -266,14 +266,22 @@ static esp_err_t window(transaction_t *t)
             t->phase = TESTING_STA;
         }
         portEXIT_CRITICAL(&txn_lock);
-        if (receipt_deadline && (now > receipt_deadline || ack)) {
+        if (receipt_deadline && (now >= receipt_deadline || ack)) {
             if (ack) vTaskDelay(pdMS_TO_TICKS(350));
-            break;
+            return online() ? ESP_OK : ESP_FAIL;
+        }
+        if (!receipt_deadline && !run) {
+            if (gpio_get_level(PIN_KEY)) {
+                if (pressed_at >= 0 && now - pressed_at >= MS_US(650)) return ESP_ERR_NOT_FINISHED;
+                key_armed = true;
+                pressed_at = -1;
+            } else if (key_armed && pressed_at < 0) pressed_at = now;
         }
         if (run) {
+            pressed_at = -1;
+            key_armed = false;
             ESP_LOGI("flower_ble", "Credentials received; testing Wi-Fi");
-            int64_t remaining = (deadline - now) / 1000;
-            last = remaining > 0 ? join(&c, remaining > 20000 ? 20000 : (uint32_t)remaining) : ESP_ERR_TIMEOUT;
+            esp_err_t last = join(&c, 20000);
             uint8_t phase = STA_FAILED;
             if (last == ESP_OK) {
                 portENTER_CRITICAL(&txn_lock);
@@ -292,7 +300,6 @@ static esp_err_t window(transaction_t *t)
         }
         vTaskDelay(pdMS_TO_TICKS(100));
     }
-    return last == ESP_OK && !online() ? ESP_FAIL : last;
 }
 
 esp_err_t clock_net_number(unsigned *number)

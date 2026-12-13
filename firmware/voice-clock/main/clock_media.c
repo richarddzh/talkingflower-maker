@@ -215,11 +215,26 @@ esp_err_t clock_detect_mic(bool *present)
     return err;
 }
 
-esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released)
+esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, bool setup_menu)
 {
     *held = false;
     int64_t start = esp_timer_get_time(), down = already_pressed ? start : -1, up = -1;
+#ifdef FLOWER_USB_MENU_KEYS
+    if (setup_menu) ESP_LOGI("voice_clock", "USB menu ready: n=next h=confirm");
+#endif
     for (;;) {
+#ifdef FLOWER_USB_MENU_KEYS
+        if (setup_menu && down < 0 && gpio_get_level(PIN_KEY)) {
+            char key;
+            ssize_t n = read(STDIN_FILENO, &key, 1);
+            if (n == 1 && (key == 'n' || key == 'h')) {
+                *held = key == 'h';
+                ESP_LOGI("voice_clock", "USB menu key: %c", key);
+                return ESP_OK;
+            }
+            if (n < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) return ESP_FAIL;
+        }
+#endif
         int64_t now = esp_timer_get_time();
         if (!gpio_get_level(PIN_KEY)) {
             if (down < 0) down = now;

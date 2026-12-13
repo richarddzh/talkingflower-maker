@@ -5,6 +5,10 @@ idf_component_register(SRCS "main.c" "clock_schedule.c" "clock_media.c" "clock_n
     PRIV_REQUIRES esp_driver_gpio esp_driver_i2s esp_driver_sdspi esp_driver_spi
                   fatfs sdmmc esp_timer esp_hw_support nvs_flash esp_wifi esp_netif esp_event
                   bt protocomm network lwip esp-tls http_parser mbedtls json esp_rom)
+option(FLOWER_USB_MENU_KEYS "Accept USB key gestures in the setup menu for bench testing" OFF)
+if(FLOWER_USB_MENU_KEYS)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE FLOWER_USB_MENU_KEYS=1)
+endif()
 idf_build_get_property(idf_python PYTHON)
 set(catalog "${CMAKE_CURRENT_BINARY_DIR}/voice_catalog.inc")
 set(voice_manifest "${CMAKE_CURRENT_LIST_DIR}/../../../assets/voice-clock/recordings.csv")

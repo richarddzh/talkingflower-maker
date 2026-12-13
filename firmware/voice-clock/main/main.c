@@ -137,7 +137,7 @@ static bool setup_clock(void)
         if (err==ESP_OK) err=speak_value(step,values[step]);
         if (!setup_playable(err)) return false;
         bool held;
-        err=clock_key_gesture(err==ESP_ERR_NOT_FINISHED,&held,NULL);
+        err=clock_key_gesture(err==ESP_ERR_NOT_FINISHED,&held,NULL,true);
         if (err!=ESP_OK) { log_error("setup key",err); return false; }
         entering=held;
         if (!held) { values[step]=(values[step]+1)%choices[step]; continue; }
@@ -188,7 +188,7 @@ static bool handle_key(void)
     char input[64]="",reply[64]="";
     bool can_talk=saved.mic_present && !saved.offline;
     esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at)
-                           : clock_key_gesture(true,&long_press,&released_at);
+                           : clock_key_gesture(true,&long_press,&released_at,false);
     if (!ensure_card()) return false;
     if (err!=ESP_OK) {
         log_error("record key",err);
@@ -302,7 +302,7 @@ void app_main(void)
         // A recovery key wakes the menu; it is not also a selection or a voice command.
         if (key && !gpio_get_level(PIN_KEY)) {
             bool held;
-            if (clock_key_gesture(true,&held,NULL)!=ESP_OK) {
+            if (clock_key_gesture(true,&held,NULL,false)!=ESP_OK) {
                 saved.waiting_release=true; sleep_until_event(); return;
             }
         }

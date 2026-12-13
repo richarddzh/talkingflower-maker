@@ -1,0 +1,41 @@
+name: Publish Bluetooth setup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/provision/**'
+      - '.github/workflows/provision-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: provision-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Stage static setup page only
+        run: |
+          mkdir site
+          for asset in index.html garden.css setup.mjs flower-net.mjs assembly.png; do
+            test -s "web/provision/$asset"
+            cp "web/provision/$asset" site/
+          done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

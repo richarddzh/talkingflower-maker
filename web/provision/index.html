@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6ef">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>花花 · Wi-Fi 设置</title>
+  <link rel="icon" type="image/png" href="./assembly.png">
+  <link rel="stylesheet" href="./garden.css">
+  <script type="module" src="./setup.mjs"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bluetooth" viewBox="0 0 24 24"><path d="m6 7 12 10-6 5V2l6 5L6 17"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.1 2c-1.2.9-1.7 1.3-1.7 2.5m0 3h.01"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="brand"><img src="./assembly.png" width="42" height="42" alt=""><div><strong>花花</strong><small lang="en">Talking Flower</small></div></div>
+    <span class="edition"><span class="dot"></span> 本地蓝牙设置</span>
+  </header>
+  <main class="spread">
+    <aside class="plate" aria-label="花花整机图">
+      <div class="plate-intro">
+        <p class="overline"><i></i><span lang="en">FIELD NOTES / 01</span></p>
+        <h2>你好，花花。</h2>
+        <p class="subtitle">掌上留声机 · 联网指南</p>
+      </div>
+      <div class="render"><img class="portrait" src="./assembly.png" alt="花花整机 CAD 渲染：金色喇叭口、米色上盖和深绿色底壳。"></div>
+      <div class="caption"><span>图 01 <i></i> 整机 CAD 渲染</span><span lang="en">FIG. 01</span></div>
+    </aside>
+
+    <section class="workspace" aria-label="花花 Wi-Fi 设置">
+      <ol class="steps" aria-label="设置进度">
+        <li aria-current="step"><b aria-hidden="true">1</b>连接花花</li>
+        <li><b aria-hidden="true">2</b>设置 Wi-Fi</li>
+        <li><b aria-hidden="true">3</b>完成</li>
+      </ol>
+      <div class="content">
+        <div id="connect" class="screen">
+          <p class="kicker"><i></i> <span lang="en">01 / CONNECT</span></p>
+          <h1 tabindex="-1">连接你的花花</h1>
+          <p class="lead">插好语音 TF 卡开机。校时失败后，单击选「蓝牙配网」，长按确认。</p>
+          <div class="device-card">
+            <span class="icon-tile"><svg class="icon"><use href="#bluetooth"/></svg></span>
+            <div><strong>听花花念出两位编号</strong><p>例如听到「零七」，就在蓝牙列表里选 <bdi>Flower-07</bdi>。不用填写编号。</p></div>
+          </div>
+          <button type="button" class="primary" id="choose" disabled><span id="choose-text">选择我的花花</span><svg class="icon"><use href="#arrow"/></svg></button>
+          <button type="button" class="secondary" id="pick-another" hidden>选择其他设备</button>
+          <details class="help"><summary><svg class="icon"><use href="#help"/></svg>列表里找不到花花？</summary><p>开机不会自动打开蓝牙。无卡时，花花会播放内置的缺卡提示并停止；请插好语音 TF 卡再重试。有卡且校时成功则无需配网。若配网窗口已结束，请在菜单里重新长按确认「蓝牙配网」。也请检查系统蓝牙及浏览器的附近设备权限。</p></details>
+          <noscript><p>请启用 JavaScript 后刷新，以打开蓝牙设备选择器。</p></noscript>
+        </div>
+        <div id="wifi" class="screen" hidden>
+          <p class="kicker"><i></i> <span lang="en">02 / WI-FI</span></p>
+          <h1 tabindex="-1">设置 Wi-Fi</h1>
+          <p class="lead">输入家里 2.4 GHz 网络的名称和密码。花花会先试连，再保存。</p>
+          <div class="selected"><span class="dot"></span><bdi data-device></bdi><button type="button" id="switch">更换设备</button></div>
+          <form id="network" autocomplete="off" novalidate>
+            <label for="ssid">网络名称 <small>SSID</small></label>
+            <input id="ssid" placeholder="输入路由器的 Wi-Fi 名称" autocomplete="off" spellcheck="false" autocapitalize="none" required aria-describedby="ssid-error">
+            <p class="invalid" id="ssid-error" hidden></p>
+            <div class="password-label"><label for="password">Wi-Fi 密码</label><label class="open"><input type="checkbox" id="open"> 无密码网络</label></div>
+            <div class="password-row"><input id="password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入这个网络的密码" aria-describedby="pass-error"><button type="button" id="reveal" aria-label="显示 Wi-Fi 密码" aria-pressed="false">显示</button></div>
+            <p class="invalid" id="pass-error" hidden></p>
+            <button type="submit" class="primary">让花花连接 Wi-Fi<svg class="icon"><use href="#arrow"/></svg></button>
+          </form>
+          <details class="help"><summary><svg class="icon"><use href="#help"/></svg>支持哪些网络？</summary><p>支持 2.4 GHz WPA2 / WPA3 个人网络或开放网络；不支持企业账号登录、网页认证和仅 5 GHz 的网络。</p></details>
+        </div>
+        <div id="receipt" class="screen" hidden>
+          <p class="kicker"><i></i> <span lang="en" id="receipt-kicker">02 / WI-FI</span></p>
+          <h1 tabindex="-1" id="receipt-title">正在连接 Wi-Fi</h1>
+          <p class="lead" id="receipt-copy"></p>
+          <div class="device-card"><span class="icon-tile" id="receipt-icon"><svg class="icon"><use href="#bluetooth"/></svg></span><div><strong><bdi data-device></bdi></strong><p id="receipt-detail" role="status" aria-live="polite"></p></div></div>
+          <button type="button" class="primary" id="check-receipt" hidden>查询本次结果<svg class="icon"><use href="#arrow"/></svg></button>
+          <button type="button" class="secondary" id="edit" hidden>重新设置 Wi-Fi</button>
+          <button type="button" class="secondary" id="restart" hidden>设置另一朵花花</button>
+        </div>
+        <p class="notice" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+    </section>
+  </main>
+  <footer><span><svg class="icon"><use href="#lock"/></svg>Wi-Fi 信息只通过蓝牙传给你选择的花花，本页不保存。</span><span class="folio" lang="en">TALKING FLOWER <i></i> SETUP GUIDE</span></footer>
+</body>
+</html>

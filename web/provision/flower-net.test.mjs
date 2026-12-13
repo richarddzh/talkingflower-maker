@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {flowerNumber, networkPayload, request} from "./flower-net.mjs";
+import {flowerNumber, fragmentBytes, networkPayload, request} from "./flower-net.mjs";
 
 test("the spoken number is exactly two decimal digits, including its leading zero", () => {
     for (const number of ["00", "07", "42", "99"]) assert.equal(flowerNumber(`Flower-${number}`), number);
@@ -22,20 +22,20 @@ test("count SSID bytes without trimming; an explicitly open network carries no p
 test("fragment offsets and queries preserve one little-endian txid and reject misrouted receipts", async () => {
     const id = 0x12345678, header = [0x78, 0x56, 0x34, 0x12];
     const payload = networkPayload("home", "p".repeat(30), false);
-    const replies = [[1, ...header], [2, ...header], [5, ...header], [5, ...header], [5, 0, 0, 0, 0], [5]];
+    const replies = [[1, ...header], [1, ...header], [1, ...header], [2, ...header],
+        [5, ...header], [5, ...header], [5, 0, 0, 0, 0], [5]];
     const writes = [], ep = {
         async writeValueWithResponse(f) { writes.push([...f]); },
         async readValue() { return new DataView(Uint8Array.from(replies.shift()).buffer); },
     };
-    assert.equal(await request(ep, 1, id, payload, 0), 1);
-    assert.equal(await request(ep, 1, id, payload, 32), 2);
+    for (let offset = 0; offset < payload.length; offset += fragmentBytes)
+        assert.equal(await request(ep, 1, id, payload, offset), offset + fragmentBytes < payload.length ? 1 : 2);
     assert.equal(await request(ep, 2, id), 5);
     assert.equal(await request(ep, 3, id), 5);
-    assert.deepEqual(writes, [
-        [1, ...header, 37, 0, 0, 0, ...payload.slice(0, 32)],
-        [1, ...header, 37, 0, 32, 0, ...payload.slice(32)],
-        [2, ...header], [3, ...header],
-    ]);
+    assert.ok(writes.every(w => w.length <= 20), "fits an unnegotiated 23-byte ATT MTU");
+    assert.deepEqual(writes.slice(0, -2).map(w => w[7]), [0,11,22,33]);
+    assert.deepEqual(writes.slice(0, -2).flatMap(w => w.slice(9)), [...payload]);
+    assert.deepEqual(writes.slice(-2), [[2, ...header], [3, ...header]]);
     await assert.rejects(request(ep, 2, id), /receipt/);
     await assert.rejects(request(ep, 2, id), /receipt/);
 });

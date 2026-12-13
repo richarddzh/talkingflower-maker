@@ -1,4 +1,4 @@
-import {connect, flowerNumber, networkPayload, request, serviceUUID} from "./flower-net.mjs";
+import {connect, flowerNumber, fragmentBytes, networkPayload, request, serviceUUID} from "./flower-net.mjs";
 
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -69,6 +69,7 @@ function release() {
 }
 
 function connectFailure(e) {
+    if (e.message === "receipt") return "选到了花花，但没有读到配网回执。请确认系统已允许蓝牙配对，再重新连接。";
     if (e.name === "NotFoundError") return "没有找到配网服务。请确认选中了花花，并重新开启它的配网模式。";
     if (e.name === "SecurityError" || e.name === "NotAllowedError") return "蓝牙连接未获允许。请检查浏览器与系统的蓝牙权限；如有配对提示，请允许后重试。";
     return "没能连接花花。请确认它在身边、蓝牙已打开，且仍处于配网模式，然后重试。";
@@ -98,6 +99,8 @@ async function choose(newDevice = false) {
         $("choose-text").textContent = "正在连接花花…";
         status("正在连接。如果系统要求配对，请允许。");
         endpoint = await connect(device);
+        // Service discovery can succeed even when protected GATT reads/writes cannot.
+        await request(endpoint, 2, 1);
         wifiScreen();
     } catch (e) {
         if (choosing && (e.name === "NotFoundError" || e.name === "AbortError")) {
@@ -145,6 +148,7 @@ async function run(payload) {
     busy = true;
     clearPassword();
     receipt("work", query ? "正在查询刚才的设置…" : "正在连接花花…");
+    let submitted = query;
     try {
         if (!endpoint || !device.gatt.connected) endpoint = await connect(device);
         let phase;
@@ -152,10 +156,11 @@ async function run(payload) {
             let id;
             do { id = crypto.getRandomValues(new Uint32Array(1))[0]; } while (!id);
             transaction = id; // Only the transaction number is needed to recover a lost receipt.
-            for (let offset = 0; offset < payload.length; offset += 32) {
+            for (let offset = 0; offset < payload.length; offset += fragmentBytes) {
+                if (offset + fragmentBytes >= payload.length) submitted = true;
                 phase = await request(endpoint, 1, id, payload, offset);
                 if (phase >= 6) break;
-                if (phase !== (offset + 32 < payload.length ? 1 : 2)) throw new Error("receipt");
+                if (phase !== (offset + fragmentBytes < payload.length ? 1 : 2)) throw new Error("receipt");
             }
             payload.fill(0);
         } else phase = await request(endpoint, 2, transaction);
@@ -179,8 +184,13 @@ async function run(payload) {
         }
     } catch (e) {
         endpoint = undefined;
-        if (transaction) {
-            receipt("unknown", "没有收到有效的最终回执。请确认花花仍处于配网模式，再查询结果。");
+        if (transaction && submitted) {
+            const reason = e.message === "receipt" ? "蓝牙返回的状态与本次提交不符" :
+                e.name === "NetworkError" ? "蓝牙读写中断" : "未读到本次状态";
+            receipt("unknown", `${reason}。先听花花是否已说“网络设置收好啦”；仍在配网时可查询，不需重发密码。`);
+        } else if (transaction) {
+            transaction = undefined;
+            receipt("fail", "蓝牙传输在设置送齐前中断，设备还未开始试连。请重新连接后提交。");
         } else {
             wifiScreen();
             status(connectFailure(e));

@@ -1,5 +1,6 @@
 export const serviceUUID = "a3c4f100-4191-45ab-91ad-3651db2fb640";
 const networkUUID = "a3c4f103-4191-45ab-91ad-3651db2fb640";
+export const fragmentBytes = 11; // Default ATT MTU (23) minus write overhead (3) and frame header (9).
 
 export function flowerNumber(name) {
     return typeof name === "string" && name.length === 9 ? /^Flower-([0-9]{2})$/.exec(name)?.[1] : undefined;
@@ -23,7 +24,7 @@ export function networkPayload(name, password, open) {
 }
 
 export async function request(endpoint, op, id, payload, offset = 0) {
-    const chunk = payload?.subarray(offset, offset + 32);
+    const chunk = payload?.subarray(offset, offset + fragmentBytes);
     const frame = new Uint8Array(chunk ? 9 + chunk.length : 5);
     const v = new DataView(frame.buffer);
     frame[0] = op;

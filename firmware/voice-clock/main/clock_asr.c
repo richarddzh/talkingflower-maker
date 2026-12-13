@@ -6,6 +6,7 @@
 #include <strings.h>
 #include <unistd.h>
 #include "esp_random.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -197,6 +198,12 @@ static esp_err_t gunzip_json(const uint8_t *p, size_t n, char **json, size_t *si
 
 static esp_err_t asr_result(uint8_t *buf, size_t n, bool sent_last, char **out)
 {
+    if (n >= 12 && buf[0] == 0x11 && buf[1] >> 4 == 15) {
+        size_t off = 4 + ((buf[1] & 1) ? 4 : 0);
+        if (off + 8 <= n && be32(buf+off+4) == n-off-8)
+            ESP_LOGW("clock_asr","Provider error code=%lu",(unsigned long)be32(buf+off));
+        return ESP_ERR_INVALID_RESPONSE;
+    }
     if (n < 8 || buf[0] >> 4 != 1 || (buf[1] >> 4) != 9 || (buf[1] & 15) > 3 ||
         buf[2] >> 4 != 1 || (buf[2] & 15) > 1) return ESP_ERR_INVALID_RESPONSE;
     unsigned flags = buf[1] & 3;
@@ -273,10 +280,10 @@ static esp_err_t ws_receive(cloud_link_t *link, uint8_t first, uint8_t *buf, boo
 esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, char **out)
 {
     cloud_link_t link = {.until = until};
-    uint8_t *buf = malloc(ASR_MESSAGE_MAX + 1);
-    if (!buf) return ESP_ERR_NO_MEM;
+    uint8_t *buf = NULL;
     esp_err_t err = cloud_open(&link, CLOUD_SPEECH_HOST);
     if (err == ESP_OK) err = handshake(&link, key);
+    if (err == ESP_OK && !(buf = malloc(ASR_MESSAGE_MAX + 1))) err = ESP_ERR_NO_MEM;
     if (err == ESP_OK) {
         memcpy(buf + 8, meta, sizeof(meta) - 1);
         err = asr_send(&link, buf, 0x10, 0x10, sizeof(meta) - 1);
@@ -306,7 +313,6 @@ esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, ch
         ws_send(&link, 8, close_code, sizeof(close_code));
     }
     cloud_close(&link);
-    mbedtls_platform_zeroize(buf, ASR_MESSAGE_MAX + 1);
-    free(buf);
+    if (buf) { mbedtls_platform_zeroize(buf, ASR_MESSAGE_MAX + 1); free(buf); }
     return err;
 }

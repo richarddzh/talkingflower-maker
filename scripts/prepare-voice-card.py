@@ -10,12 +10,18 @@ import stat
 import uuid
 from zipfile import BadZipFile, ZipFile
 
-from check_recordings import INDEX, ROOT, SPEAKER, SUMS, check, digest, load_catalog, verify_pack
+from check_recordings import BOOK, INDEX, LINES, ROOT, SPEAKER, SUMS, check, load_catalog, verify_pack
 
 
-V1_METADATA = {
-    INDEX: "20d25f345e54320cd580ddb68ff73aae8a919a899810b586da34016466e86cce",
-    SUMS: "66bc4ecf24e38d2ab5702e587a033096339e5628d4bdf37a4522c4d1f00326e0",
+# Exact prior factory files, including both platform line endings shipped by the v1 SUM writer.
+STOCK_METADATA = {
+    INDEX: {"20d25f345e54320cd580ddb68ff73aae8a919a899810b586da34016466e86cce",
+            "19a82ab07513454d9a14f957e0a92bdd116e67c85e820bc2049c0e70e90ea59c"},
+    SUMS: {"66bc4ecf24e38d2ab5702e587a033096339e5628d4bdf37a4522c4d1f00326e0",
+           "ae473c2568b5b063dbdab94daee85a3533feac6c65417cc734ef8eb632355d69",
+           "b90a1acb3aa327ad6ac68382482cf28203010e7f07da09099500da7ee2ea28bd"},
+    LINES: {"90b2008f26feed55bb0cfcc20acccd435e64e10fb96e894673101132723c4fd1"},
+    BOOK: {"b73345638dfd8dec8261c5b22992363698dfaf617870a67eea6428444a27e8e6"},
 }
 
 
@@ -69,8 +75,7 @@ def copy_pack(z, root, hashes):
         if old == hashes[name]:
             continue
         if old is not None:
-            check(name in V1_METADATA and path.stat().st_size <= 65536 and
-                  digest(path.read_bytes().replace(b"\r\n", b"\n")) == V1_METADATA[name],
+            check(old in STOCK_METADATA.get(name, ()),
                   f"would overwrite a non-stock file: {path}; nothing copied")
         pending[name] = old
     # All collisions have been checked. Publish INDEX last; an incomplete copy can be resumed.

@@ -13,4 +13,5 @@ typedef struct {
 time_t clock_next_slot(time_t now);
 bool clock_slot_due(time_t now, time_t slot, time_t last);
 esp_err_t clock_check_voice_pack(void);
+esp_err_t clock_speak_minute(int hour, int minute);
 esp_err_t clock_announce(time_t at, bool clicked, bool overlaps_slot, voice_history_t *history);

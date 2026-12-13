@@ -170,12 +170,8 @@ static bool setup_clock(void)
         }
         saved.pending=clock_next_slot(tv.tv_sec);
         saved.time_valid=true;
-        char path[32];
         prompt("TIMEDONE");
-        snprintf(path,sizeof(path),"/tf/VOICE/TIME/H%02d.WAV",hour);
-        log_error("selected hour",clock_play_wav(path));
-        snprintf(path,sizeof(path),"/tf/VOICE/TIME/M%02d.WAV",minute);
-        log_error("selected minute",clock_play_wav(path));
+        log_error("selected time",clock_speak_minute(hour,minute));
         return true;
     }
 }

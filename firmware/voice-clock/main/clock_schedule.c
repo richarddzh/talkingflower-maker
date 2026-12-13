@@ -149,6 +149,20 @@ static void *load_fix(const char *path, size_t *bytes)
     *bytes=n; return buf;
 }
 
+esp_err_t clock_speak_minute(int hour, int minute)
+{
+    char h[32], m[32];
+    numbered_path(h,sizeof(h),"/tf/VOICE/TIME/H%02d.WAV",(hour+11)%12+1);
+    numbered_path(m,sizeof(m),"/tf/VOICE/TIME/M%02d.WAV",minute);
+    const char *parts[]={hour>=18 ? "/tf/VOICE/SYS/EVE.WAV" : hour>=12 ? "/tf/VOICE/SYS/PM.WAV" : NULL,h,m};
+    for (unsigned i=0;i<3;i++) if (parts[i] && !available(parts[i])) return ESP_ERR_NOT_FOUND;
+    for (unsigned i=0;i<3;i++) if (parts[i]) {
+        esp_err_t err=clock_play_wav(parts[i]);
+        if (err!=ESP_OK) return err;
+    }
+    return ESP_OK;
+}
+
 esp_err_t clock_announce(time_t at, bool clicked, bool overlaps_slot, voice_history_t *h)
 {
     struct tm t;
@@ -156,16 +170,11 @@ esp_err_t clock_announce(time_t at, bool clicked, bool overlaps_slot, voice_hist
     int hour=t.tm_hour;
     if (!clicked && (hour<7 || hour>23 || (t.tm_min!=0 && (t.tm_min!=30 || hour==23)))) return ESP_ERR_INVALID_ARG;
     if (!clicked && t.tm_min==30) return chat(h);
-    const char *sequence[6]; int n=0;
-    char a[40],b[40],c[40],fix[40];
+    const char *sequence[3]; int n=0;
+    char a[40],fix[40];
     const clip_t *op=NULL,*tail=NULL;
     void *held=NULL; size_t held_size=0; int core=-1;
-    if (clicked) {
-        numbered_path(a,sizeof(a),"/tf/VOICE/TIME/H%02d.WAV",hour);
-        numbered_path(b,sizeof(b),"/tf/VOICE/TIME/M%02d.WAV",t.tm_min);
-        numbered_path(c,sizeof(c),"/tf/VOICE/TIME/S%02d.WAV",t.tm_sec);
-        sequence[n++]="/tf/VOICE/TIME/INTRO.WAV"; sequence[n++]=a; sequence[n++]=b; sequence[n++]=c;
-    } else {
+    if (!clicked) {
         if (esp_random()%3) op=pick(OPEN,hour,0,0,h->last_open,0);
         if (op && available(op->path)) sequence[n++]=op->path;
         else op=NULL;
@@ -190,6 +199,7 @@ esp_err_t clock_announce(time_t at, bool clicked, bool overlaps_slot, voice_hist
     }
     esp_err_t err=ESP_OK;
     for (int i=0;i<n;++i) if (!available(sequence[i])) err=ESP_ERR_NOT_FOUND;
+    if (err==ESP_OK && clicked) err=clock_speak_minute(hour,t.tm_min);
     for (int i=0;err==ESP_OK && i<n;++i) {
         if (i==core) h->last_fix=held!=NULL;
         err=i==core && held ? clock_play_wav_buffer(held,held_size) : clock_play_wav(sequence[i]);

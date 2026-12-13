@@ -11,9 +11,9 @@ import uuid
 import wave
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from check_recordings import (BOOK, INDEX, LINES, META, NEW_PATHS, RATE, RESOURCE, ROOT, SHEET,
+from check_recordings import (BOOK, EVENING, INDEX, LINES, META, RATE, RESOURCE, ROOT, SHEET,
                               SPEAKER, SUMS, card_guide, digest, frames, hash_list, load_catalog,
-                              verify_pack, verify_v1)
+                              verify_pack, verify_original_audio)
 
 URL = "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
 
@@ -82,7 +82,7 @@ def main():
     parser.add_argument("--only", metavar="/VOICE/HOUR/H07.WAV", help="Generate one exact manifest path")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--offline", action="store_true", help="Use the local cache only (default)")
-    mode.add_argument("--synthesize-new", action="store_true", help="Allow paid synthesis of missing v2 prompts only")
+    mode.add_argument("--synthesize-new", action="store_true", help="Allow one paid EVE request only if not cached")
     args = parser.parse_args()
     rows = load_catalog()
     cache = args.out/".cache"
@@ -90,11 +90,11 @@ def main():
                          ensure_ascii=False).encode())+".wav") for row in rows}
     old = {}
     for path, cached in cached_paths.items():
-        if path not in NEW_PATHS:
+        if path != EVENING:
             if not cached.is_file():
                 parser.error(f"{path}: missing original cache entry; no API call made")
             old[path[1:]] = digest(cached.read_bytes())
-    verify_v1(old)
+    verify_original_audio(old)
     if args.only:
         rows = [r for r in rows if r["file"] == args.only]
         if len(rows) != 1:
@@ -106,7 +106,7 @@ def main():
         name = row["file"]
         cached = cached_paths[name]
         if not cached.exists():
-            if not args.synthesize_new or name not in NEW_PATHS:
+            if not args.synthesize_new or name != EVENING:
                 raise SystemExit(f"{name}: no verified-voice cache entry; no API call made")
             if client is None:
                 key = api_key()

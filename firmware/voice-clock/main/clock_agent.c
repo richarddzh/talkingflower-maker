@@ -3,42 +3,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "mbedtls/platform_util.h"
 
 enum { MAX_AGENT_JSON = 16384 };
-typedef struct {
-    char *bytes;
-    size_t size, cap;
-} agent_json_t;
-
 static esp_err_t append_json(void *ctx, const char *chunk, size_t n)
 {
-    agent_json_t *j = ctx;
-    size_t need = j->size + n + 1;
-    if (need > MAX_AGENT_JSON + 1) return ESP_ERR_INVALID_SIZE;
-    if (need > j->cap) {
-        size_t cap = j->cap ? j->cap * 2 : 2048;
-        if (cap < need) cap = need;
-        if (cap > MAX_AGENT_JSON + 1) cap = MAX_AGENT_JSON + 1;
-        char *p = malloc(cap);
-        if (!p) return ESP_ERR_NO_MEM;
-        if (j->bytes) {
-            memcpy(p, j->bytes, j->size);
-            mbedtls_platform_zeroize(j->bytes, j->size);
-            free(j->bytes);
-        }
-        j->bytes = p;
-        j->cap = cap;
-    }
-    memcpy(j->bytes + j->size, chunk, n);
-    j->size += n;
-    j->bytes[j->size] = 0;
-    return ESP_OK;
+    return write(*(int *)ctx,chunk,n)==(ssize_t)n ? ESP_OK : ESP_FAIL;
 }
 
-static esp_err_t take_answer(agent_json_t *j, char **out)
+static esp_err_t take_answer(const char *bytes, size_t size, char **out)
 {
-    cJSON *root = j->bytes ? cloud_object(j->bytes, j->size) : NULL;
+    cJSON *root = cloud_object(bytes, size);
     if (!root) return ESP_ERR_INVALID_RESPONSE;
     cJSON *code = cJSON_GetObjectItemCaseSensitive(root, "code");
     cJSON *error = cJSON_GetObjectItemCaseSensitive(root, "error");
@@ -62,7 +38,8 @@ static esp_err_t take_answer(agent_json_t *j, char **out)
     return err;
 }
 
-esp_err_t clock_cloud_agent(const char *key, const char *bot_id, const char *text, int64_t until, char **out)
+esp_err_t clock_cloud_agent(const char *key, const char *bot_id, const char *text, int scratch_fd,
+                            int64_t until, char **out)
 {
     char headers[352];
     char *prompt = cloud_json_quote(text), *bot = cloud_json_quote(bot_id), *body = NULL;
@@ -74,13 +51,21 @@ esp_err_t clock_cloud_agent(const char *key, const char *bot_id, const char *tex
     cloud_free_text(bot);
     if (!body) return ESP_ERR_NO_MEM;
     int n = snprintf(headers, sizeof(headers), "Authorization: Bearer %s\r\nServiceName: ask_echo\r\n", key);
-    agent_json_t j = {0};
     esp_err_t err = n > 0 && n < sizeof(headers) ?
         cloud_post(CLOUD_AGENT_HOST, "/agent_api/agent/chat/completion", headers, body,
-                   until, MAX_AGENT_JSON, append_json, &j) : ESP_ERR_INVALID_SIZE;
+                   until, MAX_AGENT_JSON, append_json, &scratch_fd) : ESP_ERR_INVALID_SIZE;
     mbedtls_platform_zeroize(headers, sizeof(headers));
     cloud_free_text(body);
-    if (err == ESP_OK) err = take_answer(&j, out);
-    if (j.bytes) { mbedtls_platform_zeroize(j.bytes, j.size); free(j.bytes); }
+    if (err != ESP_OK) return err;
+    // The TLS connection is closed. Allocate once for the exact body size, then free before TTS.
+    off_t size=lseek(scratch_fd,0,SEEK_CUR);
+    if (size<0 || lseek(scratch_fd,0,SEEK_SET)!=0) return ESP_FAIL;
+    if (!size || size>MAX_AGENT_JSON) return ESP_ERR_INVALID_SIZE;
+    char *bytes=malloc((size_t)size+1);
+    if (!bytes) return ESP_ERR_NO_MEM;
+    bytes[size]=0;
+    err=read(scratch_fd,bytes,size)==size ? take_answer(bytes,size,out) : ESP_FAIL;
+    mbedtls_platform_zeroize(bytes,size);
+    free(bytes);
     return err;
 }

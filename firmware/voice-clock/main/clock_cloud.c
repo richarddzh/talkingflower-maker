@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "esp_crt_bundle.h"
+#include "esp_log.h"
 #include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -41,6 +42,7 @@ void cloud_uuid(char id[37])
 
 esp_err_t cloud_status(int status)
 {
+    if (status != 200) ESP_LOGW("clock_cloud","HTTP status=%d",status);
     switch (status) {
     case 200: return ESP_OK;
     case 401: case 403: return ESP_ERR_NOT_ALLOWED;

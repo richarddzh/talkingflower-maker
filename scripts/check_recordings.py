@@ -21,15 +21,16 @@ SPEAKER = "S_yOMisdm22"
 RATE = 16000
 META = {"version": 2, "rate": RATE, "channels": 1, "bits": 16, "resource": RESOURCE,
         "speaker": SPEAKER, "lines": "/" + LINES, "guide": "/" + BOOK}
-NEW_SYS = {
+SETUP_SYS = {
     "MENU": "setup_menu", "BTMODE": "setup_bluetooth", "BTID": "bluetooth_id", "MANUAL": "setup_manual",
     "PERIOD": "choose_period", "AM": "period_am", "PM": "period_pm", "SETHOUR": "choose_hour",
     "TENS": "choose_minute_tens", "ONES": "choose_minute_ones", "TIMEDONE": "manual_time_set",
-    "NOMIC": "mic_absent", "CHATDIS": "chat_disabled", **{f"D{n}": f"digit_{n}" for n in range(10)},
+    "NOMIC": "mic_absent", "CHATDIS": "chat_disabled", "EVE": "period_evening",
+    **{f"D{n}": f"digit_{n}" for n in range(10)},
 }
-NEW_PATHS = {f"/VOICE/SYS/{stem}.WAV" for stem in NEW_SYS}
-# Fingerprint of the sorted path/digest pairs from the original fixed-voice v1 pack.
-V1_AUDIO = "2d9855dd602c8351750cb006cb3057e778962f9d60a3c8816c021db85e72a2a5"
+EVENING = "/VOICE/SYS/EVE.WAV"
+# Sorted digest/path lines from the shipped 312-WAV v2 ZIP, before the EVE addition.
+BASE_AUDIO = "611b9f0be01613e3ef5cdcd5f99fc8e06ab801e77d671db16ec9c304f6ecd0dd"
 CHAT = dict(tongue="TW", joke="JK", quote="QT", science="SC", comfort="CM", snack="SN")
 SCHEDULED = range(7, 24)
 DIGITS = "零一二三四五六七八九"
@@ -83,7 +84,8 @@ def load_catalog():
             check(folder == "SYS" and spec not in events, path)
             events.add(spec)
         elif event.startswith("click_"):
-            check(folder == "TIME" and spec == "click", path)
+            active = stem.startswith("M") or (stem.startswith("H") and 1 <= int(stem[1:]) <= 12)
+            check(folder == "TIME" and spec == ("click;manual" if active else "legacy"), path)
             kind = {"INTRO": "intro", "H": "hour", "M": "minute", "S": "second"}
             check(event == "click_" + kind[stem if stem == "INTRO" else stem[0]], path)
         else:
@@ -114,8 +116,9 @@ def load_catalog():
     check(time == {p: t for p, t in clips.items() if "/TIME/" in p}, "incorrect click vocabulary")
     check(set(CHAT) <= {r["event"] for r in rows}, "missing chat category")
     system = {Path(r["file"]).stem: r["eligible"] for r in rows if r["event"] == "system"}
-    check(len(rows) == 312 and len(system) == 38, "expected 312 clips including 38 system prompts")
-    check(all(system.get(s) == e for s, e in NEW_SYS.items()), "missing or mislabelled v2 prompt")
+    check(len(rows) == 313 and len(system) == 39, "expected 313 clips including 39 system prompts")
+    check(all(system.get(s) == e for s, e in SETUP_SYS.items()), "missing or mislabelled v2 prompt")
+    check(clips[EVENING] == "晚上", "incorrect evening prefix")
     check({"PAIR", "SAVED", "SYNCOK"} <= system.keys(), "missing Bluetooth prompts")
     check(clips["/VOICE/SYS/BTID.WAV"] == "我的蓝牙编号是", "incorrect Bluetooth ID prefix")
     for n, digit in enumerate(DIGITS):
@@ -143,6 +146,14 @@ def load_catalog():
         check("".join(clips[id_path(s)] for s in ids) == spoken, recipe)
     for name in ("SC01", "TW01", "CM01", "CM02", "SN01"):
         check(clips[f"/VOICE/CHAT/{name}.WAV"] in guide, name)
+    minute_examples = re.findall(r"^\| (\d\d):(\d\d) \| ((?:SYS/|TIME/)[^|]+?) \| ([^|\n]+?) \|$", guide, re.M)
+    check(len(minute_examples) >= 6, "missing minute audition recipes")
+    for hour, minute, recipe, spoken in minute_examples:
+        h = int(hour)
+        prefix = [] if h < 12 else ["SYS/PM" if h < 18 else "SYS/EVE"]
+        expected = [*prefix, f"TIME/H{h % 12 or 12:02}", f"TIME/M{minute}"]
+        check(recipe.split() == expected, recipe)
+        check("".join(clips[f"/VOICE/{s}.WAV"].rstrip("。") for s in expected) == spoken, recipe)
     return rows
 
 
@@ -163,11 +174,11 @@ def hash_list(digests):
     return "".join(f"{sha}  /{path}\n" for path, sha in sorted(digests.items())).encode("ascii")
 
 
-def verify_v1(digests):
-    original = {path: sha for path, sha in digests.items() if "/" + path not in NEW_PATHS}
+def verify_original_audio(digests):
+    original = {path: sha for path, sha in digests.items() if "/" + path != EVENING}
     lines = sorted(hash_list(original).splitlines(keepends=True))
-    check(len(original) == 289 and digest(b"".join(lines)) == V1_AUDIO,
-          "original 289 audio hashes do not match the fixed-voice baseline")
+    check(len(original) == 312 and digest(b"".join(lines)) == BASE_AUDIO,
+          "original 312 audio hashes do not match the shipped fixed-voice pack")
 
 
 def frames(data):
@@ -206,7 +217,7 @@ def verify_pack(z, rows):
         check(clip == {**row, "frames": frames(audio), "sha256": sha}, f"index mismatch: {path}")
         check(not path.startswith("VOICE/FIX/") or len(audio) <= 256 * 1024, f"FIX too large: {path}")
         sums[path] = sha
-    verify_v1(sums)
+    verify_original_audio(sums)
     sums.update({LINES: digest(lines), BOOK: digest(guide), INDEX: digest(index)})
     hashes = z.read(SUMS)
     check(hashes == hash_list(sums), "HASHES.SUM mismatch")

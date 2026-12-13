@@ -9,6 +9,8 @@ manifest, output, pack = map(Path, sys.argv[1:])
 with manifest.open(encoding="utf-8-sig", newline="") as src:
     rows = list(csv.DictReader(src))
 index = json.loads((pack/"VOICE/INDEX.JSN").read_bytes())
+if index.get("version") != 2:
+    raise ValueError("Use the v2 card pack with the spoken offline setup menu")
 if (index["speaker"], index["resource"], index["rate"], index["channels"], index["bits"]) != (
         "S_yOMisdm22", "seed-icl-2.0", 16000, 1, 16):
     raise ValueError("Wrong audio pack: Minibox voice S_yOMisdm22 / seed-icl-2.0 is required")

@@ -36,7 +36,7 @@ esp_err_t clock_check_voice_pack(void)
     const char *voice=cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(meta,"speaker"));
     const char *resource=cJSON_GetStringValue(cJSON_GetObjectItemCaseSensitive(meta,"resource"));
     ok=voice && !strcmp(voice,"S_yOMisdm22") && resource && !strcmp(resource,"seed-icl-2.0") &&
-       cJSON_GetNumberValue(cJSON_GetObjectItemCaseSensitive(meta,"version"))==1 &&
+       cJSON_GetNumberValue(cJSON_GetObjectItemCaseSensitive(meta,"version"))==2 &&
        cJSON_GetNumberValue(cJSON_GetObjectItemCaseSensitive(meta,"rate"))==16000 &&
        cJSON_GetNumberValue(cJSON_GetObjectItemCaseSensitive(meta,"channels"))==1 &&
        cJSON_GetNumberValue(cJSON_GetObjectItemCaseSensitive(meta,"bits"))==16;

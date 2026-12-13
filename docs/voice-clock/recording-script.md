@@ -1,8 +1,32 @@
 # 会说话的花 · 中文录音台本
 
-**给录音的人：**打开[逐条录音单 recordings.csv](recordings.csv)，每行只念 `spoken`，按 `file` 原名交付一条 WAV。`direction` 是表演提示，不念。全套 289 条；下表的整句是拼接试听稿，不用再录一遍。本项目已用用户指定的 Minibox 音色 **S_yOMisdm22**、资源 `seed-icl-2.0` 合成这一批，生成物在 `scripts\local\S_yOMisdm22\flower-voice-pack.zip`，不提交私人音色素材到 Git。
+**给录音的人：**打开[逐条录音单](../../assets/voice-clock/recordings.csv)，每行只念 `spoken`，按 `file` 原名交付一条 WAV。`direction` 是导演提示，不念。**第 2 版共 312 条：保留 289 条，新增 23 条设置及对话状态提示。** 下表的整句是拼接试听稿，不用再录一遍。音色为指定的 **S_yOMisdm22**，资源 `seed-icl-2.0`；私人声音、缓存与 ZIP 不提交到 Git。
 
-**制卡：** 将 ZIP 的 `VOICE` 目录解压到 FAT 卡根目录（不要再套一层文件夹）。重建时用[生成脚本](../../scripts/make-voice-pack.py)；密钥只放在 `DOUBAO_TTS_API_KEY`。脚本以精确的资源、音色、采样率及台词作为缓存键；遇鉴权或网络错误立即停止，不换音色、不自动重发计费请求。Windows 已打开的 PowerShell 若没有继承新变量，可用 `$env:DOUBAO_TTS_API_KEY=[Environment]::GetEnvironmentVariable('DOUBAO_TTS_API_KEY','User')`，不要打印其值。
+## 卡上带什么
+
+ZIP 只含一个顶层 `VOICE`，目录和文件名均为 FAT 8.3。七个音频目录各放独立 WAV；另外有：
+
+| 卡内文件 | 用途 |
+|---|---|
+| `/VOICE/SCRIPTS/LINES.CSV` | 完整 UTF-8 逐条台本：路径、事件、适用条件、台词、导演提示。 |
+| `/VOICE/SCRIPTS/GUIDE.MD` | 正在阅读的完整录制、选句、拼接和制卡指南。 |
+| `/VOICE/INDEX.JSN` | 版本 2、声音格式与完整目录。按 `clips[].file` 在 `LINES.CSV` 的 `file` 列精确回查；索引也保留 `spoken`、`direction`、`frames` 和 `sha256`。 |
+| `/VOICE/HASHES.SUM` | 每条 WAV、CSV、指南及索引的 SHA-256 和完整卡路径，不含摘要文件自身。 |
+
+## 先在电脑备包，插卡后才复制
+
+在 Windows 仓库根目录用 Python 3（例如 `.\.venv\Scripts\python.exe` 代替下方 `py -3`）。无需安装依赖。**前两步不需要卡，无网络、不读密钥、不写卡。**
+
+```powershell
+py -3 scripts\make-voice-pack.py --offline
+py -3 scripts\prepare-voice-card.py
+```
+
+第一步从固定音色缓存重建 `scripts\local\S_yOMisdm22\flower-voice-pack.zip`；第二步仅验证整个 ZIP，回读 WAV 格式、样本数、摘要、台本、索引和指南。制卡工具留在可信电脑上，成品不带可执行程序、缓存、账号、配置或个人录音。
+
+**只有插入 TF、核对盘符和卷标并决定写卡后**，再次运行 `py -3 scripts\prepare-voice-card.py --copy-to E:\`（`E:` 只是例子）。只接受可移动 FAT/FAT32 盘根；不扫描挑盘、不格式化、不删除文件。匹配内容跳过，只补本包文件、升级可识别的旧版索引；同名异物拒绝覆盖。`CFG`、录音以及其他文件留在原处。看到写后回读校验通过再安全弹出。不可使用只含 289 条的 v1 卡。
+
+**仅在另有补录授权时才调用 TTS：** [生成脚本](../../scripts/make-voice-pack.py)的 `--synthesize-new` 只补本版新增台词的缺失缓存，仅发送 `spoken`；旧 289 条缺缓存会停止。缓存键包含官方地址、资源、音色、采样率及逐字台词。不换音色，不自动重发失败的计费请求。Windows 从 CurrentUser 的 `DOUBAO_TTS_API_KEY` 读取，不打印密钥。断网/鉴权失败后，先查服务端是否已计费，再由人决定是否重新调用。
 
 把自己想成窗台上一朵爱找人聊天的小花。早上像拉开窗帘，晚上像隔着枕头说话；高兴不等于大喊。用自己的声音，不模仿游戏角色或演员，不采样游戏录音。名言组中标明了古典原句出处，花接的话用自己的口气说。
 
@@ -18,9 +42,19 @@
 | `TAIL` | 55 | `T` 后前两位是真实小时，末两位是该小时的选句序号。每个整点都要一条，例如同说“十一点”的 11:00 想午饭、23:00 道晚安。 |
 | `CHAT` | 44 | TW 绕口令、JK 小笑话、QT 古典名句、SC 科学常识、CM 安抚、SN 点心小憩。每条独立成立，不必带称呼或钟点。 |
 | `TIME` | 145 | INTRO 起句；H00～H23 用**二十四小时制，只报一次**；M00～M59 带“分”；S00～S59 带“秒”。时、分不要收句；秒轻轻收住。 |
-| `SYS` | 15 | 单录无时间、配网、已保存、连网失败、已校时、校时超时、对话离线、没听清、服务失败、读卡失败、卡满、配网超时、设置写失败、素材坏、录音失败；精确事件/文件对照在 CSV。不给错误提示加玩笑。 |
+| `SYS` | 38 | 原有 15 个系统事件，加下节 23 条；精确事件和导演提示见 CSV。不让状态提示混入闲聊池。 |
 
 统一单声道、16 kHz、PCM16 小端 WAV。保持口距和响度，留足声母和尾音；不要给每个词加相同的长静音。`～` 表示把前面的声音延长，不是要念“波浪号”。先试听一组 `OPEN → HOUR → TAIL`、一个完整 `FIX`、一组 `INTRO → H → M → S`，确认单位没有被切掉，再按相同节奏录其余片段。
+
+## 设置菜单试听顺序
+
+以下短名均在 `/VOICE/SYS/`，除非另写 `TIME/`。菜单单击切换、长按确认；每次切换念当前选项，确认后念下一步提示及当前值。
+
+- `MENU → BTMODE / MANUAL`。蓝牙分支复用 `PAIR → SAVED → SYNCOK`，分别在开始配网、设置保存、真正校时成功时播，不提前报成功。
+- 蓝牙设备编号固定为两位十进制。`BTID → D十位 → D个位`，保留前导零；例如 `07` 用 `BTID → D0 → D7`：“我的蓝牙编号是，零，七。” 同一组数字可播 `00` 到 `99`，不录一百个整号。
+- 手动分支 `PERIOD → AM / PM`，再 `SETHOUR → TIME/H01…H12`。小时选项只念一次“一点”到“十二点”，不另录、不用 `HOUR`。
+- `TENS → D0…D5`，再 `ONES → D0…D9`。十位和个位只报数字，不带“分”。上午十二点零五分确认后应听到 `TIMEDONE → TIME/H00 → TIME/M05`：“时间设好啦，现在是零点五分”。下午十二点对应 `TIME/H12`。复述复用 `TIME/H00…H23` 和 `TIME/M00…M59`，从零秒起走。
+- 长按没有麦克风用 `NOMIC`，主动选择手动离线模式用 `CHATDIS`。两者都不是临时断网的 `OFFLINE`，也不提示用户按住录音。
 
 ## 给固件：什么时候选哪句
 
@@ -68,4 +102,4 @@
 
 例如 00:01:05 单击，顺序是 `/VOICE/TIME/INTRO.WAV`、`/VOICE/TIME/H00.WAV`、`/VOICE/TIME/M01.WAV`、`/VOICE/TIME/S05.WAV`、`/VOICE/CHAT/CM02.WAV`，听作“现在是零点一分五秒。放轻松，放轻松。” 单击 23:59:59 则必须说“现在是二十三点五十九分五十九秒。”再闲聊；不会误播十一点的道别。
 
-在 Windows 仓库根目录运行 `py -3 firmware\voice-clock\check_recordings.py`，可静态核对清单、整点选句约束和上表拼接。只需标准库，不访问网络，也不验证尚未录制的音频。
+在 Windows 仓库根目录运行 `py -3 scripts\check_recordings.py` 可静态核对清单、菜单数字、整点选句约束和上表拼接。`py -3 scripts\test_voice_card.py` 用仓库内的临时样本验证遇冲突先停、重复复制跳过、卡上配置/录音保留；不接触实盘。这些检查不能代替[离线整包校验及写后回读](../../scripts/prepare-voice-card.py)，也不能代替实物试听。

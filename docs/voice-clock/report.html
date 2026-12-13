@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会说话的花 · 固件设计与实现</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:60rem;padding:2rem clamp(1rem,5vw,4rem) 4rem;font:1rem/1.7 system-ui,sans-serif;color:#203638;background:#faf9f4}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15}h2{border-top:1px solid #c6d3ce;padding-top:1.2rem}a{color:#185950}th,td{text-align:left;vertical-align:top;padding:.65rem;border-bottom:1px solid #d5dfd9}table{border-collapse:collapse;width:100%}code{overflow-wrap:anywhere}aside{padding:1rem;border-left:4px solid #b87d35;background:#fff3dd}nav a{display:inline-block;margin-right:1rem}footer{margin-top:2rem;color:#48615b}
+</style>
+<main><header><small>Talking Flower · ESP32-C3 / ESP-IDF 5.3.1</small><h1>固件设计与实现</h1>
+<p>一朵能离线报时的花。TF 卡装好后，不需要手机、路由器或麦克风，也可以靠一个按键设时、听报时和闲聊。</p>
+<nav><a href="#boot">开机与设置</a><a href="#modes">运行模式</a><a href="#media">语音卡</a><a href="#evidence">验收边界</a></nav></header>
+<h2 id="boot">开机：由谁决定打开蓝牙？</h2>
+<table><thead><tr><th>状态</th><th>固件动作与下一个状态</th></tr></thead><tbody>
+<tr><td>① 验卡</td><td>挂载 FAT16/32，检查语音包格式、版本和音色。无卡、坏卡或不兼容：从 Flash 播提示，停止启动。不格式化、不尝试配网。</td></tr>
+<tr><td>② 尝试对时</td><td>尝试已保存 Wi-Fi，再直接向 <code>ntp.aliyun.com</code> 做 SNTP。拿到有效时间才跳过设置；否则进入语音菜单，蓝牙仍关闭。</td></tr>
+<tr><td>③ 选择模式</td><td>单击循环，长按确认。选蓝牙：播打开网页的提示和本机两位编号（例如“零、七”），然后广播 <code>Flower-07</code>。网页试连并写卡，成功后设备重连并对时；失败可回到菜单选离线。</td></tr>
+<tr><td>④ 手动设时</td><td>选择无网络后关闭全部无线。依次选择上午/下午、1～12 点、分钟十位、分钟个位；逐项读出候选值。最后一次确认时从零秒起走，复述所设时间。上午十二点是午夜，下午十二点是中午。</td></tr>
+<tr><td>⑤ 深睡</td><td>只保留按键和下一次合法时段的定时唤醒。连续供电期间保留时间、离线选择和麦克风探测结果；断电后重新开机配置。</td></tr>
+</tbody></table>
+<p>实现：<a href="../../firmware/voice-clock/main/main.c">启动、菜单与睡眠状态机</a> · <a href="../../firmware/voice-clock/main/clock_network.c">蓝牙特征、试连、SNTP</a> · <a href="../../web/provision/README.md">浏览器与配网说明</a>。</p>
+<h2 id="modes">一个键，两种麦克风配置</h2>
+<p>有效时间下单击读同一份释放时刻快照，再接一条闲聊。07:00～23:00 共 17 个整点；07:30～22:30 共 16 个半点。夜间没有自动声音。以上只用 TF 和功放，不依赖麦克风或网络。</p>
+<table><thead><tr><th>条件</th><th>长按说话</th></tr></thead><tbody>
+<tr><td>有麦克风，联网模式</td><td>按住录制本轮 PCM，松开后依次直连豆包 ASR、Agent、TTS，回答写成本轮新 WAV，关网后播放。不使用项目网关，不自动重复付费请求。</td></tr>
+<tr><td>无麦克风，或探测失败</td><td>按键只读 GPIO；不启动采集、不建录音、不调用语音服务，长按给本地说明。设置和普通播放不受影响。</td></tr>
+<tr><td>手动离线模式</td><td>不录制待上传的内容，也不连 Wi-Fi、蓝牙、校时或语音服务。长按给本地说明。</td></tr></tbody></table>
+<p>INMP441 没有可读设备 ID。上电等启动时钟稳定后，固件改变输入弱上下拉并比较左右 I²S 声槽，检查左槽是否主动驱动；不要求用户说话、不按录音响度判断是否插了模块。参考<a href="../../firmware/voice-clock/main/clock_media.c">电气探测和音频驱动</a>、<a href="../../firmware/voice-clock/main/clock_schedule.c">时段与选句</a>、<a href="../../firmware/voice-clock/main/clock_dialog.c">对话分段交接</a>。</p>
+<h2 id="media">卡上有什么，哪些不能分享？</h2>
+<p>菜单和两位编号全部用卡上的预录语音；小时词复用报时片段，十位和个位复用一套十个数字。音色为 <code>seed-icl-2.0 / S_yOMisdm22</code>，单声道 16 kHz PCM16。卡异常提示来自固件映像，即使卡完全拔掉也不需要向卡读音频。</p>
+<p>卡包包含完整台词、录制指南、机器索引 <code>VOICE/INDEX.JSN</code>、哈希 <code>VOICE/HASHES.SUM</code> 和 WAV。参见<a href="recording-script.md">台本与制卡</a>。私有 <code>CFG/CLOUD.INI</code> 由<a href="../../scripts/prepare-cloud-config.ps1">本机工具</a>从当前用户环境生成，只给自己的卡；不进入语音包、固件、网页或 Git。缺服务配置不妨碍本地功能。</p>
+<h2 id="evidence">实现证据与实板验收</h2>
+<aside><strong>产品固件已烧入 COM4 的 ESP32-C3 rev 0.4（4 MB）。</strong> Bootloader、分区表、应用均通过 Flash 回读哈希，烧录工具已发出复位。FAT32 实卡已写入 312 段 WAV、两份台本、索引和校验文件，另写入私有配置，保留原有 7 个录音。烧录后短时监听未获得新的启动日志；不能据此断言设备已播出菜单或配网成功。两种麦克风装配、浏览器配对、手动设时和在线对话仍待实机操作。</aside>
+<ol><li>拔卡冷启动：应只听到 Flash 提示；插入完整素材卡重试。</li><li>断开路由器：不选蓝牙就不应广播。分别手设上午十二点零五分、下午十二点五十九分，核对复述、单击报时和深睡唤醒。</li><li>先不插麦，再在安静环境插麦，各冷启动；对照固件探测状态、长按后是否创建录音、短按播放是否正常。</li><li>选择蓝牙：听到的两位数字与浏览器设备名一致，包括前导零；试错误口令后再提交正确口令，分别确认写卡、重新连接、对时和深睡。</li></ol>
+<footer><a href="README.md">完整行为设计</a> · <a href="interfaces.md">数据与服务接口</a> · <a href="power.md">功耗依据与待测项</a> · <a href="../../firmware/voice-clock/README.md">构建入口</a></footer>
+</main></html>

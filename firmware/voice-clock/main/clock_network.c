@@ -1,12 +1,12 @@
 #include "clock_network.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
-#include "clock_identity.h"
 #include "clock_net_store.h"
-#include "clock_sec2.h"
 #include "esp_event.h"
 #include "esp_log.h"
+#include "esp_mac.h"
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
 #include "esp_timer.h"
@@ -16,15 +16,12 @@
 #include "freertos/event_groups.h"
 #include "freertos/task.h"
 #include "mbedtls/platform_util.h"
-#include "nvs.h"
 #include "nvs_flash.h"
 #include "protocomm_ble.h"
 
-#if !CONFIG_BT_NIMBLE_ENABLED || !CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_2 || CONFIG_ESP_PROTOCOMM_KEEP_BLE_ON_AFTER_BLE_STOP
-#error "Voice Clock requires NimBLE, Security 2, and BLE shutdown on transport stop"
+#if !CONFIG_BT_NIMBLE_ENABLED || CONFIG_ESP_PROTOCOMM_KEEP_BLE_ON_AFTER_BLE_STOP
+#error "Voice Clock requires NimBLE and BLE shutdown on transport stop"
 #endif
-_Static_assert(CLOCK_ID_LENGTH + 1 <= sizeof(((protocomm_ble_config_t *)0)->device_name),
-               "factory identity must fit protocomm advertising name");
 
 #define IP_UP BIT0
 #define IP_DOWN BIT1
@@ -39,8 +36,6 @@ static EventGroupHandle_t events;
 static esp_err_t init_core(void)
 {
     if (core_ready) return ESP_OK;
-    /* IDF's debug-level SRP dump includes ephemeral secret material. */
-    esp_log_level_set("srp6a", ESP_LOG_NONE);
     esp_log_level_set("wifi", ESP_LOG_ERROR);
     esp_log_level_set("wpa", ESP_LOG_ERROR);
     esp_err_t err = nvs_flash_init();
@@ -172,8 +167,7 @@ esp_err_t clock_net_sync_time(void)
     return err;
 }
 
-/* Plaintext exists only inside the authenticated protocomm callback and worker.
- * The BLE host never blocks on a Wi-Fi association or FAT operation. */
+/* The BLE host never blocks on a Wi-Fi association or FAT operation. */
 enum { UNSEEN, PARTIAL, RECEIVED, TESTING_STA, IP_OK, SAVED, STA_FAILED, CARD_FAILED, INVALID, BUSY };
 typedef struct {
     uint32_t id;
@@ -243,9 +237,6 @@ static esp_err_t endpoint(uint32_t session, const uint8_t *in, ssize_t len,
         }
         portEXIT_CRITICAL(&txn_lock);
     }
-    /* IDF owns this freshly allocated decrypted buffer and frees it immediately
-     * after the handler returns; do not leave a password in the freed block. */
-    if (len > 0) mbedtls_platform_zeroize((void *)in, len);
     *out = malloc(5);
     if (!*out) return ESP_ERR_NO_MEM;
     (*out)[0] = phase;
@@ -259,7 +250,7 @@ static esp_err_t window(transaction_t *t)
     int64_t deadline = esp_timer_get_time() + MS_US(180000);
     int64_t receipt_deadline = 0;
     esp_err_t last = ESP_ERR_TIMEOUT;
-    while (esp_timer_get_time() < deadline) {
+    while (esp_timer_get_time() < (receipt_deadline ? receipt_deadline : deadline)) {
         int64_t now = esp_timer_get_time();
         bool run, ack;
         clock_credential_t c;
@@ -280,8 +271,9 @@ static esp_err_t window(transaction_t *t)
             break;
         }
         if (run) {
+            ESP_LOGI("flower_ble", "Credentials received; testing Wi-Fi");
             int64_t remaining = (deadline - now) / 1000;
-            last = join(&c, remaining > 20000 ? 20000 : (uint32_t)remaining);
+            last = remaining > 0 ? join(&c, remaining > 20000 ? 20000 : (uint32_t)remaining) : ESP_ERR_TIMEOUT;
             uint8_t phase = STA_FAILED;
             if (last == ESP_OK) {
                 portENTER_CRITICAL(&txn_lock);
@@ -291,7 +283,8 @@ static esp_err_t window(transaction_t *t)
                 phase = last == ESP_OK ? SAVED : CARD_FAILED;
             }
             mbedtls_platform_zeroize(&c, sizeof(c));
-            if (last == ESP_OK) receipt_deadline = esp_timer_get_time() + MS_US(8000);
+            ESP_LOGI("flower_ble", "Setup phase %u: %s", (unsigned)phase, esp_err_to_name(last));
+            if (last == ESP_OK) receipt_deadline = esp_timer_get_time() + MS_US(20000);
             else clock_net_off();
             portENTER_CRITICAL(&txn_lock);
             t->phase = phase;
@@ -302,43 +295,38 @@ static esp_err_t window(transaction_t *t)
     return last == ESP_OK && !online() ? ESP_FAIL : last;
 }
 
-esp_err_t clock_net_provision(void)
+esp_err_t clock_net_number(unsigned *number)
 {
+    if (!number) return ESP_ERR_INVALID_ARG;
+    uint8_t mac[6];
+    esp_err_t err = esp_read_mac(mac, ESP_MAC_BT);
+    if (err == ESP_OK) {
+        unsigned value = 0;
+        for (size_t i = 0; i < sizeof(mac); ++i) value = (value * 256u + mac[i]) % 100u;
+        *number = value;
+    }
+    return err;
+}
+
+esp_err_t clock_net_provision(unsigned number)
+{
+    if (number >= 100) return ESP_ERR_INVALID_ARG;
     clock_net_off();
     esp_err_t err = init_core();
     if (err != ESP_OK) return err;
     static protocomm_ble_name_uuid_t endpoints[] = {
-        {"proto-ver", 0xf101}, {"prov-session", 0xf102}, {"flower-net", 0xf103},
+        {"flower-net", 0xf103},
     };
     /* a3c4f100-4191-45ab-91ad-3651db2fb640, Bluetooth little endian */
     protocomm_ble_config_t ble = {
         .service_uuid = {0x40,0xb6,0x2f,0xdb,0x51,0x36,0xad,0x91,0xab,0x45,0x91,0x41,0x00,0xf1,0xc4,0xa3},
-        .nu_lookup = endpoints, .nu_lookup_count = 3,
+        .nu_lookup = endpoints, .nu_lookup_count = 1,
+        .ble_link_encryption = 1, .ble_sm_sc = 1,
     };
-    uint8_t salt[16], verifier[384], key[32], zero[32] = {0};
-    err = clock_factory_blob("tfkey", key, sizeof(key));
-    if (err == ESP_OK && !memcmp(key, zero, sizeof(key))) err = ESP_ERR_INVALID_STATE;
-    mbedtls_platform_zeroize(key, sizeof(key));
-    if (err == ESP_OK) err = clock_factory_blob("salt", salt, sizeof(salt));
-    if (err == ESP_OK) err = clock_factory_blob("verifier", verifier, sizeof(verifier));
-    if (err == ESP_OK && (!clock_sec2_valid_verifier(verifier) ||
-        !memcmp(salt, zero, sizeof(salt)))) err = ESP_ERR_INVALID_STATE;
-    nvs_handle_t nvs;
-    if (err == ESP_OK) err = nvs_open(CLOCK_FACTORY_NS, NVS_READONLY, &nvs);
-    if (err == ESP_OK) {
-        size_t size = sizeof(ble.device_name);
-        err = nvs_get_str(nvs, "identity", ble.device_name, &size);
-        nvs_close(nvs);
-        if (err == ESP_ERR_NVS_NOT_FOUND) err = ESP_ERR_NOT_FOUND;
-        if (err == ESP_OK && !clock_identity_valid(ble.device_name, size)) err = ESP_ERR_INVALID_STATE;
-    }
+    snprintf(ble.device_name, sizeof(ble.device_name), "Flower-%02u", number);
     transaction_t t = {0};
     protocomm_t *pc = NULL;
     if (err == ESP_OK && !(pc = protocomm_new())) err = ESP_ERR_NO_MEM;
-    protocomm_security2_params_t params = {.salt = (char *)salt, .salt_len = sizeof(salt),
-                                          .verifier = (char *)verifier, .verifier_len = sizeof(verifier)};
-    if (err == ESP_OK) err = protocomm_set_security(pc, "prov-session", &clock_sec2, &params);
-    if (err == ESP_OK) err = protocomm_set_version(pc, "proto-ver", "flower/1;sec=2;patch=1");
     if (err == ESP_OK) err = protocomm_add_endpoint(pc, "flower-net", endpoint, &t);
     if (err == ESP_OK) err = protocomm_ble_start(pc, &ble);
     if (err == ESP_OK) {
@@ -348,8 +336,6 @@ esp_err_t clock_net_provision(void)
     }
     if (pc) protocomm_delete(pc);
     mbedtls_platform_zeroize(&t, sizeof(t));
-    mbedtls_platform_zeroize(verifier, sizeof(verifier));
-    mbedtls_platform_zeroize(salt, sizeof(salt));
     if (err != ESP_OK) clock_net_off();
     return err;
 }

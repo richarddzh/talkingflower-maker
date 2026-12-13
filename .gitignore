@@ -6,6 +6,8 @@ fp-info-cache
 __pycache__/
 /.venv/
 /scripts/local/
+# Optional private card configuration for direct ASR / Agent / TTS.
+[Cc][Ll][Oo][Uu][Dd].[Ii][Nn][Ii]
 # Keep vendor originals for local reference; publish provenance and hashes instead.
 /assets/references/*.jpg
 /assets/references/*.pdf

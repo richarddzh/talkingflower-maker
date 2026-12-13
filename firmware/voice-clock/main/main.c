@@ -20,10 +20,10 @@
 #include "freertos/task.h"
 
 static const char *TAG="voice_clock";
-enum { RTC_VERSION=0x464c4301, PREWAKE_US=800000 };
+enum { RTC_VERSION=0x464c4302, PREWAKE_US=800000 };
 typedef struct {
     uint32_t version;
-    bool time_valid, waiting_release;
+    bool time_valid, waiting_release, offline, mic_present, mic_checked, attempted_sync;
     time_t pending, last;
     voice_history_t history;
     uint32_t crc;
@@ -50,12 +50,14 @@ static void log_error(const char *action, esp_err_t err)
     if (err!=ESP_OK) ESP_LOGW(TAG,"%s: %s",action,esp_err_to_name(err));
 }
 
-static void prompt(const char *name)
+static esp_err_t say(const char *name)
 {
     char path[40];
     snprintf(path,sizeof(path),"/tf/VOICE/SYS/%s.WAV",name);
-    log_error(name,clock_play_wav(path));
+    return clock_play_wav(path);
 }
+
+static void prompt(const char *name) { log_error(name,say(name)); }
 
 static void drop_temp(const char *path)
 {
@@ -80,31 +82,103 @@ static bool ensure_card(void)
     return mounted;
 }
 
-static bool first_sync(void)
+static bool try_sync(void)
 {
     esp_err_t err=clock_net_connect();
-    if (err!=ESP_OK) {
-        log_error("STA",err);
-        prompt("PAIR");
-        err=clock_net_provision();
-        if (err!=ESP_OK) {
-            log_error("provision",err);
-            clock_net_off();
-            prompt(err==ESP_ERR_TIMEOUT ? "CANCEL" : "NOSAVE");
-            return false;
-        }
+    if (err==ESP_OK) {
+        err=clock_net_sync_time();
+        if (err==ESP_OK && time(NULL)<1704067200) err=ESP_ERR_INVALID_RESPONSE;
+        if (err!=ESP_OK) prompt("NTPTIME");
     }
-    err=clock_net_sync_time();
     clock_net_off();
-    if (err!=ESP_OK || time(NULL)<1704067200) {
-        log_error("first sync",err!=ESP_OK?err:ESP_ERR_INVALID_STATE);
-        prompt("NTPTIME");
+    if (err!=ESP_OK) {
+        log_error("initial network/time",err);
         return false;
     }
     saved.time_valid=true;
+    saved.offline=false;
     saved.pending=clock_next_slot(time(NULL));
     prompt("SYNCOK");
     return true;
+}
+
+enum setup_step { MODE, PERIOD, HOUR, TENS, ONES };
+
+static esp_err_t speak_value(enum setup_step step, unsigned value)
+{
+    char name[32];
+    switch (step) {
+        case MODE: return say(value ? "MANUAL" : "BTMODE");
+        case PERIOD: return say(value ? "PM" : "AM");
+        case HOUR: snprintf(name,sizeof(name),"/tf/VOICE/TIME/H%02u.WAV",value+1); break;
+        default: snprintf(name,sizeof(name),"/tf/VOICE/SYS/D%u.WAV",value); break;
+    }
+    return clock_play_wav(name);
+}
+
+static bool setup_playable(esp_err_t err)
+{
+    if (err==ESP_OK || err==ESP_ERR_NOT_FINISHED) return true;
+    log_error("setup audio",err);
+    log_error("embedded card alert",clock_play_wav_buffer(card_error_start,card_error_end-card_error_start));
+    return false;
+}
+
+static bool setup_clock(void)
+{
+    static const char *const labels[]={"MENU","PERIOD","SETHOUR","TENS","ONES"};
+    static const unsigned choices[]={2,2,12,6,10};
+    unsigned values[]={0,0,0,0,0};
+    enum setup_step step=saved.offline ? PERIOD : MODE;
+    bool entering=true;
+    while (true) {
+        esp_err_t err=entering ? say(labels[step]) : ESP_OK;
+        if (!setup_playable(err)) return false;
+        if (err==ESP_OK) err=speak_value(step,values[step]);
+        if (!setup_playable(err)) return false;
+        bool held;
+        err=clock_key_gesture(err==ESP_ERR_NOT_FINISHED,&held,NULL);
+        if (err!=ESP_OK) { log_error("setup key",err); return false; }
+        entering=held;
+        if (!held) { values[step]=(values[step]+1)%choices[step]; continue; }
+        if (step==MODE && !values[MODE]) {
+            unsigned number;
+            err=clock_net_number(&number);
+            if (err==ESP_OK) {
+                if (!setup_playable(say("PAIR")) || !setup_playable(say("BTID")) ||
+                    !setup_playable(speak_value(ONES,number/10)) ||
+                    !setup_playable(speak_value(ONES,number%10))) return false;
+                err=clock_net_provision(number);
+            }
+            clock_net_off();
+            if (err==ESP_OK) {
+                prompt("SAVED");
+                if (try_sync()) return true;
+            } else {
+                log_error("provision",err);
+                prompt(err==ESP_ERR_TIMEOUT ? "CANCEL" : "BADPASS");
+            }
+            continue;
+        }
+        if (step==MODE) { saved.offline=true; clock_net_off(); }
+        if (step!=ONES) { ++step; continue; }
+        int hour=(values[HOUR]+1)%12 + 12*values[PERIOD];
+        int minute=10*values[TENS]+values[ONES];
+        struct tm local={.tm_year=124,.tm_mon=0,.tm_mday=1,.tm_hour=hour,.tm_min=minute,.tm_isdst=-1};
+        struct timeval tv={.tv_sec=mktime(&local)};
+        if (tv.tv_sec==(time_t)-1 || settimeofday(&tv,NULL)) {
+            ESP_LOGE(TAG,"Could not set local clock"); return false;
+        }
+        saved.pending=clock_next_slot(tv.tv_sec);
+        saved.time_valid=true;
+        char path[32];
+        prompt("TIMEDONE");
+        snprintf(path,sizeof(path),"/tf/VOICE/TIME/H%02d.WAV",hour);
+        log_error("selected hour",clock_play_wav(path));
+        snprintf(path,sizeof(path),"/tf/VOICE/TIME/M%02d.WAV",minute);
+        log_error("selected minute",clock_play_wav(path));
+        return true;
+    }
 }
 
 static bool handle_key(void)
@@ -112,7 +186,9 @@ static bool handle_key(void)
     bool long_press=false;
     time_t released_at=0;
     char input[64]="",reply[64]="";
-    esp_err_t err=clock_record_key(input,sizeof(input),&long_press,&released_at);
+    bool can_talk=saved.mic_present && !saved.offline;
+    esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at)
+                           : clock_key_gesture(true,&long_press,&released_at);
     if (!ensure_card()) return false;
     if (err!=ESP_OK) {
         log_error("record key",err);
@@ -130,11 +206,6 @@ static bool handle_key(void)
         }
         if (high<3) {drop_temp(input);ESP_LOGW(TAG,"Held beyond recording window; turn cancelled");return false;}
     }
-    if (!saved.time_valid) {
-        prompt("NOTIME");
-        if (!first_sync()) {drop_temp(input);return false;}
-        released_at=time(NULL); // No valid pre-sync release timestamp existed.
-    }
     if (!long_press) {
         bool due=clock_slot_due(released_at,saved.pending,saved.last);
         if (due) saved.last=saved.pending;
@@ -142,6 +213,7 @@ static bool handle_key(void)
         if (err!=ESP_ERR_NOT_FINISHED) log_error("manual time",err);
         return err==ESP_ERR_NOT_FINISHED;
     }
+    if (!can_talk) { prompt(saved.mic_present ? "CHATDIS" : "NOMIC"); return false; }
     err=clock_net_connect(); // Explicit conversation only. No BLE or SNTP retry here.
     if (err!=ESP_OK) {
         log_error("conversation STA",err); clock_net_off(); drop_temp(input); prompt("OFFLINE"); return false;
@@ -215,12 +287,35 @@ void app_main(void)
     if (!resumed && !board_led_off()) ESP_LOGW(TAG,"Board LED shutdown failed");
     bool key=key_wake || (!saved.waiting_release && !gpio_get_level(PIN_KEY));
     // On a GPIO wake do not lose the start of the hold to a slow FAT mount.
-    if ((!resumed || !key) && !ensure_card()) {
-        if (saved.time_valid) saved.pending=clock_next_slot(time(NULL));
+    if ((!saved.time_valid || !key) && !ensure_card()) {
+        saved.time_valid=false;
         saved.waiting_release=!gpio_get_level(PIN_KEY);
         sleep_until_event(); return;
     }
-    if (!resumed) first_sync();
+    if (!saved.mic_checked) {
+        esp_err_t probe=clock_detect_mic(&saved.mic_present);
+        log_error("microphone probe",probe);
+        saved.mic_checked=true;
+        ESP_LOGI(TAG,"Microphone %s",saved.mic_present ? "detected" : "disabled");
+    }
+    if (!saved.time_valid) {
+        // A recovery key wakes the menu; it is not also a selection or a voice command.
+        if (key && !gpio_get_level(PIN_KEY)) {
+            bool held;
+            if (clock_key_gesture(true,&held,NULL)!=ESP_OK) {
+                saved.waiting_release=true; sleep_until_event(); return;
+            }
+        }
+        key=false;
+        bool synced=false;
+        if (!saved.offline && !saved.attempted_sync) {
+            saved.attempted_sync=true;
+            synced=try_sync();
+        }
+        if (!synced && !setup_clock()) {
+            saved.waiting_release=!gpio_get_level(PIN_KEY); sleep_until_event(); return;
+        }
+    }
     esp_err_t err;
     for (;;) {
         if (key) {

@@ -8,5 +8,6 @@
  * before sleep. The cold-power sync-once policy belongs to the RTC scheduler. */
 esp_err_t clock_net_connect(void);
 esp_err_t clock_net_sync_time(void);
-esp_err_t clock_net_provision(void);
+esp_err_t clock_net_number(unsigned *number);
+esp_err_t clock_net_provision(unsigned number);
 void clock_net_off(void);

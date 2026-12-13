@@ -8,7 +8,7 @@
 
 > **已有 PCB＋装配订单：先核 J4。** 旧 BOM 是 5 mm 矮款 **C27985231**，新版是标准 8.5 mm **C2897369**；更新仓库不会变更工厂订单。请看[两种安装状态的测量和处置](kicad/assembly/procurement.md)。3D 打印使用与这次喇叭避让匹配的上盖，不用旧盖抵压子板。
 
-[低功耗语音闹钟产品固件](firmware/voice-clock/README.md)：离线报时与闲聊、首次校时、[Web Bluetooth 配网](firmware/voice-clock/provision/README.md)、[长按对话网关](firmware/voice-clock/gateway/README.md)及外设休眠。预置语音和对话回答均用指定 Minibox 音色；[台本与制卡说明](firmware/voice-clock/recording-script.md)。产品工程与已上板的诊断固件独立，尚未做产品实板验收。
+[语音闹钟固件与编译](firmware/voice-clock/README.md) · [固件设计实现报告](docs/voice-clock/report.html) · [蓝牙配网页（直接打开）](https://richarddzh.github.io/talkingflower-maker/) · [台本与制卡](docs/voice-clock/recording-script.md)。`firmware` 只放设备工程；[网页源码](web/provision/README.md)在 `web/provision`，设计在 `docs/voice-clock`，语音清单与卡配置示例在 `assets/voice-clock`，电脑端工具在 `scripts`。设备直接校时和调用语音服务，不需要部署后台。
 
 **59.80 × 40.25 mm** 双层载板有四孔四柱，H1 左移，H3 只承托也可以；如锁 H3，只用全尼龙紧固件。两面保留猫标，均印 `PangMiaoMiao TalkingFlower`。焊件是六条排母、机械按键和 **5 V** 接线端子；板外右后方保留 **13 × 17 mm** 稳压模块空间。
 

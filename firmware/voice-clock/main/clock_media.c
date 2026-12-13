@@ -184,6 +184,63 @@ typedef struct {
     size_t length, pos;
 } source_t;
 
+esp_err_t clock_detect_mic(bool *present)
+{
+    if (!present) return ESP_ERR_INVALID_ARG;
+    *present = false;
+    audio_t bus = {0};
+    esp_err_t err = audio_start(&bus, true);
+    int32_t slots[MIC_BLOCK][2];
+    // The INMP441 drives the left slot and releases SD in the right slot.
+    // Check both bias directions: silence is not evidence that the mic is absent.
+    bool driven[2] = {false, false};
+    for (unsigned bias = 0; bias < 2 && err == ESP_OK; ++bias) {
+        err = gpio_set_pull_mode(PIN_MIC_SD, bias ? GPIO_PULLUP_ONLY : GPIO_PULLDOWN_ONLY);
+        unsigned matched = 0;
+        unsigned discard = bias ? DMA_BLOCKS + 1 : SETTLE_BLOCKS;
+        for (unsigned b = 0; err == ESP_OK && b < discard + 4; ++b) {
+            err = transfer(&bus, true, slots, sizeof(slots));
+            if (err != ESP_OK || b < discard) continue;
+            for (unsigned i = 0; i < MIC_BLOCK; ++i) {
+                uint32_t idle = bias ? 0xffff : 0;
+                uint32_t left = (uint32_t)slots[i][0] >> 16;
+                uint32_t right = (uint32_t)slots[i][1] >> 16;
+                if (right == idle && left != idle) ++matched;
+            }
+        }
+        driven[bias] = matched >= MIC_BLOCK;
+    }
+    err = first_error(err, audio_stop(&bus));
+    if (err == ESP_OK) *present = driven[0] || driven[1];
+    return err;
+}
+
+esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released)
+{
+    *held = false;
+    int64_t start = esp_timer_get_time(), down = already_pressed ? start : -1, up = -1;
+    for (;;) {
+        int64_t now = esp_timer_get_time();
+        if (!gpio_get_level(PIN_KEY)) {
+            if (down < 0) down = now;
+            up = -1;
+            if (now - down >= LIMIT_US + 2000000) return ESP_ERR_TIMEOUT;
+        } else if (down >= 0) {
+            if (up < 0) {
+                up = now;
+                if (released) *released = time(NULL);
+            }
+            if (up - down < DEBOUNCE_US && !already_pressed) down = up = -1;
+            else if (now - up >= DEBOUNCE_US) {
+                *held = up - down >= HOLD_US;
+                return ESP_OK;
+            }
+        }
+        if (down < 0 && now - start > 180000000) return ESP_ERR_TIMEOUT;
+        vTaskDelay(1);
+    }
+}
+
 static bool seek_to(source_t *src, size_t pos)
 {
     if (pos > src->length || (src->file && fseek(src->file, (long)pos, SEEK_SET) != 0)) return false;
@@ -273,8 +330,8 @@ static esp_err_t play(source_t *src, bool interruptible)
             if (left < sizeof(pcm)) n = left / sizeof(*pcm);
             if (!get_bytes(src, pcm, n * sizeof(*pcm))) { err = ESP_FAIL; break; }
             left -= n * sizeof(*pcm);
-            // Same output headroom as the bring-up acoustic check; mic gain lives at capture only.
-            for (size_t i = 0; i < n; ++i) slots[i][0] = slots[i][1] = (int32_t)pcm[i] * 16384;
+            // +3 dB versus the original 16384 scale; full-scale PCM still has 9 dB of headroom.
+            for (size_t i = 0; i < n; ++i) slots[i][0] = slots[i][1] = (int32_t)pcm[i] * 23170;
         } else {
             memset(slots, 0, sizeof(slots));
             ++drain;

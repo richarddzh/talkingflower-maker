@@ -1,25 +1,21 @@
 """Build Talking Flower's prepaid/offline WAV pack using Doubao's official TTS endpoint."""
 import argparse
 import base64
-import csv
-import hashlib
 import io
 import json
 import os
 from pathlib import Path
-import re
 import urllib.error
 import urllib.request
 import uuid
 import wave
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from check_recordings import (BOOK, INDEX, LINES, META, NEW_PATHS, RATE, RESOURCE, ROOT, SHEET,
+                              SPEAKER, SUMS, card_guide, digest, frames, hash_list, load_catalog,
+                              verify_pack, verify_v1)
 
-ROOT = Path(__file__).resolve().parents[1]
 URL = "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
-RATE = 16000
-RESOURCE = "seed-icl-2.0"
-SPEAKER = "S_yOMisdm22"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -36,14 +32,8 @@ def synthesize(client, key, text):
     try:
         response = client.open(request, timeout=40)
     except urllib.error.HTTPError as error:
-        # Never dump request headers, binary audio, or an arbitrary server response.
-        raw = error.read(2048).decode("utf-8", "replace")
-        try:
-            data = json.loads(raw)
-        except ValueError:
-            data = {}
-        detail = str(data.get("message", "")).replace(key, "[redacted]")[:180]
-        raise RuntimeError(f"TTS HTTP {error.code}, {data.get('code', '-')}: {detail}") from None
+        error.close()
+        raise RuntimeError(f"TTS HTTP {error.code}") from None
     pcm = bytearray()
     complete = False
     with response:
@@ -53,8 +43,7 @@ def synthesize(client, key, text):
             event = json.loads(line)
             code = event.get("code")
             if code not in (0, 20000000):
-                detail = str(event.get("message", "")).replace(key, "[redacted]")[:180]
-                raise RuntimeError(f"TTS event {code}: {detail}")
+                raise RuntimeError(f"TTS event {code}" if isinstance(code, int) else "Invalid TTS event")
             if event.get("data"):
                 pcm.extend(base64.b64decode(event["data"], validate=True))
             if code == 20000000:
@@ -69,77 +58,90 @@ def synthesize(client, key, text):
     return buf.getvalue()
 
 
-def verify(data):
-    with wave.open(io.BytesIO(data), "rb") as w:
-        n = w.getnframes()
-        if (w.getframerate(), w.getsampwidth(), w.getnchannels(), w.getcomptype()) != (RATE, 2, 1, "NONE") or not n:
-            raise ValueError("Unexpected WAV format")
-        if len(w.readframes(n)) != n * 2:
-            raise ValueError("Truncated WAV")
-    return n
+def api_key():
+    if os.name == "nt":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as env:
+                return winreg.QueryValueEx(env, "DOUBAO_TTS_API_KEY")[0]
+        except FileNotFoundError:
+            return None
+    return os.environ.get("DOUBAO_TTS_API_KEY")
+
+
+def write_atomic(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(path)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT/"scripts/local"/SPEAKER)
     parser.add_argument("--only", metavar="/VOICE/HOUR/H07.WAV", help="Generate one exact manifest path")
-    parser.add_argument("--offline", action="store_true", help="Rebuild from the selected voice cache only; never call TTS")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true", help="Use the local cache only (default)")
+    mode.add_argument("--synthesize-new", action="store_true", help="Allow paid synthesis of missing v2 prompts only")
     args = parser.parse_args()
-    key = os.environ.get("DOUBAO_TTS_API_KEY")
-    if not args.offline and not key:
-        parser.error("DOUBAO_TTS_API_KEY is missing from this process environment")
-    with (ROOT/"firmware/voice-clock/recordings.csv").open(encoding="utf-8-sig", newline="") as src:
-        rows = list(csv.DictReader(src))
+    rows = load_catalog()
+    cache = args.out/".cache"
+    cached_paths = {row["file"]: cache/(digest(json.dumps([URL, RESOURCE, SPEAKER, RATE, row["spoken"]],
+                         ensure_ascii=False).encode())+".wav") for row in rows}
+    old = {}
+    for path, cached in cached_paths.items():
+        if path not in NEW_PATHS:
+            if not cached.is_file():
+                parser.error(f"{path}: missing original cache entry; no API call made")
+            old[path[1:]] = digest(cached.read_bytes())
+    verify_v1(old)
     if args.only:
         rows = [r for r in rows if r["file"] == args.only]
         if len(rows) != 1:
             parser.error("--only must be a file in recordings.csv")
-    cache = args.out/".cache"
-    cache.mkdir(parents=True, exist_ok=True)
-    client = urllib.request.build_opener(NoRedirect())
+    client = key = None
     clips = []
+    made = 0
     for i, row in enumerate(rows, 1):
         name = row["file"]
-        if not re.fullmatch(r"/VOICE/[A-Z0-9_]{1,8}/[A-Z0-9_]{1,8}\.WAV", name):
-            raise ValueError(f"Invalid manifest path: {name}")
-        ident = hashlib.sha256(json.dumps([URL, RESOURCE, SPEAKER, RATE, row["spoken"]],
-                                           ensure_ascii=False).encode()).hexdigest()
-        cached = cache/(ident+".wav")
+        cached = cached_paths[name]
         if not cached.exists():
-            if args.offline:
+            if not args.synthesize_new or name not in NEW_PATHS:
                 raise SystemExit(f"{name}: no verified-voice cache entry; no API call made")
+            if client is None:
+                key = api_key()
+                if not key:
+                    parser.error("DOUBAO_TTS_API_KEY missing; no API call made")
+                client = urllib.request.build_opener(NoRedirect())
             try:
                 audio = synthesize(client, key, row["spoken"])
-            except (OSError, ValueError, RuntimeError) as error:
+                frames(audio)
+            except (OSError, ValueError, RuntimeError, wave.Error) as error:
                 raise SystemExit(f"{name}: {error}; batch stopped, no automatic retry") from None
-            verify(audio)
-            cached.with_suffix(".tmp").write_bytes(audio)
-            cached.with_suffix(".tmp").replace(cached)
+            write_atomic(cached, audio)
+            made += 1
+            print(f"TTS complete: {name}", flush=True)
         audio = cached.read_bytes()
-        frames = verify(audio)
-        dest = args.out/name.lstrip("/")
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.with_suffix(".tmp").write_bytes(audio)
-        dest.with_suffix(".tmp").replace(dest)
-        clips.append({k: row[k] for k in ("file", "event", "eligible")} |
-                     {"frames": frames, "sha256": hashlib.sha256(audio).hexdigest()})
+        n = frames(audio)
+        write_atomic(args.out/name[1:], audio)
+        clips.append({**row, "frames": n, "sha256": digest(audio)})
         if i == 1 or i % 10 == 0 or i == len(rows):
-            print(f"{i}/{len(rows)} {name} ({frames} frames)", flush=True)
+            print(f"{i}/{len(rows)} {name} ({n} frames)", flush=True)
     if not args.only:
-        index = args.out/"VOICE/INDEX.JSN"
-        index.write_text(json.dumps({"version": 1, "rate": RATE, "channels": 1, "bits": 16,
-                                     "resource": RESOURCE, "speaker": SPEAKER, "clips": clips}, ensure_ascii=False), encoding="utf-8")
-        sums = index.with_name("HASHES.SUM")
-        sums.write_text("".join(f"{clip['sha256']}  {clip['file']}\n" for clip in clips), encoding="ascii")
+        checksums = {clip["file"][1:]: clip["sha256"] for clip in clips}
+        for path, data in ((LINES, SHEET.read_bytes()), (BOOK, card_guide()),
+                           (INDEX, json.dumps({**META, "clips": clips}, ensure_ascii=False).encode())):
+            write_atomic(args.out/path, data)
+            checksums[path] = digest(data)
+        write_atomic(args.out/SUMS, hash_list(checksums))
         package = args.out/"flower-voice-pack.zip"
         with ZipFile(package.with_suffix(".tmp"), "w", ZIP_DEFLATED) as z:
-            z.write(index, "VOICE/INDEX.JSN")
-            z.write(sums, "VOICE/HASHES.SUM")
-            for clip in clips:
-                path = clip["file"].lstrip("/")
-                z.write(args.out/path, path)
+            for path in [*checksums, SUMS]:
+                z.writestr(ZipInfo(path), (args.out/path).read_bytes(), compress_type=ZIP_DEFLATED)
+        with ZipFile(package.with_suffix(".tmp")) as z:
+            verify_pack(z, rows)
         package.with_suffix(".tmp").replace(package)
-        print(f"Completed {len(clips)} clips: {package}")
+        print(f"Verified {len(clips)} clips ({made} newly synthesized, {len(clips)-made} cached): {package}")
 
 
 if __name__ == "__main__":

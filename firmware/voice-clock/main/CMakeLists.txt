@@ -1,17 +1,19 @@
 idf_component_register(SRCS "main.c" "clock_schedule.c" "clock_media.c" "clock_network.c" "clock_dialog.c"
+                       "clock_cloud_keys.c" "clock_cloud.c" "clock_asr.c" "clock_agent.c" "clock_tts.c"
                        "../../bringup/main/led.c"
     INCLUDE_DIRS "." PRIV_INCLUDE_DIRS "../../bringup/main" "${CMAKE_CURRENT_BINARY_DIR}"
     PRIV_REQUIRES esp_driver_gpio esp_driver_i2s esp_driver_sdspi esp_driver_spi
                   fatfs sdmmc esp_timer esp_hw_support nvs_flash esp_wifi esp_netif esp_event
-                  bt protocomm network lwip esp_http_client mbedtls json)
+                  bt protocomm network lwip esp-tls http_parser mbedtls json esp_rom)
 idf_build_get_property(idf_python PYTHON)
 set(catalog "${CMAKE_CURRENT_BINARY_DIR}/voice_catalog.inc")
+set(voice_manifest "${CMAKE_CURRENT_LIST_DIR}/../../../assets/voice-clock/recordings.csv")
 set(FLOWER_PACK_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../scripts/local/S_yOMisdm22" CACHE PATH
     "Root of the verified S_yOMisdm22 card pack (contains VOICE)")
 add_custom_command(OUTPUT "${catalog}"
     COMMAND "${idf_python}" "${CMAKE_CURRENT_LIST_DIR}/make_catalog.py"
-            "${CMAKE_CURRENT_LIST_DIR}/../recordings.csv" "${catalog}" "${FLOWER_PACK_ROOT}"
-    DEPENDS "make_catalog.py" "../recordings.csv" "${FLOWER_PACK_ROOT}/VOICE/INDEX.JSN"
+            "${voice_manifest}" "${catalog}" "${FLOWER_PACK_ROOT}"
+    DEPENDS "make_catalog.py" "${voice_manifest}" "${FLOWER_PACK_ROOT}/VOICE/INDEX.JSN"
             "${FLOWER_PACK_ROOT}/VOICE/SYS/CARDERR.WAV" VERBATIM)
 add_custom_target(flower_voice_catalog DEPENDS "${catalog}")
 if(NOT EXISTS "${FLOWER_PACK_ROOT}/VOICE/SYS/CARDERR.WAV")

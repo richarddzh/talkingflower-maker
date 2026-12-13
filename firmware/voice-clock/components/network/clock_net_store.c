@@ -32,25 +32,25 @@ bool clock_credential_valid(const clock_credential_t *c)
     return true;
 }
 
-esp_err_t clock_factory_blob(const char *name, void *out, size_t size)
+static esp_err_t open_cipher(mbedtls_gcm_context *g, bool saving)
 {
     nvs_handle_t nvs;
-    size_t n = size;
-    esp_err_t err = nvs_open(CLOCK_FACTORY_NS, NVS_READONLY, &nvs);
+    uint8_t key[32] = {0};
+    size_t size = sizeof(key);
+    esp_err_t err = nvs_open("flower", saving ? NVS_READWRITE : NVS_READONLY, &nvs);
     if (err == ESP_OK) {
-        err = nvs_get_blob(nvs, name, out, &n);
+        err = nvs_get_blob(nvs, "tfkey", key, &size);
+        if (saving && err == ESP_ERR_NVS_NOT_FOUND) {
+            // Created only after a successful Wi-Fi association, with RF entropy available.
+            esp_fill_random(key, sizeof(key));
+            size = sizeof(key);
+            err = nvs_set_blob(nvs, "tfkey", key, size);
+            if (err == ESP_OK) err = nvs_commit(nvs);
+        }
         nvs_close(nvs);
     }
-    if (err == ESP_ERR_NVS_NOT_FOUND) return ESP_ERR_NOT_FOUND;
-    if (err == ESP_OK && n != size) return ESP_ERR_INVALID_SIZE;
-    return err;
-}
-
-static esp_err_t open_cipher(mbedtls_gcm_context *g)
-{
-    uint8_t key[32], zero[32] = {0};
-    esp_err_t err = clock_factory_blob("tfkey", key, sizeof(key));
-    if (err == ESP_OK && (!memcmp(key, zero, sizeof(key)) ||
+    if (err == ESP_ERR_NVS_NOT_FOUND) err = ESP_ERR_NOT_FOUND;
+    if (err == ESP_OK && (size != sizeof(key) || !memcmp(key, (uint8_t[32]){0}, sizeof(key)) ||
         mbedtls_gcm_setkey(g, MBEDTLS_CIPHER_ID_AES, key, 256))) err = ESP_FAIL;
     mbedtls_platform_zeroize(key, sizeof(key));
     return err;
@@ -102,7 +102,7 @@ esp_err_t clock_store_load(clock_credential_t *out)
 {
     mbedtls_gcm_context g;
     mbedtls_gcm_init(&g);
-    esp_err_t err = open_cipher(&g);
+    esp_err_t err = open_cipher(&g, false);
     uint32_t gen;
     int active;
     if (err == ESP_OK) err = newest(&g, out, &gen, &active, false);
@@ -126,7 +126,7 @@ esp_err_t clock_store_save(const clock_credential_t *c)
     if (mkdir("/tf/CFG", 0700) && errno != EEXIST) return ESP_FAIL;
     mbedtls_gcm_context g;
     mbedtls_gcm_init(&g);
-    esp_err_t err = open_cipher(&g);
+    esp_err_t err = open_cipher(&g, true);
     clock_credential_t tmp;
     uint32_t gen = 0;
     int active = -1;

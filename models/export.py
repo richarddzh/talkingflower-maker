@@ -37,9 +37,11 @@ guide_views=[
     ("battery-service","battery-service","65,0,175"), ("key-service","key-service","83,0,4"),
 ]
 def render(view,part,camera):
-    if view=="key-service":
-        export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize=900,600","--colorscheme=Tomorrow",
-               "--projection=o","--camera=14,-165,29.5,14,0,29.5")
+    if view in ("key-service","soundpath"):
+        size,pose=(("900,600","14,-165,29.5,14,0,29.5") if view=="key-service" else
+                   ("1000,960","320,-12,74,0,0,59"))
+        export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize="+size,
+               "--colorscheme=Tomorrow","--projection=o","--camera="+pose)
         return
     export(part,"renders/"+view+".png","-D","preview_meshes=true","--imgsize=900,840" if (view,part,camera) in guide_views else "--imgsize=1000,960",
            "--colorscheme=Tomorrow","--projection=o","--viewall","--autocenter","--camera=0,0,0,"+camera+",360")

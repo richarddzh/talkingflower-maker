@@ -13,7 +13,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import pcbnew as k
 from cat_silkscreen import verify_cats
 from jlc_assembly import pack as pack_assembly
-from mechanical import TF_CENTER_FROM_ROW, TF_SIZE, TF_STACK, geometry, point
+from mechanical import TF_CENTER_FROM_ROW, TF_SIZE, TF_STACK, TF_STACK_STANDARD, geometry, point
 from pin_guide import write as write_pin_guide
 from profile_geometry import MODULE, MOUNTS
 from generate import BRAND, LEGENDS, REVISION
@@ -108,6 +108,7 @@ if vertices[-1]==vertices[0]: vertices.pop()
 interface={"revision":revision,"board_sha256":digest,"mm":"case XY; +Y rear",
            "power_module_xy":[[MODULE[0],-MODULE[3]],[MODULE[2],-MODULE[1]]],
            "tf_size":TF_SIZE,"tf_center_from_row":TF_CENTER_FROM_ROW,"tf_stack":TF_STACK,
+           "tf_stack_standard":TF_STACK_STANDARD,
            "outline":vertices,
            "edge":[[world(e.GetStart()),world(e.GetArcMid()) if e.GetShape()==k.SHAPE_T_ARC else None,world(e.GetEnd())]
                    for e in sorted(edges,key=lambda e:(e.GetStartX(),e.GetStartY()))],

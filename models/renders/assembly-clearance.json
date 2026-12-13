@@ -1,7 +1,8 @@
 {
-  "board_sha256": "29f90866f5c8de51e26052ad6ec118e5eb23b41739573a24f224bec01b966585",
-  "lid_sha256": "be938a33789ad8e1307ca0619f22951428675489691a885754fce18a43f83a54",
+  "board_sha256": "b22887ce7cb4f7cb01f06a1f24563d79a157bdbb743dd093285023f15ac0b019",
+  "lid_sha256": "494a16cbb3ab58321cc3559a18afda640c3684302730331887ef96003b01c124",
   "body_sha256": "7b7e07a781c83e96066cdfb7393461e8e7fed91ed119e08c807d4a7d5fdc32c2",
+  "horn_sha256": "ed0aa26afec7e0ccf10083e30ca8a3c186773aea6170265bc8acbd307324c038",
   "pcb_top": 11.4,
   "rear_pocket": {
     "pack_nominal": [
@@ -977,11 +978,101 @@
     }
   },
   "speaker_tf": {
-    "tf_top": 21.9,
-    "speaker_bottom": 22.529980000000002,
-    "speaker_top": 29.72998,
-    "seat": 30.22998,
-    "clearance": 0.6299800000000033,
+    "tf_top": 29.9,
+    "speaker_bottom": 31.40002,
+    "speaker_top": 38.60002,
+    "seat": 39.10002,
+    "clearance": 1.5000200000000028,
+    "center": [
+      0,
+      22
+    ],
+    "horn_mount": [
+      2.5,
+      23.5,
+      41.050000000000004
+    ],
+    "assembly_peak_z": 115.25370483398439,
+    "roof": 31.299999618530276,
+    "cases": {
+      "standard": {
+        "stack": 16.0,
+        "top": 27.4,
+        "roof_clearance": 3.8999996185302734,
+        "speaker_clearance": 4.000019999999999
+      },
+      "legacy": {
+        "stack": 18.5,
+        "top": 29.9,
+        "roof_clearance": 1.3999996185302734,
+        "speaker_clearance": 1.5000199999999992
+      }
+    },
+    "socket_nominal": 8.5,
+    "pin_free": 6.5,
+    "shoulder_nominal": 2.5,
+    "board_nominal": 1.6,
+    "solder_max": 2,
+    "outer_pin_min_required": 0.5,
+    "down_facing_cage_gauge": [
+      14,
+      16,
+      2.4
+    ],
+    "card_sweep_z": [
+      17,
+      26.1
+    ],
+    "min_sleeve_wall_sample": 2.0,
+    "wire_well_roof": 4.1022999999999925,
+    "wire": [
+      [
+        14,
+        11.9,
+        35.2
+      ],
+      [
+        14,
+        10.75,
+        34.35
+      ],
+      [
+        14,
+        10.75,
+        28.05
+      ],
+      [
+        14,
+        9.1,
+        27.45
+      ],
+      [
+        14,
+        7.2,
+        27.45
+      ],
+      [
+        14.6,
+        5.85,
+        27.9
+      ],
+      [
+        14.6,
+        4.7,
+        30.5
+      ],
+      [
+        14.6,
+        4.7,
+        32.8
+      ],
+      [
+        14.6,
+        3.8,
+        34.2
+      ]
+    ],
+    "wire_diameter": 1.1,
     "overlap": [
       19.0,
       10.35
@@ -1013,8 +1104,8 @@
         12
       ],
       "top": 28.299999999999997,
-      "roof": 28.599998855590822,
-      "clearance": 0.2999988555908253
+      "roof": 28.799999618530276,
+      "clearance": 0.4999996185302784
     },
     {
       "name": "external module gauge",
@@ -1027,8 +1118,8 @@
         17.0
       ],
       "top": 24.4,
-      "roof": 28.599998855590822,
-      "clearance": 4.199998855590824
+      "roof": 28.799999618530276,
+      "clearance": 4.399999618530277
     },
     {
       "name": "C3 native Type-C shell",
@@ -1460,9 +1551,9 @@
         19.0,
         28.5
       ],
-      "top": 21.9,
-      "roof": 28.599998855590822,
-      "clearance": 6.699998855590824
+      "top": 29.9,
+      "roof": 31.299999618530276,
+      "clearance": 1.399999618530277
     }
   ]
 }

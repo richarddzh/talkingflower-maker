@@ -19,14 +19,14 @@ photos = [
     ("models/renders/rear.png","04","无隔挡的共享后槽","电池盒与线头同槽松放；并无专用线格。两线路径经底面凹槽进入，不在壳外绕行。"),
     ("models/renders/exploded.png","05","三个打印件","底壳与后槽是一件，另两件是盖板和花筒；电池盒可独立向上取出。商品模块是尺寸示意。"),
     ("models/renders/wiring.png","06","矮端子从前进线","左正右地。电池先接外部稳压模块，不得直接接 J10。"),
-    ("models/renders/soundpath.png","07","打开的声道","深色为扬声器包络。硬边框胶粘，振膜朝 27 × 17 mm 开窗，经 Ø17 喉口通往中空花冠。剖切仅用于展示。"),
+    ("models/renders/soundpath.png","07","抬高后的喇叭与连续声道","喇叭与局部筒座一起上移 8.90 mm，保留其余盖面和按键高度。硬框支承在胶肩上，振膜朝声窗，开口通往中空花冠。剖切仅用于展示。"),
     ("kicad/renders/top.png","08","四孔载板元件面","保留 10.8 mm 猫标，另印 PangMiaoMiao TalkingFlower；按键标 SW1 KEY io0，J3/J4 信号脚标信号名及小写 io 号。"),
     ("kicad/renders/bottom.png","09","载板焊点面","背面保留原尺寸 17 mm 小猫线稿，另印 PangMiaoMiao TalkingFlower，均避开焊盘和固定孔。"),
     ("kicad/renders/front-pin-guide.svg","10","正面逐孔核对 · 不用翻板","从最终 KiCad 文件的焊盘坐标和网络生成，用于放大看脚序；不是丝印层替代图。插模块前可直接对照正面实物。"),
 ]
 piece_views = {
     "底壳":[("body-inside","一体的薄壁单槽底壳","四柱托板，H3 可不锁；后槽无分格，供盒体与线头自由排布。"),("body-bottom","翻面看走线与减料","从底面装线，保留顶皮、承重筋和桌面支撑，电池槽不用另做一个盖。"),("body-side","侧看连接处","主筒后弧收成圆角短边，为槽斗向前让位；电源线和软排线不跨外侧。")],
-    "盖板":[("lid-outer","外侧","喇叭沉在台面下，只保留号筒座和局部功放插头凸台。"),("lid-inner","下沉喇叭与浅胶槽","喇叭发声面朝上，31.6 × 21.6 mm 胶槽深 1.6 mm；功放插头在独立局部空间内布置。"),("lid-edge","侧面","外裙下包 7.6 mm，经过 USB 上方仍连续，不带细长吊耳。")],
+    "盖板":[("lid-outer","外侧","保留原按键高度；声腔和功放插头的局部盖面见剖面。"),("lid-inner","喇叭承肩与胶槽","喇叭发声面朝上；硬框坐在胶肩上，功放插头有独立装配空间。"),("lid-edge","侧面","外裙下包 7.6 mm，经过 USB 上方仍连续，不带细长吊耳。")],
     "号筒":[("horn-mouth","正对花冠","浅六瓣开口朝听者。"),("horn-profile","侧面看弯道","细颈很短，声道由底部快速展开。"),("horn-throat","根部蝴蝶结","宽圆叶片与号筒一体打印，不侵入声道；Ø15.14 mm 小端进定位圈，只在外圈点胶。")],
 }
 
@@ -86,7 +86,8 @@ def bom_table():
         attr=f' data-photo="{escape(url)}"' if url else ''
         pic=f'<a class="partpic" href="{escape(gallery)}" target="_blank" rel="noreferrer"{attr} aria-label="{code} 商城图册">{part_icon(ref,sockets.get(ref,0))}</a>'
         name,role=names[code]
-        result.append(f'<tr><td>{pic}</td><td>{escape(row["位号"])}</td><td><strong>{escape(name)}</strong><br>{escape(role)}<br><span class="hint">{escape(row["型号"])} · {escape(row["封装"])}</span></td><td>{spec}<br><a href="{escape(gallery)}" target="_blank" rel="noreferrer">看商城原图 ↗</a></td></tr>')
+        badge='<mark><strong>核订单：标准 8.5 mm</strong></mark><br>' if ref=="J4" else ""
+        result.append(f'<tr><td>{pic}</td><td>{escape(row["位号"])}</td><td>{badge}<strong>{escape(name)}</strong><br>{escape(role)}<br><span class="hint">{escape(row["型号"])} · {escape(row["封装"])}</span></td><td>{spec}<br><a href="{escape(gallery)}" target="_blank" rel="noreferrer">看商城原图 ↗</a></td></tr>')
     count=len({r["嘉立创元器件编号"] for r in rows})
     placements=sum(len(r["位号"].split(",")) for r in rows)
     return "".join(result), f"{count} 种订料，对应 {placements} 个焊装位号"
@@ -134,6 +135,17 @@ height=MOUNT+max(p[2] for t in mesh("horn") for p in t)
 clearances=dict(clearance_rows())
 fit=json.loads((root/"models/renders/assembly-clearance.json").read_bytes())
 speaker_tf=fit["speaker_tf"]
+board_interface=json.loads((root/"kicad/checks/case-interface.json").read_bytes())
+standard_tf_top=PCB+board_interface["tf_stack_standard"]
+if abs(speaker_tf["tf_top"]-PCB-board_interface["tf_stack"])>.01:
+    raise ValueError("Speaker clearance was not measured with the released TF envelope")
+overlap=speaker_tf["overlap"]
+if min(overlap)>0:
+    speaker_relation=(f"俯视重叠 {overlap[0]:.2f} × {overlap[1]:.2f} mm；在重叠区，"
+                      f"标准装配上限到喇叭至少 {speaker_tf['speaker_bottom']-standard_tf_top:.2f} mm，"
+                      f"按旧矮座部分插入的更高包络仍留 {speaker_tf['clearance']:.2f} mm。")
+else:
+    speaker_relation="喇叭与 TF 的最大装配包络在俯视方向错开；两者的 Z 高度差并非垂直干涉。"
 pocket=fit["rear_pocket"]
 lo,hi=pocket["shared_cavity"]
 gx,gy,gz=pocket["pack_gauge"]
@@ -150,6 +162,7 @@ stack_rows="".join(
     f"<td>{r['size'][0]:.2f} × {r['size'][1]:.2f}</td><td>{r['top']-PCB:.2f}</td>"
     f"<td>{r['roof']-PCB:.2f}</td><td>{r['clearance']:.2f}</td></tr>" for label,r in clearances.items())
 for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{height:.2f}","depth":f"{depth:.2f}","saved_depth":f"{107.4-depth:.2f}","body_cm3":f"{body_cm3:.2f}","seat":f"{SEAT:.2f}","mount":f"{MOUNT:.2f}","rim":f"{RIM:.2f}","pcb_bottom":f"{PCB_BOTTOM:.2f}","pcb":f"{PCB:.2f}","cam_status":cam_status,"gallery":"".join(map(photo,photos[1:])),
+                  "assembly_notices":(here/"assembly-notices.html").read_text(encoding="utf-8"),
                   "body_sha":fit["body_sha256"],"lid_sha":fit["lid_sha256"],"wall":num(pocket["wall_thickness"]),
                   "saved_cm3":f"{56.340344-body_cm3:.2f}","saved_pct":f"{100*(1-body_cm3/56.340344):.1f}",
                   "footprint":photo(("models/renders/footprint.svg","俯视","号筒投影与真实支撑边界",f"相对桌面接触凸包的带符号余量 {margin:+.2f} mm；均匀材料号筒形心偏心 {horn_offset:.2f} mm。")),
@@ -160,13 +173,13 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                                  ("skirt","D–D","盖裙与截短后缘","盖裙的侧面横剖不等于完整圆筒；后缘单独让位给槽斗。"),
                                  ("stacks","E–E","模块高度与合盖净空","按实际盖板网格剖切，并检查整个模块包络而非只量中心。"),
                                  ("lead","F–F","功放引线与按键旁端子","纵剖绘出功放白座到喇叭前右侧的走线，另附电源端子与按键凹盘横剖。"),
-                                 ("speaker-tf","G–G","纵剖：TF 与喇叭共用平面占位","剖切位置取在俯视重叠区内，标出 PCB、TF、喇叭和局部盖顶。"),
+                                 ("speaker-tf","G–G","TF 最高焊点与新版喇叭座","对比标准 8.5 mm 排母、旧矮座不完全插入的最大包络，以及喇叭背部与局部盖面。"),
                                  ("battery","H–H","共享后槽：就位、提出、收线和双孔","左侧按相同比例画出整盒的两个位置；右侧实切隐藏走线和减重腔。槽内没有电池与插头之间的隔挡。")]),
                   "pocket_fit":f"电池盒标称 {sizes(pocket['pack_nominal'])} mm（宽 × 厚 × 高）；以 {sizes(pocket['pack_gauge'])} mm 较大量规核算。整个共享槽的直壁净宽 × 深为 {sizes((hi[0]-lo[0],hi[1]-lo[1]))} mm，不把圆角当作直角可用空间。槽底 Z{num(lo[2])}，槽缘 Z{num(hi[2])}，量规顶比槽缘低 {num(hi[2]-lo[2]-gz)} mm。",
                   "pocket_use":f"按图中示例布线，从指槽握住盒体，向上提 {num(pocket['lift'])} mm，再到壳外开盒、拨开关或换电池。电池线在共享槽内的收纳路径长 {pocket['lead_length_in_lane']:.1f} mm，整盒提出后需 {pocket['lead_length_lifted']:.1f} mm；未含电子舱段。插头与活动线长须用实物确认。",
                   "clearance_proof":f"花型口与内收槽斗沿前后方向至少相隔 {pocket['compact']['horn_pocket_min_y_gap']:.3f} mm，整盒上提扫掠与花型口至少相隔 {pocket['compact']['horn_pack_sweep_min_y_gap']:.3f} mm。保留 TF 卡完整后拔行程后的最小余量为 {pocket['compact']['tf_service_min_y_gap']:.2f} mm。",
                   "cable_gauges":f"收纳端直式 Type-C 整头量规（宽 × 厚 × 长）{sizes(pocket['usb_go'])} mm；电源线束量规 {sizes(pocket['wire_go'])} mm。断电开盖，抬壳至少 {num(pocket['underside']['bottom_rotation_lift'])} mm 从底部转平回送；这与板端薄插头的插合高度不同。不能据此保证任意直角头或长尾套都能通过。",
-                  "speaker_fit":f"PCB 底 / 顶 Z{PCB_BOTTOM:.2f} / Z{PCB:.2f}，PCB＋排母＋TF 量规顶 Z{speaker_tf['tf_top']:.2f}，喇叭底 / 顶 Z{speaker_tf['speaker_bottom']:.2f} / Z{speaker_tf['speaker_top']:.2f}，胶肩实网格 Z{speaker_tf['seat']:.2f}。俯视重叠 {speaker_tf['overlap'][0]:.2f} × {speaker_tf['overlap'][1]:.2f} mm，重叠处最不利叠高仍留 {speaker_tf['clearance']:.2f} mm；平盖顶 Z{COMMON_TOP:.2f}。",
+                  "speaker_fit":f"以载板顶面 Z{PCB:.2f} 为基准，标准 J4 量规最高焊点 Z{standard_tf_top:.2f}；兼容旧座的更高量规顶 Z{speaker_tf['tf_top']:.2f}。喇叭底 / 顶 Z{speaker_tf['speaker_bottom']:.2f} / Z{speaker_tf['speaker_top']:.2f}，胶肩实网格 Z{speaker_tf['seat']:.2f}。{speaker_relation} 平盖顶 Z{COMMON_TOP:.2f}。",
                   "amp_fit":f"功放含排母板顶量规 Z{PCB+13:.2f}，白色端子本体预览顶 Z{PCB+16.3:.2f}；盖内最低 Z{amp['roof']:.2f}，距端子估算顶 {amp['roof']-PCB-16.3:.2f} mm。插头及线尾合并量规最高 Z{amp['top']:.2f}，最低净空 {amp['clearance']:.2f} mm。",
                   "terminal_fit":f"电源端子量规顶 Z{terminal['top']:.2f}，占位上方最低盖内面 Z{terminal['roof']:.2f}，净空 {terminal['clearance']:.2f} mm。",
                   "stack_rows":stack_rows,

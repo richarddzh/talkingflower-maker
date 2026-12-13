@@ -1,6 +1,7 @@
 // Millimetres. Assembly coordinates: +Z up, -Y front, +Y toward USB.
 include <carrier-interface.scad>
 include <pocket.scad>
+include <speaker-interface.scad>
 part="assembly"; // assembly | exploded | rear | wiring | soundpath | body | lid | horn
 preview_meshes=false; // export.py uses the finished solids for the illustrated guide
 $fn=96;
@@ -46,7 +47,8 @@ amp_at=amp_row+[-7.5,0];
 // Seller photo: seven 2.54 mm pads calibrate the white socket, not its height.
 amp_port=amp_row+[-13.55,.05];
 amp_port_roof=pcb_top+28.2-rim; // local acceptance envelope; confirm with the mated plug
-seat=panel_top-1.0;
+tf_roof=pcb_top+19.9-rim;
+seat=panel_top+7.9; // +8.9 from the low-socket lid, not a global deck lift.
 horn_mount=seat+1.95;
 collar_top=horn_mount+3.9;
 key_lip=pcb_top+15.6-rim;
@@ -327,6 +329,18 @@ module speaker_plenum(){
     }
     at(voice,horn_mount-.35) cylinder(r=8.5*horn_scale,h=.35+eps);
 }
+module speaker_pod(){
+    // The local sleeve has a blind wire well: it vents to the electronics
+    // cavity below, never to the upper acoustic chamber or to outside air.
+    h=seat+1.55-panel_base;
+    at(speaker_at,panel_base) rounded(35.6,25.6,3,h);
+    at([14,11.85],panel_base) rounded(7.5,7.6,2.45,seat+.1-panel_base);
+    hull(){
+        at(speaker_at,seat+1.55-eps) rounded(35.6,25.6,3,eps);
+        at(voice,horn_mount+1.55-eps) cylinder(r=12.3,h=eps);
+    }
+    at(voice,seat) cylinder(r=12.3,h=collar_top-seat);
+}
 module face(){
     difference(){
         union(){
@@ -338,21 +352,18 @@ module face(){
                 upper_slice(joint-eps,case_inset+case_wall,1.05+2*eps);
             }
             for(i=lid_indices) lid_insert(i);
-            at(speaker_at,seat-1.6) rounded(34.4,24.4,2,1.6+eps);
-            at(voice,panel_top-eps) cylinder(r=12.3,h=collar_top-panel_top+eps);
-            // The wide end of the plenum must stay under solid stock where it crosses the deck.
-            hull(){
-                at(speaker_at,panel_top-eps) rounded(35,25,2.8,eps);
-                at(voice,horn_mount+.35-eps) cylinder(r=13,h=eps);
-            }
+            speaker_pod();
+            // Only the TF footprint needs higher headroom. It merges with the
+            // rear sleeve, but stops before the lowered MX tray at the front.
+            at(tf_at,panel_top-eps) rounded(23.2,32.6,2.3,tf_roof+panel-panel_top+eps);
             at(amp_port,panel_top-eps)
                 rounded(14,16,2.7,amp_port_roof+panel-panel_top+eps);
         }
         at(amp_port,panel_base-eps) rounded(10,12.2,.7,amp_port_roof-panel_base+eps);
-        at(speaker_at,seat-1.6-eps)
-            rounded(speaker.x+2*speaker_gap,speaker.y+2*speaker_gap,1,1.6+2*eps);
-        // Front-right speaker lead exit; stop below the sealing shoulder.
-        at([13.6,10.5],panel_base-.65) rounded(4,4,.6,1.05);
+        at(tf_at,panel_base-eps) rounded(tf_size.x+.8,tf_size.y+.8,.6,tf_roof-panel_base+eps);
+        at(speaker_at,panel_base-eps)
+            rounded(speaker.x+2*speaker_gap,speaker.y+2*speaker_gap,1,seat-panel_base+eps);
+        at([14,11.85],panel_base-eps) rounded(3.9,4,.65,seat-2.0-panel_base+eps);
         speaker_plenum();
         // Clear the relocated amp corner without opening the lowered key tray.
         at(amp_at+[-8.7,-8.1],pcb_top-rim-eps) rounded(3.4,4,.5,13.9+eps);
@@ -448,6 +459,17 @@ module speaker_example(){
     color(dark) at(speaker_at,-speaker.z) rounded(speaker.x,speaker.y,2.6,speaker.z);
     color([.29,.29,.28]) at(speaker_at,-.02) rounded(24,15,6,.05);
 }
+module speaker_wires(){
+    for(i=[-.55,.55]) color(i<0?[.72,.20,.14]:dark)
+        for(j=[1:len(speaker_lead)-1]) hull()
+            for(p=[speaker_lead[j-1],speaker_lead[j]]) translate(p+[i,0,0]) sphere(d=speaker_lead_d,$fn=16);
+}
+module speaker_seal(){
+    color([.45,.42,.4]) at(speaker_at,-.5) difference(){
+        rounded(29,19,1.6,.5);
+        translate([0,0,-eps]) rounded(27.5,17.5,1.3,.5+2*eps);
+    }
+}
 module battery(lift=0){
     at(pack_center,shared_cavity[0].z+lift){
         color(dark) rounded(pack_nominal.x,pack_nominal.y,2,pack_nominal.z);
@@ -463,11 +485,27 @@ module battery_leads(lift=0){
             for(p=[points[j-1],points[j]])
                 translate(p+[i,0,0]) sphere(d=1.3,$fn=12);
 }
-module electronics(){
+module tf_example(){
+    // Nominal full seating, not proof of contact depth. Only the inner row mates.
+    tf_face=1.6+8.5+2.5;
+    color(dark) at(tf_row,1.6+8.5/2) cube([15.24,2.54,8.5],center=true);
+    color(dark) at(tf_row+[0,-1.27],tf_face-2.5/2) cube([15.24,5.08,2.5],center=true);
+    for(p=pads_J4) for(dy=[0,-2.54]){
+        color(brass) at(p+[0,dy],tf_face-2.5-6.5/2) cube([.64,.64,6.5],center=true);
+        color([.68,.7,.69]) at(p+[0,dy],tf_face+1.6) cylinder(d1=1.6,d2=.55,h=2);
+    }
+    color([.10,.28,.55]) at(tf_at,tf_face) rounded(18.4,27.6,.6,1.6);
+    color([.65,.65,.62]) at(tf_at+[0,6.25],tf_face-1.8) rounded(13,15,.4,1.8);
+}
+module board_example(){
     color([.08,.40,.28]) difference(){
         linear_extrude(1.6) polygon(board_outline);
         for(p=board_holes) through(p,-.1,2);
     }
+}
+module electronics(){
+    board_example();
+    tf_example();
     for(b=[concat(c3_at,[18,23.5]),concat(amp_at,[20,18.5])]){
         color([.12,.35,.44]) at([b.x,b.y],10.1) rounded(b[2],b[3],1,1.6);
     }
@@ -478,12 +516,7 @@ module electronics(){
     for(x=[-5.2,5.2]) color(pale) at(c3_at+[x,1.3],11.7) rounded(4,5,.65,2.4);
     color([.67,.24,.21]) at(c3_at+[0,-10.65],11.7) rounded(7,1.9,.2,1.8);
     color(pale) at(amp_port,11.7) rounded(5.5,6.6,.6,6.2);
-    color(dark) at(tf_row,1.6+2.5) cube([15.24,2.54,5],center=true);
-    color(dark) at(tf_row+[0,-1.27],1.6+5+1.27) cube([15.24,5.08,2.54],center=true);
-    color(brass) for(p=pads_J4) at(p+[0,-2.54],1.6+2.9)
-        cube([.64,.64,4.2],center=true);
-    color([.10,.28,.55]) at(tf_at,1.6+5+2.54) rounded(18,27.5,.6,1.6);
-    color([.65,.65,.62]) at(tf_at+[0,6.25],1.6+5+2.54-1.8) rounded(13,15,.4,1.8);
+    color([.74,.72,.68]) at(amp_port,17.9) rounded(5.2,6.4,.5,7.5);
     color([.18,.31,.35]) at(mic,10.1) difference(){
         cylinder(d=14,h=1);
         cylinder(d=1.3,h=1.1);
@@ -526,9 +559,11 @@ module assembly(gap=0){
     battery(gap*1.6);
     color(green) shown_body();
     board_pose(pcb_z+gap) electronics();
-    if(gap==0){harness();battery_leads();usb_example();}
+    if(gap==0){harness();speaker_wires();battery_leads();usb_example();}
     color([.29,.40,.34]) at(on_board(key),pcb_top+key_stem-cap_engagement+gap) cap_envelope();
-    translate([0,0,rim+seat+gap*1.65]) speaker_example();
+    translate([0,0,rim+seat+gap*1.65]) {
+        speaker_seal(); translate([0,0,-.5]) speaker_example();
+    }
     color(pale) translate([0,0,rim+gap*2]) shown_lid();
     color(brass) at(voice,rim+horn_mount+gap*2.8) rotate([0,0,horn_yaw]) shown_horn();
 }
@@ -580,7 +615,10 @@ else if(part=="soundpath") {
     // Bisect along the curved duct centreline. These cuts are preview-only.
     color(pale) sound_half() translate([0,0,rim]) shown_lid();
     color(brass) sound_half() at(voice,rim+horn_mount) rotate([0,0,horn_yaw]) shown_horn();
-    sound_half() translate([0,0,rim+seat]) speaker_example();
+    sound_half() translate([0,0,rim+seat]){
+        speaker_seal(); translate([0,0,-.5]) speaker_example();
+    }
+    sound_half() board_pose(pcb_z){board_example(); tf_example();}
 }
 else if(part=="assembly") assembly();
 else if(part=="battery-service"){
@@ -593,7 +631,7 @@ else if(part=="key-service"){
     for(i=[0:1]) translate([28*i,0,0]) {
         color(pale) intersection(){
             translate([-on_board(key).x,-on_board(key).y,rim]) shown_lid();
-            translate([-12,-2,rim-4]) cube([24,14,15]);
+            translate([-12,-1,rim-4]) cube([24,2,15]);
         }
         color(dark) translate([0,0,pcb_top]) rounded(15.6,15.6,1,11.1);
         color(brass) translate([0,0,pcb_top+key_stem-cap_engagement-key_travel*i]) cap_envelope();

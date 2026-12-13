@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Talking Flower · 紧凑单槽轻量版整机设计图册</title>
+<title>Talking Flower · 标准排母与 TF 双工况避让版整机图册</title>
 <style>
 :root{color:#16352e;background:#f3f5ef;font:16px/1.6 system-ui,sans-serif}
 main{max-width:1150px;margin:auto;padding:1.6rem}a{color:#165e4c}
 nav,.files{display:flex;flex-wrap:wrap;gap:.8rem}section{margin:2.5rem 0}
+#order-notices{border-left:4px solid #aa5a0e;background:#fff6e6;padding:.3rem 1rem}mark{background:#ffdf92;color:#33210e}
 .grid,.twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem}
 figure{margin:.4rem 0;background:white;border-radius:12px;overflow:hidden}
 figcaption{padding:.75rem}figcaption small{margin-right:.5rem}figcaption p{margin:.3rem 0 0}
@@ -19,12 +20,13 @@ table{width:100%;border-collapse:collapse;background:white}td,th{padding:.55rem;
 footer,code{overflow-wrap:anywhere}
 </style></head>
 <body><main>
-<nav><b>TALKING FLOWER</b><a href="#pocket">后槽取盒</a><a href="#sections">剖面</a><a href="#power">供电</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#files">文件</a></nav>
-<section class="twocol"><div><h1>掌上留声机 · 紧凑单槽轻量版</h1>
+<nav><b>TALKING FLOWER</b><a href="#order-notices">下单前必核</a><a href="#pocket">后槽取盒</a><a href="#sections">剖面</a><a href="#power">供电</a><a href="#build">装配</a><a href="#parts">备料</a><a href="#files">文件</a></nav>
+<section class="twocol"><div><h1>掌上留声机 · 标准排母与 TF 双工况避让版</h1>
+{{assembly_notices}}
 <p>后槽内没有隔挡，电池盒、Type-C 头和余线共用一个开放空间。四面直壁与主筒同厚，为 {{wall}} mm。只打印底壳连槽斗、上盖和花筒三件；电池盒沿上方取出，不粘、不扣、不拆盖。</p>
 <p>四个 Ø3.0 mm 非镀孔均有对应支柱，H1 已左移。H3 可以不锁，柱顶仍托板。板框仍为 59.80 × 40.25 mm；元件位置与引脚不变。</p>
-<p>第三版 TF 卡座朝下、开盖从后方水平插拔。喇叭沉在平盖下，保留 1.6 mm 浅胶槽；台上只留号筒座及小块功放插头凸台。</p>
-<p>整机前后深 <b>{{depth}} mm</b>（前版 107.40 mm，缩短 {{saved_depth}} mm），高 {{height}} mm。对比包括盖裙和后槽最外沿，不是只量 PCB 或圆筒直径。</p>{{cam_status}}</div>{{hero}}</section>
+<p>第三版 TF 卡座朝下、开盖从后方水平插拔。<b>更换上盖：</b>喇叭与筒座局部抬高 8.90 mm，底壳和花筒沿用。G—G、F—F 剖面给出两种 TF 叠高、引线和局部盖内空间，不沿用旧版的 0.63 mm 余量。</p>
+<p>整机前后深 <b>{{depth}} mm</b>（原外置后槽 107.40 mm，缩短 {{saved_depth}} mm），高 {{height}} mm。对比包括盖裙和后槽最外沿，不是只量 PCB 或圆筒直径。</p>{{cam_status}}</div>{{hero}}</section>
 <section id="pocket"><h2>后槽怎么用</h2>
 <p>{{pocket_fit}} 槽唇、手指缺口及与圆壳的连接处均有圆角。{{pocket_use}}</p>
 <p>两条线在底壳连接区各走底部暗道，进入同一开放槽后可自由摆放。为保持直提路径，建议把插头放在盒旁而非盒底。剖面中的插头位置是穿线示例，不是另一个打印出来的分格。</p>
@@ -32,10 +34,10 @@ footer,code{overflow-wrap:anywhere}
 <p>{{clearance_proof}} {{cable_gauges}}</p>
 <div class="twocol">{{battery_view}}{{usb}}</div></section>
 <section id="sections"><h2>剖面与尺寸</h2>
-<p>桌面 Z=0，PCB 底/顶 Z{{pcb_bottom}}/{{pcb}}，盖板基准 Z{{rim}}，喇叭承肩 Z{{seat}}，花筒安装面 Z{{mount}}。板、盖和花筒比旧版整体降低 19.5 mm。塑料截面取自实际 STL，元件与导线为装配包络或示意。</p>
+<p>桌面 Z=0，PCB 底/顶 Z{{pcb_bottom}}/{{pcb}}，盖板基准 Z{{rim}}，喇叭承肩 Z{{seat}}，花筒安装面 Z{{mount}}。塑料截面取自实际 STL，元件与导线为装配包络或示意。</p>
 <div class="grid">{{sections}}</div>
 <h3>三个装配断面</h3>
-<p><b>喇叭与 TF（G—G）。</b> {{speaker_fit}} 这不是实物配合保证；首件应量排母叠高、喇叭厚度和胶层。</p>
+<p><b>喇叭与 TF（G—G）。</b> {{speaker_fit}} 焊点按最高 2 mm 计入，不只比较两块 PCB 的板面。首件应在载板上测最高焊点和模块两端肩隙，再试合盖。</p>
 <p><b>喇叭到功放（F—F 左）。</b> {{amp_fit}} 双线从喇叭前右侧的避让槽出线，沿盖下往前到功放白座；避让槽止于胶肩下方，不穿声道。实物线从哪一端出、插头锁扣与线材弯曲仍须确认。</p>
 <p><b>按键与 J10（B—B、F—F 右）。</b> 键沿从平盖 Z31.20 下沉到 Z27.00；最低键帽松手 Z31.70，经过 4.30 mm 全行程触底 Z27.40，仍露出 0.40 mm。20.80 mm 键孔对 18.30 mm 最大帽裙单边留 1.25 mm。{{terminal_fit}} J10 横剖不经过按键中心；实际进指、回弹与进线需试装。</p>
 <h3>合盖净空</h3><p>单位 mm。位置为壳坐标，X 向右、Y 向后。高度相对电路板元件面 Z{{pcb}}；包络不是实际到货件的测量。最低盖面高度在整个平面占位范围内计算。</p>
@@ -55,10 +57,11 @@ footer,code{overflow-wrap:anywhere}
 <li>量实物线头、检查弯线并单独试原生 USB 烧录。实际试配合格后才从底部锁盖。详见<a href="../firmware/bringup/README.md">固件首测</a>与<a href="../kicad/checks/electrical-audit.md">电路首件检查</a>。</li></ol>
 <div class="twocol">{{fixings}}{{key_view}}{{tf}}</div></section>
 <section id="parts"><h2>板厂只打裸板，插件可手焊</h2><p>{{bom_summary}}。六条排母、机械轴和 5 V 接线端子共 41 个通孔焊点。别开普通 SMT 单；需要板厂代焊就单独询插件费。预算目标 ¥300 以内，未取得报价。</p>
+<p><mark><strong>请逐项核对订单的 J4：标准 8.5 mm（C2897369），不是旧 5 mm 矮款。</strong></mark></p>
 <p><button id="catalogLoad" type="button">在线加载立创商品图</button> <span id="catalogStatus" role="status">默认显示离线外形示意。</span></p>
 <table><thead><tr><th>外观</th><th>位号</th><th>器件 / 规格</th><th>立创编号</th></tr></thead><tbody>{{bom}}</tbody></table></section>
 <section id="files"><h2>制作文件</h2><div class="files">{{files}}</div></section>
-<footer>紧凑单槽轻量版 · 未实物试配。成品 STL SHA-256：底壳 <code>{{body_sha}}</code>；上盖 <code>{{lid_sha}}</code>。配套 PCB SHA-256：<code>{{board_sha}}</code>。</footer>
+<footer>标准排母与 TF 双工况避让版 · 未实物试配。成品 STL SHA-256：底壳 <code>{{body_sha}}</code>；上盖 <code>{{lid_sha}}</code>。配套 PCB SHA-256：<code>{{board_sha}}</code>。</footer>
 </main><dialog id="viewer"><form method="dialog"><button>关闭 ×</button></form><img alt=""><p></p></dialog>
 <script>
 const viewer=document.querySelector('#viewer');

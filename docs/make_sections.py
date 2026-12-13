@@ -20,7 +20,7 @@ RIM, PRINT_Z = 28.1, 22.7  # The trimmed lid retains its print datum.
 COMMON_TOP = PCB + 19.8
 JOINT = PCB + 15.6 - 2.4
 SKIRT_BOTTOM = JOINT - 7.6
-SEAT, MOUNT = COMMON_TOP - 1.0, COMMON_TOP + .95
+SEAT, MOUNT = COMMON_TOP + 7.9, COMMON_TOP + 9.85
 SPEAKER, THROAT, HORN_YAW = (0,22), (2.5,23.5), 0
 KEY, KEY_Y = 2.2, -20
 FACE = 41.7
@@ -371,13 +371,14 @@ def lead_section(meshes):
     x,port_y = amp_port_position()
     clearances = dict(clearance_rows())
     amp = clearances["功放插座及线尾"]
+    fit=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())["speaker_tf"]
     terminal = clearances["矮型电源端子"]
     tx,ty = terminal["center"]
     s = Sheet("06", "F—F　喇叭引线与电源端子避让", "尺寸以桌面 Z = 0 为基准",
               "蓝绿轮廓取自打印网格；端子、喇叭、电线为装配包络或示意，非实物测量。")
     outlines = board_outline()
     s.panel(30,132,810,700,"01 / 功放白座 → 喇叭前侧","沿 Y–Z 纵剖，取白座中心 X；右侧为 +Y 后方。")
-    v = View(s,14,365,692+(PCB-.9)*14)
+    v = View(s,12.5,330,700+(PCB-.9)*12.5)
     s.begin_clip((46,218,776,505))
     v.grid(-20,PCB-3,33,PCB+35,5)
     for part in ("body","lid"):
@@ -386,13 +387,14 @@ def lead_section(meshes):
     v.box(port_y-8.7,PCB,port_y+9.2,PCB+13,FIT,"#f7f0fa")
     v.box(port_y-3.3,PCB+10.1,port_y+3.3,PCB+16.3,SPEC,"#fff4e3")
     v.box(port_y-5.5,PCB+16.3,port_y+5.5,amp["top"],FIT)
+    v.box(port_y-3.2,PCB+16.3,port_y+3.2,PCB+23.8,SPEC,"#fff4e3")
     v.box(11.9,SEAT-7.7,32.1,SEAT-.5,SPEC)
-    wire=[(port_y,PCB+16.3),(3,PCB+15.7),(8,PCB+15.1),(11.9,PCB+15.1)]
+    wire=[(y,z) for _,y,z in fit["wire"]]
     for a,b in zip(wire,wire[1:]):
         s.line(v.pt(*a),v.pt(*b),SPEC,3,"6 3")
     s.end_clip()
-    s.call(v.pt(10.5,PCB+17.5),(625,377),795,"喇叭前右侧出线让位",SPEC)
-    s.call(v.pt(8,PCB+15.1),(597,430),795,"引线向前接功放",SPEC)
+    s.call(v.pt(10.65,33),(650,351),795,"前右线窝不通外表面",SPEC)
+    s.call(v.pt(7.2,27.45),(612,548),795,"绕过盖底接功放",SPEC)
     s.text(60,744,f"PCB 顶 Z{PCB:.2f}；排母＋功放板验收上限 Z{PCB+13:.2f}。",16)
     s.text(60,771,f"白座本体预览顶 Z{PCB+16.3:.2f}；腔顶 Z{amp['roof']:.2f}，上方空间 {amp['roof']-PCB-16.3:.2f}。",16)
     s.text(60,798,f"含插头与线尾量规顶 Z{amp['top']:.2f}，净空 {amp['clearance']:.2f}；实物需试配。",16)
@@ -416,8 +418,11 @@ def lead_section(meshes):
 
 def speaker_tf_section(meshes):
     sx,sy = SPEAKER
-    x,y,dx,dy,stack = tf_envelope()
-    x = (max(x-dx,sx-15.1)+min(x+dx,sx+15.1))/2
+    _,y,dx,dy,stack = tf_envelope()
+    data=json.loads((MODELS.parent/"kicad/checks/case-interface.json").read_bytes())
+    x,row=data["pads"]["J4"][2]  # Through a real pin and joint of each row.
+    fit=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())["speaker_tf"]
+    standard,legacy=(fit["cases"][k] for k in ("standard","legacy"))
     lid = meshes["lid"].section(0,x)
     seat = min(intersections(meshes["lid"].section(1,sy),0,sx-14.4))
     back = seat-.5-7.2
@@ -426,28 +431,45 @@ def speaker_tf_section(meshes):
     s = Sheet("07","G—G　喇叭与 TF 叠高","沿重叠区纵剖   /   桌面 Z = 0",
               "外壳轮廓取自打印 STL；喇叭、胶层、排母和 TF 按设计包络显示。")
     s.panel(30,132,880,700,"01 / PCB · TF · 喇叭",f"X = {x:+.2f}，Y–Z 纵剖；右侧为后方。")
-    v = View(s,19,170,718+(PCB-3.9)*19)
+    v = View(s,14,232,731+(PCB-3.9)*14)
     s.begin_clip((48,218,844,530))
-    v.grid(-5,PCB-4,38,PCB+24,5)
+    v.grid(-12,PCB-4,44,PCB+35,5)
     v.mesh(meshes["body"].section(0,x),"body")
     v.mesh(lid,"lid")
     draw_board(v,board_outline(),0,x)
-    v.box(y-dy,PCB,y+dy,PCB+stack,FIT,"#f7f0fa")
+    v.box(y-dy,PCB,y+dy,PCB+stack,FIT)
+    v.box(y-dy,PCB,y+dy,standard["top"],BODY)
+    h=PCB+8.5
+    v.box(row-1.27,PCB,row+1.27,h,DIM,"#b7c7c9","")
+    v.box(row-3.81,h,row+1.27,h+2.5,DIM,"#cad7d8","")
+    for cy in (row,row-2.54):
+        v.box(cy-.32,h-6.5,cy+.32,h,SPEC,"#f0c369","")
+        v.box(cy-.65,h+4.1,cy+.65,h+6.1,DIM,"#cbcccc","")
+    v.box(y-13.8,h+2.5,y+13.8,h+4.1,BOARD,"#c0dfd2","")
+    v.box(y+6.25-7.5,h+.7,y+6.25+7.5,h+2.5,DIM,"#c9d0d2","")
     v.box(sy-10.1,back,sy+10.1,seat-.5,SPEC,"#fff4e3")
     s.end_clip()
-    s.call(v.pt(19,back),(575,441),770,f"喇叭下表面 Z{back:.2f}",SPEC)
-    s.call(v.pt(17,PCB+stack),(530,494),760,f"TF 量规顶 Z{PCB+stack:.2f}",FIT)
-    s.call(v.pt(7,PCB),(342,633),565,f"PCB 元件面 Z{PCB:.2f}",BODY)
+    s.call(v.pt(18,back),(584,412),842,f"喇叭下表面 Z{back:.2f}",SPEC)
+    s.call(v.pt(2,PCB+stack),(184,365),53,"旧件最坏包络",FIT)
+    s.call(v.pt(4,standard["top"]),(181,475),53,"标准件包络",BODY)
+    s.call(v.pt(row-2.54,h-6.5),(143,685),61,"外排悬空",SPEC)
+    s.text(51,793,"实色：8.5 排母名义装法，焊点向上、金属卡座向下。虚线：两种装法的整板验收包络。",16,MUTED)
     s.panel(928,132,482,700,"02 / 同一基准下的高度","各尺寸单位 mm，所选切面不代表整个盖面等高。")
-    s.card(948,225,442,f"PCB 底 / 顶：Z{PCB_BOTTOM:.2f} / Z{PCB:.2f}",
-           [f"PCB＋排母＋TF 顶：Z{PCB+stack:.2f}。"],BODY)
-    s.card(948,345,442,f"喇叭底 / 顶：Z{back:.2f} / Z{seat-.5:.2f}",
-           [f"STL 胶肩 Z{seat:.2f}；喇叭厚 7.20，预留胶层 0.50。"],SPEC)
-    s.card(948,465,442,f"局部盖顶：Z{roof:.2f}",
-           [f"量在喇叭后框上方 Y={roof_y:+.2f}，避开喉口；平盖 Z{COMMON_TOP:.2f}。"],LID)
-    s.card(948,585,442,f"重叠区垂直净空：{back-PCB-stack:.2f}",
-           [f"此纵剖的前后重叠 {min(y+dy,sy+10.1)-max(y-dy,sy-10.1):.2f}。",
-            "没有三维重叠；配合余量须由首件确认。"],FIT)
+    s.card(948,215,442,f"标准排母 8.5：量规高 {standard['stack']:.2f}",
+           [f"TF 顶 Z{standard['top']:.2f}，距喇叭 {standard['speaker_clearance']:.2f}。",
+            f"全板至盖内最小 {standard['roof_clearance']:.2f}；含 ≤2.0 焊点。"],BODY)
+    s.card(948,325,442,f"旧排母 5.0：量规高 {legacy['stack']:.2f}",
+           [f"TF 顶 Z{legacy['top']:.2f}，距喇叭 {legacy['speaker_clearance']:.2f}。",
+            f"全板至盖内最小 {legacy['roof_clearance']:.2f}；不假设插入深度。"],FIT)
+    s.card(948,435,442,f"喇叭底 / 顶：Z{back:.2f} / Z{seat-.5:.2f}",
+           [f"STL 胶肩 Z{seat:.2f}；喇叭厚 7.20、胶层 0.50。",
+            f"前后重叠 {min(y+dy,sy+10.1)-max(y-dy,sy-10.1):.2f}，这里是垂直让位。"],SPEC)
+    s.card(948,545,442,f"TF 全域最低盖内面：Z{fit['roof']:.2f}",
+           [f"后框 Y{roof_y:+.2f} 的外顶 Z{roof:.2f}；平盖 Z{COMMON_TOP:.2f}。",
+            f"PCB 元件面基准为桌面以上 Z{PCB:.2f}。"],LID)
+    s.card(948,655,442,"装得进不等于接触可靠",
+           ["外排长针与载板至少实测 0.5；不能碰板、剪针或硬压。",
+            "断电试插，确认夹持、焊点与卡座朝向。"],DIM)
     s.footer(tags({k:meshes[k] for k in ("body","lid")}))
     return s
 
@@ -500,7 +522,7 @@ def acoustic(meshes):
     back = SEAT-.5-7.2
     tf_x,tf_y,tf_dx,tf_dy,tf_stack=tf_envelope()
     real_gap = shoulder-.5-7.2-(PCB+tf_stack)
-    s = Sheet("01", "A—A　下沉扬声器与独立号筒座", "短声路   /   +Z 向上，+Y 向后",
+    s = Sheet("01", "A—A　局部抬升扬声器与号筒座", "短声路   /   +Z 向上，+Y 向后",
               "剖面一穿过略向右后偏的喉口，仍落在扬声器发声窗内。其余两图分别剖切扬声器长边与功放白色插座。"
               "打印件均为实际网格剖面，买入器件只标规格与允许包络。")
     s.panel(30,132,546,702,"01  /  短声路与整机高度",f"X = {vx:.2f}　沿 Y–Z 剖开；虚线纵轴为底座 Y = 0")
@@ -527,7 +549,7 @@ def acoustic(meshes):
     s.text(131, 796, "← 前方  −Y", 15, MUTED)
     s.text(511, 796, "+Y  后方 →", 15, MUTED, "end")
     v.scale_bar(266, 792)
-    s.panel(590,132,820,359,"02  /  扬声器与浅胶槽",f"Y = {sy:+.2f}　沿 X–Z 横剖；出声面朝上，四周硬框承重。")
+    s.panel(590,132,820,359,"02  /  扬声器与抬升套座",f"Y = {sy:+.2f}　沿 X–Z 横剖；出声面朝上，四周硬框承重。")
     v = View(s,5.25,905-sx*5.25,466+PCB*5.25)
     s.begin_clip((607,200,784,275))
     v.grid(-42,PCB-2,59,PCB+49)
@@ -554,7 +576,7 @@ def acoustic(meshes):
     s.text(1100,313,"30±0.2 × 20±0.2 × 7±0.2",17,SPEC,halo=True)
     s.text(1100,343,f"承肩   Z {SEAT:.2f}（STL {shoulder:.2f}）",17,halo=True)
     s.text(1100,372,f"安装基准   Z {MOUNT:.2f}",17,halo=True)
-    s.text(1100,401,"1.6 mm 浅槽；硬框点胶 ≤0.50。",16,halo=True)
+    s.text(1100,401,"硬框闭环密封；胶层 ≤0.50。",16,halo=True)
     s.text(1100,430,f"声腔轴向深 {MOUNT-SEAT:.2f}；不横向导声。",16,halo=True)
     s.panel(590,503,820,331,"03  /  功放插头局部凸台",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；紫色虚线为接受包络，不是内部实物。")
     v = View(s,5.15,860-amp_y*5.15,792+PCB*5.15)

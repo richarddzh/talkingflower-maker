@@ -113,7 +113,7 @@ def footprint():
 <path d="M{ox+scale*mouth_x-7:.2f} {oy-scale*mouth_y-6:.2f}h14l-7 12z" fill="#0b679a"/>
 <circle cx="{ox+scale*cx:.2f}" cy="{oy-scale*cy:.2f}" r="5" fill="#932755"/>
 <text x="245" y="455" text-anchor="middle" font-size="17">前 · 花口 / 按键</text>
-<text x="480" y="70" font-size="27" font-weight="700">后槽前移 · 花口不动</text>
+<text x="480" y="70" font-size="26" font-weight="700">喇叭局部抬升 · 花口投影不变</text>
 <text x="480" y="116" font-size="22">整机前后深：107.40 → {depth:.2f} mm</text>
 <text x="480" y="151" font-size="17" fill="#875264">紫虚线：前版后缘；现后缘前移 {previous_back-max(body_y):.2f} mm</text>
 <text x="480" y="188" font-size="17" fill="#286354">绿：桌面接触凸包和槽斗截面；灰虚线：上盖投影</text>

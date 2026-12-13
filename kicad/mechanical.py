@@ -7,7 +7,11 @@ from profile_geometry import BLEND, FRONT, MOUNTS, MODULE, POSTS, REAR, SIDE, SW
 # Conservative XY and Z gauges; see assets/references/README.md.
 TF_SIZE = (19, 28.5)
 TF_CENTER_FROM_ROW = 10
-TF_STACK = 10.5
+# Socket at upper tolerance, shoulder, daughterboard, solder, unseated allowance (mm).
+TF_STACK_STANDARD = 8.8 + 2.7 + 1.8 + 2.0 + .7
+# Bound the old order without relying on *any* of its exposed pins entering
+# the short socket. This is a geometric envelope, not a mating specification.
+TF_STACK = 18.5  # covers 5.3 socket + 9.3 shoulder/pin + 1.8 board + 2.0 solder
 
 def point(v):
     return complex(k.ToMM(v.x)-100, k.ToMM(v.y)-100)

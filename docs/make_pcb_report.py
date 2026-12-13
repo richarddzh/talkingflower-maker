@@ -15,7 +15,7 @@ ROLES = {
     "J1": "微雪左排：5V 输入、3V3 输出、按键、SPI 和 I²S。",
     "J2": "微雪右排：读卡器 SPI、麦克风和功放。IO18/19、IO9、IO10 不走载板。",
     "J3": "功放：VIN 接 5 V；GAIN 直连 GPIO2，SD 直连 GPIO1。喇叭接模块差分输出。",
-    "J4": "TF 第三版：右端方焊盘是地，卡座朝下，开盖向后拔卡。只接 3.3 V 内排，5 V 外排悬空。",
+    "J4": "TF 第三版：标准 8.5 mm 排母；右端方焊盘是地，卡座朝下，开盖向后拔卡。只接 3.3 V 内排，5 V 外排悬空。",
     "J6": "麦克风右列，L/R 接地。",
     "J7": "麦克风左列，3.3 V 供电。",
     "J10": "矮型端子横放、前侧进线：左端 5 V，右端地。接电脑前先物理断开。",
@@ -53,7 +53,8 @@ def build():
         pins = sorted((int(p.GetNumber()),p.GetNetname() or "NC") for p in f.Pads() if p.GetNumber())
         nets = escape(" · ".join(f"{n}: {name}" for n, name in pins))
         code = escape(bom[ref]["嘉立创元器件编号"])
-        rows.append(f'<tr id="{ref}"><th>{ref}</th><td><a href="https://www.lcsc.com/product-detail/{code}.html">{code}</a></td>'
+        badge = '<mark><strong>核订单：标准 8.5 mm</strong></mark> ' if ref=="J4" else ""
+        rows.append(f'<tr id="{ref}"><th>{ref}</th><td>{badge}<a href="https://www.lcsc.com/product-detail/{code}.html">{code}</a></td>'
                     f'<td>{escape(role)}<br><code>{nets}</code></td></tr>')
     guide = base64.b64encode((KICAD / "renders" / "front-pin-guide.svg").read_bytes()).decode("ascii")
     sides = "".join(
@@ -68,8 +69,10 @@ def build():
 body{{font:16px/1.6 system-ui,sans-serif;background:#f3f5ef;color:#16352e}}main{{max-width:1000px;margin:auto;padding:1rem}}
 img{{width:100%}}table{{border-collapse:collapse;background:white}}th,td{{border-bottom:1px solid #cbd9ce;padding:.55rem;text-align:left}}
 .sides{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem}}figure{{margin:0}}
+#order-notices{{border-left:4px solid #aa5a0e;background:#fff6e6;padding:.3rem 1rem}}mark{{background:#ffdf92;color:#33210e}}
 footer{{overflow-wrap:anywhere}}
 </style></head><body><main><h1>低成本电路板 · 焊盘与装配</h1>
+{(ROOT/"docs/assembly-notices.html").read_text(encoding="utf-8")}
 <p>J10 的 5 V 直达主控和功放；主控的 3.3 V 输出给读卡器和麦克风。接电脑前从 J10 断开外部电源。</p>
 <img src="data:image/svg+xml;base64,{guide}" alt="实际板框、孔位、方脚与排母方向">
 <p>板号：{escape(board.GetTitleBlock().GetRevision())}。左上 H1 向左避开走线；四个 Ø3.0 mm 安装孔不进 BOM/CPL。左下 H3 可不拧，若固定只用尼龙件。两面猫标旁均印 PangMiaoMiao TalkingFlower；正面按键为 SW1 KEY io0，J3 功放、J4 TF 信号脚均同时标信号名及小写 io 号码。</p>

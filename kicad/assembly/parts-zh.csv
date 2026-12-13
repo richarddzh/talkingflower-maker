@@ -1,7 +1,7 @@
 LCSC Part #,中文名称,用途,KiCad封装
 C2897372,九孔直插排母,插 ESP32-C3 模块,Flower:PinSocket_1x09_P2.54mm_Vertical_CloseFit
 C2897370,七孔直插排母,插 MAX98357A 功放模块,Connector_PinSocket_2.54mm:PinSocket_1x07_P2.54mm_Vertical
-C27985231,六孔矮型直插排母,仅接 TF V3 的 3.3 V 内排（塑高 5 mm）,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+C2897369,六孔标准直插排母,TF V3 的 3.3 V 内排（塑高 8.5 mm）,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
 C2897366,三孔直插排母,插 INMP441 麦克风模块,Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical
 C474892,矮型两位螺丝端子,夹紧外部 5V 模块的冷压管形端头,Flower:KF350_3.5_2P
 C47121944,十字机械轴,接用户自备键帽,Flower:SW_SAMZO_28115181DM

@@ -14,7 +14,7 @@ from profile_geometry import MOUNTS, SW1_Y, passive_profile, passive_routable
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.environ.get("KICAD10_FOOTPRINT_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\footprints"))
 BOARD = HERE / "flower.kicad_pcb"
-REVISION = "TF V3 / offset H1"
+REVISION = "TF V3 / standard J4"
 BRAND = "PangMiaoMiao TalkingFlower"
 HOLES = tuple(MOUNTS.values())
 RF = (-26.22, 14.9, -15.02, 40)
@@ -28,7 +28,7 @@ SOCKETS = {
     "J1": (-28.22, -2.3, 0, "ESP32-C3 left", ("5V", "GND", "3V3", "KEY", "AMP_SD", "AMP_GAIN", "TF_CLK", "BCLK", "WS")),
     "J2": (-12.98, -2.3, 0, "ESP32-C3 right", ("TF_MOSI", "TF_MISO", "", "", "", "", "TF_CS", "MIC_SD", "AMP_DIN")),
     "J3": (28.15, 7.02, 180, "MAX98357A", ("WS", "BCLK", "AMP_DIN", "AMP_GAIN", "AMP_SD", "GND", "5V")),
-    "J4": (5.7, 2, -90, "TF V3 inner row 3.3V SPI", ("GND", "3V3", "TF_CS", "TF_CLK", "TF_MOSI", "TF_MISO")),
+    "J4": (5.7, 2, -90, "PM254-1-06-Z-8.5 / TF V3 3.3V SPI", ("GND", "3V3", "TF_CS", "TF_CLK", "TF_MOSI", "TF_MISO")),
     "J6": (27.5, 15.46, 0, "INMP441 SCK / WS / L/R", ("BCLK", "WS", "GND")),
     "J7": (19.88, 15.46, 0, "INMP441 SD / VDD / GND", ("MIC_SD", "3V3", "GND")),
 }

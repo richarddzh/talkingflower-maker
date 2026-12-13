@@ -1,6 +1,6 @@
 {
-  "revision": "TF V3 / offset H1",
-  "board_sha256": "29f90866f5c8de51e26052ad6ec118e5eb23b41739573a24f224bec01b966585",
+  "revision": "TF V3 / standard J4",
+  "board_sha256": "b22887ce7cb4f7cb01f06a1f24563d79a157bdbb743dd093285023f15ac0b019",
   "mm": "case XY; +Y rear",
   "power_module_xy": [
     [
@@ -17,7 +17,8 @@
     28.5
   ],
   "tf_center_from_row": 10,
-  "tf_stack": 10.5,
+  "tf_stack": 18.5,
+  "tf_stack_standard": 16.0,
   "outline": [
     [
       27.068344,

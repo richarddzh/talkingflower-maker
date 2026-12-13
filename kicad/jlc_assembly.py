@@ -21,6 +21,9 @@ def factory_bom(root, parts):
             for ref in row["位号"].split(","):
                 if ref in by_ref or ref not in parts or parts[ref].GetFPIDAsString() != footprints[code]:
                     raise ValueError(f"Designator or footprint mismatch: {ref} / {code}")
+                # J4's low and standard sockets share the PCB land pattern.
+                if ref == "J4" and row["型号"] != parts[ref].GetValue().split(" / ", 1)[0]:
+                    raise ValueError(f"J4 socket height/MPN does not match the saved board: {row['型号']}")
                 by_ref[ref] = row
     if by_ref.keys() != parts.keys():
         raise ValueError("BOM designators differ from board placements")
@@ -45,6 +48,8 @@ def pack(root, board):
             release.append(f"{sha256(path.read_bytes()).hexdigest()}  {path.name}")
             if path.suffix==".csv":
                 z.write(path,path.name)
+        release.extend(["", f"J4: {refs['J4']['型号']} / {refs['J4']['嘉立创元器件编号']} (8.5 mm standard).",
+                        "Existing orders are NOT updated. Check for older C27985231 (5 mm) before assembly."])
         z.writestr("release.txt","\n".join(release)+"\n")
 
 

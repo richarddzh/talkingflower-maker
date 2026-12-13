@@ -9,7 +9,7 @@
 	(paper "A4")
 	(title_block
 		(title "Talking Flower low-cost module carrier")
-		(rev "TF V3 / offset H1")
+		(rev "TF V3 / standard J4")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -1964,7 +1964,7 @@
 				)
 			)
 		)
-		(property "Value" "TF V3 inner row 3.3V SPI"
+		(property "Value" "PM254-1-06-Z-8.5 / TF V3 3.3V SPI"
 			(at 0 15.47 270)
 			(layer "F.Fab")
 			(hide yes)

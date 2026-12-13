@@ -160,6 +160,21 @@ def hits(mesh,p,q):
     return sorted(out)
 
 
+def clear_board_insertion(body,outline):
+    """Cover the vertical sweep of the real KiCad board with bounding strips."""
+    low,high=min(y for x,y in outline),max(y for x,y in outline)
+    n=ceil((high-low)/.5)
+    for i in range(n):
+        a,b=(low+(high-low)*j/n for j in (i,i+1))
+        xs=[x for x,y in outline if a<=y<=b]
+        for (x,y),(X,Y) in zip(outline,outline[1:]+outline[:1]):
+            for cut in (a,b):
+                if min(y,Y)<cut<max(y,Y):
+                    xs.append(x+(X-x)*(cut-y)/(Y-y))
+        clear_box(body,(min(xs)-.15,a-.15,9.81),(max(xs)+.15,b+.15,135),
+                  "bare carrier vertical placement with 0.15 mm edge allowance")
+
+
 def check_lid_fasteners(body,lid):
     """Measure the two side M2.5 × 8 joints and ensure the former front joint is absent."""
     import json
@@ -247,10 +262,11 @@ body,lid,horn=map(load,("body","lid","horn"))
 carrier=interface()
 anchors=carrier["anchors"]
 params={}
-for line in (root/"pocket.scad").read_text(encoding="utf-8").splitlines():
-    if "=" in line and not line.startswith("//"):
-        field,value=line.split("=",1)
-        params[field]=json.loads(value.rstrip(";"))
+for source in ("pocket.scad","speaker-interface.scad"):
+    for line in (root/source).read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.startswith("//"):
+            field,value=line.split("=",1)
+            params[field]=json.loads(value.rstrip(";"))
 rim,pcb_top,lid_print_z=28.1,11.4,22.70
 joint_z=24.6
 skirt_drop=7.6
@@ -262,7 +278,7 @@ assert abs(min(p[2] for t in lid for p in t))<.01
 # Counter-check shop drawing H2030Y07: 30/20/7 +/-0.2. Use worst-case
 # 30.2 x 20.2 and 0.5 glue, with its sounding face toward +Z.
 sx,sy=0,22
-seat_z=30.2
+seat_z=39.1
 assert sy-10.1>0, "entire speaker must be in the rear semicircle"
 for dx,dy in [(15.45,0),(-15.45,0),(0,10.45),(0,-10.45)]:
     assert not hits(lid,(sx+dx,sy+dy,lz(16.5)),(sx+dx,sy+dy,lz(seat_z-.1))),("speaker insertion",dx,dy)
@@ -278,13 +294,40 @@ for deg in range(0,360,5):
     for r in (11.75,12,12.25,12.5,12.75,13,13.25,13.5):
         x,y=voice_x+r*cos(a),voice_y+r*sin(a)
         # A tiny obliquity avoids running along the new rear chord's vertical skin.
-        levels=[10+30*t for t in hits(lid,(x-.0004,y-.0007,lz(10)),(x+.0002,y+.0003,lz(40)))]
+        levels=[10+40*t for t in hits(lid,(x-.0004,y-.0007,lz(10)),(x+.0002,y+.0003,lz(50)))]
         assert any(b-max(a,27.5)>=1.2 for a,b in zip(levels[::2],levels[1::2])), \
             ("insufficient solid roof around horn collar",deg,r,levels)
 for j in range(24):
     a=j*2*pi/24
     x,y=voice_x+7*horn_scale*cos(a),voice_y+7*horn_scale*sin(a)
     assert not hits(lid,(x,y,lz(seat_z-1)),(x,y,lz(mount_z+4))),("blocked vertical outlet",x,y)
+
+# Measure the raised sleeve between the flat deck and the glue shoulder.
+# At the blind lead recess, use its own axis; it must not pierce the outside skin.
+pod_walls=[]
+for z in (34,35.5,37):
+    for x,y,dx,dy in ((sx,sy,1,0),(sx,sy,-1,0),(sx,sy,0,1),(sx,sy,0,-1),
+                       (14,sy,0,-1)):
+        spans=hits(lid,(x,y,lz(z)),(x+32*dx,y+32*dy,lz(z)))
+        assert len(spans)>=2,("open speaker sleeve",x,y,z,spans)
+        pod_walls.append(32*(spans[1]-spans[0]))
+assert min(pod_walls)>=1.78,("thin sleeve sidewall",min(pod_walls))
+relief_cap=[50*t for t in hits(lid,(14,10.45,lz(0)),(14,10.45,lz(50)))]
+assert len(relief_cap)==2 and relief_cap[1]-relief_cap[0]>=1.8,("lead well not blind",relief_cap)
+# Continuous seating/sealing band around the complete rounded sound window;
+# the blind lead well is below this hard-frame bearing, not a bypass duct.
+band=[]
+for side in (-1,1):
+    band += [(sx+side*14.15,sy+t*.5) for t in range(-15,16)]
+    band += [(sx+t*.5,sy+side*9.15) for t in range(-25,26)]
+    for end in (-1,1):
+        band += [(sx+end*(12.5+1.65*cos(radians(a))),sy+side*(7.5+1.65*sin(radians(a))))
+                 for a in range(0,91,5)]
+for x,y in band:
+    levels=[50*t for t in hits(lid,(x,y,lz(0)),(x,y,lz(50)))]
+    assert len(levels)>=2 and abs(levels[0]-seat_z)<.005 and levels[1]-levels[0]>=1.5, \
+        ("broken seal or thin bearing",x,y,levels)
+
 def check_horn(mesh):
     vertices={v for tri in mesh for v in tri}
     mx,my,mz=voice_x,voice_y,mount_z  # Installed speaker port; mesh is print-local.
@@ -538,6 +581,7 @@ for solid,dz in ((body,0),(lid,lz(0))):
     clear_box(solid,(x,y,9.802+dz),(X,Y,24.4+dz),"13 x 17 x 14.6 mm power module gauge")
     clear_box(solid,(cx-5,plug_y,23.8+dz),(cx+5,plug_y+12,28.3+dz),"10 x 12 x 4.5 mm native USB plug")
 check_lid_fasteners(body,lid)
+clear_board_insertion(body,carrier["outline"])
 assert {r for r in anchors if r.startswith("H")}=={"H1","H2","H3","H4"}
 for old_x,old_y in ((-20,-6),(7.5,7.5),(14.4,-11.5)):
     assert not hits(body,(old_x+3,old_y,2.5),(old_x+3,old_y,10.5)), "Old PCB nut pillar still present"
@@ -877,7 +921,7 @@ mic_y=anchors["J6"][1]-2.54
 assert mic_y+8<0, "entire microphone envelope must be in the front semicircle"
 def cover_top(x,y):
     return max(assembled_lid_z(t*70) for t in hits(lid,(x,y,0),(x,y,70)))
-for x,y in ((cx,cy),(mic_x+2.5,mic_y),(-21,9),(24,18),(12,35.25),(-19,22),(19,28),(0,8)):
+for x,y in ((cx,cy),(mic_x+2.5,mic_y),(-21,9),(24,18),(12,35.25),(-19,22),(19,28),(-16,7)):
     assert abs(cover_top(x,y)-31.2)<.025,("common lid plane outside the collar reinforcement",x,y)
 assert abs(cover_top(ax-6.05,ay+.05)-42)<.025,"local amp plug roof"
 mic_board=socket_max+2.55+1.0
@@ -897,9 +941,27 @@ for x in (tx,tx+3.5):
 tf_x,tf_y=(tf_a[0]+tf_b[0])/2,tf_a[1]+carrier["tf_center_from_row"]
 tf_dx,tf_dy=(d/2 for d in carrier["tf_size"])
 tf_stack=carrier["tf_stack"]
-clear_stack("TF+socket",tf_x,tf_y,tf_dx,tf_dy,tf_stack,1.2)
+standard_stack=carrier["tf_stack_standard"]
+# Mechanical go/no-go envelopes, not measured connector engagement.
+assert abs(standard_stack-sum((8.8,.7,2.7,1.8,2)))<.001
+assert 0<=tf_stack-sum((5.3,9.3,1.8,2))<=.11
+clear_stack("TF+socket",tf_x,tf_y,tf_dx,tf_dy,tf_stack,1.3)
+tf_roof=clipped_roof(lid,tf_x-tf_dx,tf_y-tf_dy,tf_x+tf_dx,tf_y+tf_dy)
+for x,y in ((tf_x,tf_y-10),(tf_x-8,tf_y-13.5),(tf_x+8,tf_y-13.5)):
+    levels=[50*t for t in hits(lid,(x,y,lz(0)),(x,y,lz(50)))]
+    assert len(levels)==2 and abs(levels[1]-levels[0]-2.4)<.01,("TF roof skin",x,y,levels)
 clear_box(body,(tf_x-tf_dx,tf_y-tf_dy,pcb_top+4.7),
-          (tf_x+tf_dx,tf_y+tf_dy,pcb_top+tf_stack),"TF V3 module against lower shell")
+          (tf_x+tf_dx,tf_y+tf_dy,135),"vertical TF module insertion / extraction, lid off")
+# Down-facing metal cage (not part of the top solder budget). 2.4 mm
+# downward projection limit; original 5 mm socket may not permit a safe seat.
+# With 6.5 mm free pins, require >=0.5 actual tip clearance for either socket.
+tip_nominal,free_pin=0.5,6.5
+metal_w,metal_d,metal_drop=14,16,2.4
+metal_min=pcb_top+free_pin+tip_nominal+2.3-metal_drop
+metal_x,metal_y=tf_x,tf_y+6.25
+clear_box(body,(metal_x-metal_w/2,metal_y-metal_d/2,metal_min),
+          (metal_x+metal_w/2,metal_y+metal_d/2,135),"down-facing TF cage / insertion")
+assert metal_min>pcb_top+2.5 and metal_y-metal_d/2>tf_a[1]+1.27
 # Fit the carrier before installing modules. Check all four installed screw heads.
 for ref in ("H1","H2","H3","H4"):
     hx,hy=anchors[ref]
@@ -908,10 +970,12 @@ for ref in ("H1","H2","H3","H4"):
 assert 2.5<4.7, "head below even the lowest removable module underside"
 assert tf_x-6.25>cx+5, "TF rear insertion path vs native USB plug"
 tf_mouth_y=tf_y+tf_dy
-clear_box(body,(tf_x-6.25,tf_mouth_y,17),(tf_x+6.25,tf_mouth_y+15.2,19.5),
-          "TF rear insertion and removal with lid off")
-clear_box(body,(tf_x-6.25,tf_mouth_y,19.5),(tf_x+6.25,tf_mouth_y+15.2,90),
-          "TF access from above with lid off")
+card_z_min,card_z_max=17,26.1
+assert card_z_min < metal_min and card_z_max >= pcb_top+5.3+9.3
+clear_box(body,(tf_x-6.25,metal_y,card_z_min),(tf_x+6.25,tf_mouth_y+15.2,card_z_max),
+          "horizontal TF card sweep, both socket heights, lid off")
+clear_box(body,(tf_x-6.25,tf_mouth_y,card_z_max),(tf_x+6.25,tf_mouth_y+15.2,135),
+          "TF card access from above with lid off")
 tf_end=tf_mouth_y+15.2
 tf_clear=[]
 for z in (17.01,18.3,21.5,26,34,52):
@@ -925,22 +989,46 @@ seat_hits=hits(lid,(sx-14.4,sy,0),(sx-14.4,sy,60))
 actual_seat=assembled_lid_z(seat_hits[0]*60)
 speaker_back=actual_seat-7.2-.5
 speaker_tf_gap=speaker_back-(pcb_top+tf_stack)
-assert abs(actual_seat-seat_z)<.04 and speaker_tf_gap>=.55
-print(f"TF V3 vs speaker: {speaker_tf_gap:.2f} mm vertical clearance between design gauges.")
-clear_box(lid,(sx-15.1,sy-10.1,lz(speaker_back)),(sx+15.1,sy+10.1,lz(actual_seat-.01)),"max-size face-up speaker")
-# Front-right lead exit to the white amp plug. Reserve the route above the module gauges.
-assert pcb_top+tf_stack<23.5 and pcb_top+13<24.7
-clear_box(lid,(12.1,9.5,lz(26.5)),(15.1,11.9,lz(29.1)),"speaker lead relief below glue shoulder")
-clear_box(lid,(13,3,lz(24.7)),(16,11.9,lz(28.3)),"speaker lead corridor to amp plug")
+assert abs(actual_seat-seat_z)<.005 and speaker_tf_gap>=1
+print(f"TF V3: legacy / standard speaker gaps {speaker_tf_gap:.2f} / "
+      f"{speaker_back-pcb_top-standard_stack:.2f}; whole gauge to lid {tf_roof-pcb_top-tf_stack:.2f} mm.")
+clear_box(lid,(sx-15.1,sy-10.1,lz(15)),(sx+15.1,sy+10.1,lz(actual_seat-.01)),
+          "full insertion of max-size face-up speaker")
 amp_port_x,amp_port_y=ax-6.05,ay+.05
-# The lower route overlaps the plug envelope; keep the two-lead gauge below the glue shoulder.
-for mesh,dz in ((body,0),(lid,lz(0))):
-    clear_box(mesh,(amp_port_x-1,amp_port_y,26.1+dz),
-              (amp_port_x+1,3.5,28.2+dz),"speaker lead corridor enters amp connector envelope")
+# A continuous twin-lead sweep from the frame, down the blind well, below
+# the fixed deck, and up to the rear exit of the mated plug (not through it).
+wire=params["speaker_lead"]
+wire_r=params["speaker_lead_d"]/2
+assert abs(wire[0][1]-(sy-10.1))<.01 and speaker_back+1<wire[0][2]<actual_seat-1
+assert abs(wire[-1][0]-amp_port_x)<.01 and amp_port_y+3.1<wire[-1][1]<amp_port_y+3.3
+wire_pad=.12
+def box_disjoint(lo,hi,other_lo,other_hi):
+    return any(b<c or d<a for a,b,c,d in zip(lo,hi,other_lo,other_hi))
+for leg,(a,b) in enumerate(zip(wire,wire[1:])):
+    n=ceil(max(abs(u-v) for u,v in zip(a,b))/.35)
+    for i in range(n):
+        ends=[[u+(v-u)*t/n for u,v in zip(a,b)] for t in (i,i+1)]
+        radii=(2*wire_r+wire_pad,wire_r+wire_pad,wire_r+wire_pad)
+        lo=[min(q)-r for q,r in zip(zip(*ends),radii)]
+        hi=[max(q)+r for q,r in zip(zip(*ends),radii)]
+        for mesh,dz in ((body,0),(lid,lz(0))):
+            clear_box(mesh,(*lo[:2],lo[2]+dz),(*hi[:2],hi[2]+dz),"complete speaker lead with clearance")
+        if leg<len(wire)-2:
+            assert box_disjoint(lo,hi,(amp_port_x-2.6,amp_port_y-3.2,pcb_top+16.3),
+                                (amp_port_x+2.6,amp_port_y+3.2,pcb_top+23.8)), \
+                ("speaker wire crosses mated plug before its cable entry",leg)
+        for label,p,q in (
+            ("TF & solder",(tf_x-tf_dx,tf_y-tf_dy,pcb_top),(tf_x+tf_dx,tf_y+tf_dy,pcb_top+tf_stack)),
+            ("amp substrate",(ax-10,ay-9.25,pcb_top),(ax+10,ay+9.25,pcb_top+13)),
+            ("white socket",(amp_port_x-2.75,amp_port_y-3.3,pcb_top),
+                            (amp_port_x+2.75,amp_port_y+3.3,pcb_top+16.3)),
+            ("regulator",(*power_min,9.8),(*power_max,24.4))):
+            assert box_disjoint(lo,hi,p,q),("speaker leads hit",label,lo,hi)
 power_overlap_x=min(power_max[0],sx+15.1)-max(power_min[0],sx-15.1)
 power_overlap_y=min(power_max[1],sy+10.1)-max(power_min[1],sy-10.1)
 if power_overlap_x>0 and power_overlap_y>0:
-    print(f"Power gauge under speaker: an inner {power_overlap_x:.2f} mm strip must stay below Z{pcb_top+tf_stack:.2f}.")
+    assert speaker_back-24.4>=1
+    print(f"Power gauge under speaker: {power_overlap_x:.2f} mm overlaps in X; top Z24.4, gap {speaker_back-24.4:.2f}.")
 assert sy-10.1>ay+9.25 and sy-10.1>mic_y+8, "high module overlaps rear speaker"
 # Check the whole cap plus a 1.15 mm band; don't probe outside the rounded key well.
 clear_box(lid,(kx-10.3,ky-10.3,lid_height(15.65)),(kx+10.3,ky+10.3,lz(45.5)),"high lip around key")
@@ -979,10 +1067,25 @@ else:
 if args.report:
     (root/"renders/assembly-clearance.json").write_text(json.dumps({
         "board_sha256":carrier["board_sha256"],"lid_sha256":sha256((root/"lid.stl").read_bytes()).hexdigest(),
-        "body_sha256":sha256((root/"body.stl").read_bytes()).hexdigest(),"pcb_top":pcb_top,
+        "body_sha256":sha256((root/"body.stl").read_bytes()).hexdigest(),
+        "horn_sha256":sha256((root/"horn.stl").read_bytes()).hexdigest(),"pcb_top":pcb_top,
         "rear_pocket":rear_pocket,
         "speaker_tf":{"tf_top":pcb_top+tf_stack,"speaker_bottom":speaker_back,
                       "speaker_top":actual_seat-.5,"seat":actual_seat,"clearance":speaker_tf_gap,
+                      "center":[sx,sy],"horn_mount":[voice_x,voice_y,mount_z],
+                      "assembly_peak_z":mount_z+max(v[2] for t in horn for v in t),
+                      "roof":tf_roof,
+                      "cases":{name:{"stack":height,"top":pcb_top+height,
+                                     "roof_clearance":tf_roof-pcb_top-height,
+                                     "speaker_clearance":speaker_back-pcb_top-height}
+                               for name,height in (("standard",standard_stack),("legacy",tf_stack))},
+                      "socket_nominal":8.5,"pin_free":free_pin,"shoulder_nominal":2.5,
+                      "board_nominal":1.6,"solder_max":2,"outer_pin_min_required":tip_nominal,
+                      "down_facing_cage_gauge":[metal_w,metal_d,metal_drop],
+                      "card_sweep_z":[card_z_min,card_z_max],
+                      "min_sleeve_wall_sample":min(pod_walls),
+                      "wire_well_roof":relief_cap[1]-relief_cap[0],
+                      "wire":wire,"wire_diameter":params["speaker_lead_d"],
                       "overlap":[min(tf_x+tf_dx,sx+15.1)-max(tf_x-tf_dx,sx-15.1),
                                  min(tf_y+tf_dy,sy+10.1)-max(tf_y-tf_dy,sy-10.1)]},
         "stacks":stack_report,

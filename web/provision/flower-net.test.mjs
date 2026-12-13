@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {flowerNumber, fragmentBytes, networkPayload, request} from "./flower-net.mjs";
+import {connectForSetup, flowerNumber, fragmentBytes, networkPayload, request} from "./flower-net.mjs";
+
+test("a failed post-pairing probe names the failing operation and frees the connection", async () => {
+    const endpoint = {
+        async writeValueWithResponse(frame) { assert.deepEqual([...frame], [2,1,0,0,0]); },
+        async readValue() { throw new DOMException("Access denied", "NetworkError"); },
+    };
+    const gatt = {connected: true, disconnect() { this.connected = false; },
+        async getPrimaryService() { return {getCharacteristic: () => endpoint}; }};
+    await assert.rejects(connectForSetup({gatt}), /读取蓝牙回执失败（NetworkError/);
+    assert.equal(gatt.connected, false);
+});
 
 test("the spoken number is exactly two decimal digits, including its leading zero", () => {
     for (const number of ["00", "07", "42", "99"]) assert.equal(flowerNumber(`Flower-${number}`), number);

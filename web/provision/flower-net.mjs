@@ -6,10 +6,30 @@ export function flowerNumber(name) {
     return typeof name === "string" && name.length === 9 ? /^Flower-([0-9]{2})$/.exec(name)?.[1] : undefined;
 }
 
+async function gattStep(stage, action) {
+    try { return await action(); }
+    catch (cause) {
+        const error = new Error(`${stage}失败（${cause.name}: ${cause.message}）`, {cause});
+        error.name = cause.name;
+        throw error;
+    }
+}
+
 export async function connect(device) {
-    const server = device.gatt.connected ? device.gatt : await device.gatt.connect();
-    const service = await server.getPrimaryService(serviceUUID);
-    return service.getCharacteristic(networkUUID);
+    const server = device.gatt.connected ? device.gatt : await gattStep("建立蓝牙连接", () => device.gatt.connect());
+    const service = await gattStep("查找配网服务", () => server.getPrimaryService(serviceUUID));
+    return gattStep("查找配网特征", () => service.getCharacteristic(networkUUID));
+}
+
+export async function connectForSetup(device) {
+    try {
+        const endpoint = await connect(device);
+        await request(endpoint, 2, 1); // No credentials; this also exercises OS pairing.
+        return endpoint;
+    } catch (e) {
+        if (device.gatt.connected) device.gatt.disconnect(); // The board has only one connection slot.
+        throw e;
+    }
 }
 
 export function networkPayload(name, password, open) {
@@ -34,9 +54,9 @@ export async function request(endpoint, op, id, payload, offset = 0) {
         v.setUint16(7, offset, true);
         frame.set(chunk, 9);
     }
-    try { await endpoint.writeValueWithResponse(frame); }
+    try { await gattStep(op === 2 ? "写入状态查询" : "写入数据", () => endpoint.writeValueWithResponse(frame)); }
     finally { frame.fill(0); }
-    const response = await endpoint.readValue();
+    const response = await gattStep("读取蓝牙回执", () => endpoint.readValue());
     if (response.byteLength !== 5 || response.getUint32(1, true) !== id || response.getUint8(0) > 9) {
         throw new Error("receipt");
     }

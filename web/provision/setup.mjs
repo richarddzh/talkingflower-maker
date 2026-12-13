@@ -1,4 +1,4 @@
-import {connect, flowerNumber, fragmentBytes, networkPayload, request, serviceUUID} from "./flower-net.mjs";
+import {connect, connectForSetup, flowerNumber, fragmentBytes, networkPayload, request, serviceUUID} from "./flower-net.mjs";
 
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -70,6 +70,7 @@ function release() {
 
 function connectFailure(e) {
     if (e.message === "receipt") return "选到了花花，但没有读到配网回执。请确认系统已允许蓝牙配对，再重新连接。";
+    if (e.cause) return `${e.message}。若系统刚完成配对，可点「重新连接这台花花」，不用取消配对。`;
     if (e.name === "NotFoundError") return "没有找到配网服务。请确认选中了花花，并重新开启它的配网模式。";
     if (e.name === "SecurityError" || e.name === "NotAllowedError") return "蓝牙连接未获允许。请检查浏览器与系统的蓝牙权限；如有配对提示，请允许后重试。";
     return "没能连接花花。请确认它在身边、蓝牙已打开，且仍处于配网模式，然后重试。";
@@ -98,9 +99,7 @@ async function choose(newDevice = false) {
         }
         $("choose-text").textContent = "正在连接花花…";
         status("正在连接。如果系统要求配对，请允许。");
-        endpoint = await connect(device);
-        // Service discovery can succeed even when protected GATT reads/writes cannot.
-        await request(endpoint, 2, 1);
+        endpoint = await connectForSetup(device);
         wifiScreen();
     } catch (e) {
         if (choosing && (e.name === "NotFoundError" || e.name === "AbortError")) {

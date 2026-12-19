@@ -1,6 +1,6 @@
 # Talking Flower 低功耗语音闹钟 · 固件设计
 
-**热点版规格，待上机。** [产品工程与编译](../../firmware/voice-clock/README.md)独立于[首件诊断固件](../../firmware/bringup/README.md)，适用[当前载板](../../kicad/README.md)。旧版实测不能代替本版验收。
+**热点版已烧录，问答待复测。** [产品工程与编译](../../firmware/voice-clock/README.md)独立于[首件诊断固件](../../firmware/bringup/README.md)，适用[当前载板](../../kicad/README.md)。见[交付指纹和实板记录](report.html#evidence)。
 
 **本版验收要求（替代旧版蓝牙与组合单击流程）：**
 

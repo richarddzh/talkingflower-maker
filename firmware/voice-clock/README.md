@@ -5,13 +5,13 @@
 **编译（不烧录）：** 在仓库根目录的 ESP-IDF PowerShell 中执行：
 
 ```powershell
-$pack = (Resolve-Path scripts\local\S_yOMisdm22).Path
+$pack = (Resolve-Path scripts\local\S_yOMisdm22\expanded).Path
 Set-Location firmware\voice-clock
-idf.py -B build-c3 -D "FLOWER_PACK_ROOT=$pack" build
+idf.py -B build-hotspot -D "SDKCONFIG=$PWD\build-hotspot\sdkconfig" -D "FLOWER_PACK_ROOT=$pack" build
 ```
 
-`$pack` 是已解压、根下有 `VOICE` 的指定音色素材包；构建会验证清单并嵌入缺卡提示音。产品分区表不同于诊断固件，烧录前核对实物、端口和单路供电。不要擦除整片 Flash。
+`$pack` 是已解压、根下有 `VOICE` 的热点版语音包；构建会验证清单并嵌入缺卡提示音。使用独立配置，避免旧工程缓存启用蓝牙或禁用 SoftAP。同步刷新 TF 上的系统提示、语料和索引；旧单组 Wi-Fi 可沿用。产品分区表不同于诊断固件，烧录前核对实物、端口和单路供电，不擦除整片 Flash。
 
-**网页与实板联调：** 单独构建 `idf.py -B build-bench -D FLOWER_USB_MENU_KEYS=ON build`。在设置菜单日志 `USB menu ready` 后，从原生 USB 串口发送一个 ASCII 字符 `n` 或 `h`，分别相当于单击、长按；不需换行。开机首次进入菜单默认选中蓝牙，发 `h` 即可让实板读号并开启 BLE。正常产品镜像不带此入口，模拟键也不能唤醒已经深睡的 C3。
+**网页与实板联调：** 按住 SW1 上电，松开后在设置菜单长按确认，按语音连接开放热点 `Flower` 并访问 `http://192.168.4.1/`。页面源文件在 `components/network/setup.html`，不依赖外部资源。联调专用构建可另加 `-D FLOWER_USB_MENU_KEYS=ON`，设置菜单串口 `n`、`h` 分别模拟单击和长按，产品镜像默认关闭。
 
-**配套入口：** [HTML 设计实现报告](../../docs/voice-clock/report.html) · [第一次使用与产品设计](../../docs/voice-clock/README.md) · [蓝牙配网页](../../web/provision/README.md) · [制卡与录音](../../docs/voice-clock/recording-script.md) · [接口与可选云配置](../../docs/voice-clock/interfaces.md)。
+**配套入口：** [HTML 设计实现报告](../../docs/voice-clock/report.html) · [第一次使用与产品设计](../../docs/voice-clock/README.md) · [公共手册](../../web/provision/README.md) · [制卡与录音](../../docs/voice-clock/recording-script.md) · [接口与可选云配置](../../docs/voice-clock/interfaces.md)。

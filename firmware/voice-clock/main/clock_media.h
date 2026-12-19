@@ -27,4 +27,4 @@ esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes);
 // The caller owns a returned /tf/TMP/*.WAV and unmounts the card after the transaction.
 // A quiet long press returns ESP_ERR_NOT_FOUND. At the limit the caller waits for release.
 esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at,
-                           int64_t *released_us, void (*preconnect)(void));
+                           int64_t *released_us);

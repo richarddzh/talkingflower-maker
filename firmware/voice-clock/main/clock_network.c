@@ -27,8 +27,6 @@ static bool core_ready, wifi_init, wifi_started;
 static esp_netif_t *netif;
 static esp_event_handler_instance_t wifi_handler, ip_handler;
 static EventGroupHandle_t events;
-static int64_t join_deadline;
-static bool joining_secure;
 
 static esp_err_t init_core(void)
 {
@@ -70,7 +68,6 @@ static bool online(void)
 
 void clock_net_off(void)
 {
-    join_deadline = 0;
     if (wifi_started) {
         if (esp_wifi_stop() == ESP_OK && wifi_handler) {
             xEventGroupWaitBits(events, WIFI_STOPPED, pdFALSE, pdFALSE, pdMS_TO_TICKS(1000));
@@ -125,7 +122,7 @@ static esp_err_t start_wifi(wifi_mode_t mode, wifi_config_t *cfg)
     return err;
 }
 
-static esp_err_t start_join(const clock_credential_t *c)
+static esp_err_t join(const clock_credential_t *c)
 {
     wifi_config_t cfg = {0};
     memcpy(cfg.sta.ssid, c->ssid, c->ssid_len);
@@ -136,23 +133,14 @@ static esp_err_t start_join(const clock_credential_t *c)
     mbedtls_platform_zeroize(&cfg, sizeof(cfg));
     if (err == ESP_OK) err = esp_wifi_connect();
     if (err == ESP_OK) {
-        joining_secure = c->security != 0;
-        join_deadline = esp_timer_get_time() + 20000000;
-    } else clock_net_off();
-    return err;
-}
-
-static esp_err_t finish_join(void)
-{
-    int64_t left = join_deadline - esp_timer_get_time();
-    join_deadline = 0;
-    EventBits_t bits = xEventGroupWaitBits(events, IP_UP | IP_DOWN, pdFALSE, pdFALSE,
-                                            left > 0 ? pdMS_TO_TICKS(left / 1000) : 0);
-    esp_err_t err = bits & IP_UP ? ESP_OK : bits & IP_DOWN ? ESP_FAIL : ESP_ERR_TIMEOUT;
+        EventBits_t bits = xEventGroupWaitBits(events, IP_UP | IP_DOWN, pdFALSE, pdFALSE,
+                                               pdMS_TO_TICKS(20000));
+        if (!(bits & IP_UP)) err = bits & IP_DOWN ? ESP_FAIL : ESP_ERR_TIMEOUT;
+    }
     if (err == ESP_OK) {
         wifi_ap_record_t ap;
         if (!online() || esp_wifi_sta_get_ap_info(&ap) != ESP_OK) err = ESP_FAIL;
-        else if (joining_secure ? !(ap.authmode == WIFI_AUTH_WPA2_PSK || ap.authmode == WIFI_AUTH_WPA_WPA2_PSK ||
+        else if (c->security ? !(ap.authmode == WIFI_AUTH_WPA2_PSK || ap.authmode == WIFI_AUTH_WPA_WPA2_PSK ||
                                  ap.authmode == WIFI_AUTH_WPA3_PSK || ap.authmode == WIFI_AUTH_WPA2_WPA3_PSK)
                             : ap.authmode != WIFI_AUTH_OPEN) err = ESP_ERR_NOT_SUPPORTED;
     }
@@ -169,29 +157,14 @@ void clock_net_hours(unsigned *wake, unsigned *sleep)
     mbedtls_platform_zeroize(&s, sizeof(s));
 }
 
-void clock_net_preconnect(void)
+esp_err_t clock_net_connect(void)
 {
     clock_settings_t s = {0};
     esp_err_t err = init_core();
     if (err == ESP_OK) err = clock_store_load(&s);
-    if (err == ESP_OK) err = start_join(&s.networks[0]);
-    mbedtls_platform_zeroize(&s, sizeof(s));
-    if (err != ESP_OK) ESP_LOGW("clock_net", "Preconnect deferred: %s", esp_err_to_name(err));
-}
-
-esp_err_t clock_net_connect(void)
-{
-    bool started = join_deadline != 0;
-    esp_err_t err = started ? finish_join() : init_core();
-    if (started && err == ESP_OK) return ESP_OK;
-    if (!started && err != ESP_OK) return err;
-    clock_settings_t s = {0};
-    esp_err_t loaded = clock_store_load(&s);
-    if (loaded != ESP_OK) err = loaded;
-    else {
-        for (unsigned i = started ? 1 : 0; i < s.count; ++i) {
-            err = start_join(&s.networks[i]);
-            if (err == ESP_OK) err = finish_join();
+    if (err == ESP_OK) {
+        for (unsigned i = 0; i < s.count; ++i) {
+            err = join(&s.networks[i]);
             if (err == ESP_OK) break;
         }
     }

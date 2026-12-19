@@ -197,10 +197,9 @@ static bool handle_key(void)
     char input[64]="",reply[64]="";
     bool can_talk=saved.mic_present && !saved.offline;
     esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at,
-                                             &released_us,clock_net_preconnect)
+                                             &released_us)
                            : clock_key_gesture(true,&long_press,&released_at,false);
-    if (err!=ESP_OK) clock_net_off();
-    if (!ensure_card()) { clock_net_off(); return false; }
+    if (!ensure_card()) return false;
     if (err!=ESP_OK) {
         log_error("record key",err);
         if (err==ESP_ERR_NOT_FOUND && long_press) dialog_prompt(0);
@@ -215,7 +214,7 @@ static bool handle_key(void)
             vTaskDelay(pdMS_TO_TICKS(10));
             high=gpio_get_level(PIN_KEY) ? high+1 : 0;
         }
-        if (high<3) {clock_net_off();drop_temp(input);ESP_LOGW(TAG,"Held beyond recording window; turn cancelled");return false;}
+        if (high<3) {drop_temp(input);ESP_LOGW(TAG,"Held beyond recording window; turn cancelled");return false;}
         released_us=esp_timer_get_time()-30000;
     }
     if (!long_press) {
@@ -250,7 +249,8 @@ static bool handle_key(void)
         else dialog_prompt(stage);
     }
     drop_temp(reply);
-    ESP_LOGI(TAG,"minimum free heap=%lu bytes",(unsigned long)esp_get_minimum_free_heap_size());
+    ESP_LOGI(TAG,"free heap=%lu minimum=%lu bytes",(unsigned long)esp_get_free_heap_size(),
+             (unsigned long)esp_get_minimum_free_heap_size());
     return interrupted;
 }
 

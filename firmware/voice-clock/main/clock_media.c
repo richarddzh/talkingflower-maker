@@ -512,7 +512,7 @@ static void capture_task(void *arg)
     pcm_block_t pcm;
     mic_pcm_t filter = {0};
     unsigned blocks = 0, active = 0;
-    bool sound = false, committed = false;
+    bool sound = false, committed = false, queue_full = false;
     for (;;) {
         int64_t now = esp_timer_get_time();
         bool was_held = t->held;
@@ -538,6 +538,7 @@ static void capture_task(void *arg)
         if (!committed && uxQueueMessagesWaiting(t->pcm) >= PREROLL_BLOCKS)
             xQueueReceive(t->pcm, slots, 0);
         if (xQueueSend(t->pcm, pcm, 0) != pdTRUE) {
+            queue_full = true;
             err = ESP_ERR_INVALID_RESPONSE; // Never submit a take with missing frames.
             continue;
         }
@@ -548,7 +549,8 @@ static void capture_task(void *arg)
     }
     err = first_error(err, audio_stop(&bus));
     if (bus.overflow || err == ESP_ERR_INVALID_RESPONSE) {
-        ESP_LOGW("clock_media", "Capture dropped frames; not submitting");
+        ESP_LOGW("clock_media", "Capture dropped frames: DMA=%d queue=%d blocks=%u; not submitting",
+                 bus.overflow, queue_full, blocks);
         err = ESP_ERR_INVALID_RESPONSE;
     }
     t->result = !t->held ? ESP_OK : err != ESP_OK ? err : committed ? ESP_OK : ESP_ERR_NOT_FOUND;
@@ -582,7 +584,7 @@ static bool write_all(int fd, const void *input, size_t left)
     return true;
 }
 
-static esp_err_t save_take(take_t *t, const char *name, int fd, void (*preconnect)(void))
+static esp_err_t save_take(take_t *t, const char *name, int fd)
 {
     static pcm_block_t batch[8];
     unsigned used = 0, samples = 0;
@@ -598,10 +600,6 @@ static esp_err_t save_take(take_t *t, const char *name, int fd, void (*preconnec
         if (++used == sizeof(batch) / sizeof(*batch)) {
             ok = write_all(fd, batch, sizeof(batch));
             used = 0;
-            if (ok && preconnect && !done && uxQueueMessagesWaiting(t->pcm) < 8 && !gpio_get_level(PIN_KEY)) {
-                preconnect();
-                preconnect = NULL;
-            }
         }
     }
     if (!ok) xEventGroupSetBits(t->events, CANCEL);
@@ -618,9 +616,9 @@ static esp_err_t save_take(take_t *t, const char *name, int fd, void (*preconnec
 }
 
 esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at,
-                           int64_t *released_us, void (*preconnect)(void))
+                           int64_t *released_us)
 {
-    if (!path || !capacity || !long_press) return ESP_ERR_INVALID_ARG;
+    if (!path || !capacity || !long_press || !released_us) return ESP_ERR_INVALID_ARG;
     path[0] = '\0';
     *long_press = false;
     take_t t = {.start = esp_timer_get_time(), .up_since = -1, .released = time(NULL)};
@@ -650,7 +648,7 @@ esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t
             if (err == ESP_OK && (bits & READY) && (!(bits & DONE) || t.result == ESP_OK)) {
                 char name[PATH_CAP];
                 int fd = new_take(name);
-                err = fd < 0 ? ESP_FAIL : save_take(&t, name, fd, preconnect);
+                err = fd < 0 ? ESP_FAIL : save_take(&t, name, fd);
                 if (err == ESP_OK) memcpy(path, name, strlen(name) + 1);
             }
         }

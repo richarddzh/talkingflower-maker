@@ -10,6 +10,12 @@ typedef struct {
     uint8_t ssid[32], pass[64];
 } clock_credential_t;
 
-bool clock_credential_valid(const clock_credential_t *c);
-esp_err_t clock_store_load(clock_credential_t *c);
-esp_err_t clock_store_save(const clock_credential_t *c);
+enum { CLOCK_NET_MAX = 5, CLOCK_WAKE_DEFAULT = 7, CLOCK_SLEEP_DEFAULT = 23 };
+
+typedef struct {
+    uint8_t wake, sleep, count;
+    clock_credential_t networks[CLOCK_NET_MAX];
+} clock_settings_t;
+
+esp_err_t clock_store_load(clock_settings_t *out);
+esp_err_t clock_store_save(const clock_settings_t *settings);

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flower · 设置</title>
+<style>
+body{font:16px/1.6 system-ui;color:#234730;background:#fffaf0;margin:2em auto;padding:0 1em;max-width:30em}
+fieldset{border:1px solid #d4dfcf;background:white;border-radius:1em;margin:1em 0;padding:1em}
+input:not([type=checkbox]),select,button{font:inherit;border-radius:.5em;border:1px solid #a3b29e;padding:.4em}
+input:not([type=checkbox]){box-sizing:border-box;width:100%;margin-bottom:.5em}
+button{color:inherit;background:white;margin-right:.5em}button[type=submit]{background:#25613d;color:white}
+button:disabled{opacity:.5}#message{font-weight:bold}
+</style>
+<h1>🌼 Flower 设置</h1>
+<p>请保持连接 Flower，即使提示无互联网。热点和网页未加密，只在可信环境填写。</p>
+<form autocomplete="off" hidden>
+  <label>起床 <select id="wake"></select></label>
+  <label>睡觉 <select id="sleep"></select></label>
+  <p>睡觉整点仍报时，之后安静到起床。可以跨午夜。</p>
+  <h2>2.4 GHz Wi-Fi</h2>
+  <p>按顺序尝试，最多 5 组。已存网络留空密码即可保留原密码。</p>
+  <div id="rows"></div>
+  <button type="button" id="add">添加网络</button>
+  <button type="submit">保存并关闭热点</button>
+  <button type="button" id="cancel">取消</button>
+</form>
+<p id="message" role="status">正在读取设置…</p>
+<template>
+  <fieldset>
+    <label>网络名称<input required maxlength="32" autocapitalize="off" spellcheck="false"></label>
+    <label>密码<input type="password" maxlength="64" autocomplete="new-password"></label>
+    <label><input type="checkbox"> 开放网络（无密码）</label>
+    <button type="button">移除</button>
+  </fieldset>
+</template>
+<script>
+const $ = id => document.getElementById(id);
+const form = document.querySelector('form'), rows = $('rows'), message = $('message');
+const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', {ignoreBOM:true});
+for (const select of [$('wake'), $('sleep')]) {
+  for (let i=0; i<24; ++i) select.add(new Option(`${i}:00`, i));
+}
+function addRow(original, secured=true, index=-1) {
+  const row = document.querySelector('template').content.firstElementChild.cloneNode(true);
+  const [name,password,open] = row.querySelectorAll('input');
+  name.value = original ? decoder.decode(original) : '';
+  const initial = name.value;
+  open.checked = !secured;
+  open.onchange = () => { password.disabled = open.checked; if (open.checked) password.value = ''; };
+  open.onchange();
+  row.querySelector('button').onclick = () => { row.remove(); $('add').disabled = false; };
+  row.encode = () => {
+    const unchanged = original && initial === name.value;
+    const ssid = unchanged ? original : encoder.encode(name.value);
+    const keep = unchanged && secured && !open.checked && !password.value;
+    if (!ssid.length || ssid.length > 32) throw Error('网络名称应为 1～32 字节。');
+    if (!keep && !open.checked && !/^(?:[ -~]{8,63}|[a-fA-F0-9]{64})$/.test(password.value))
+      throw Error('请输入 8～63 个英文、数字或符号，或 64 位十六进制密码。');
+    const pass = encoder.encode(password.value);
+    return [keep ? index+2 : open.checked ? 0 : 1, ssid.length, pass.length, ...ssid, ...pass];
+  };
+  rows.append(row);
+  $('add').disabled = rows.children.length >= 5;
+}
+$('add').onclick = () => addRow();
+async function load() {
+  const response = await fetch('/settings', {cache:'no-store'});
+  if (!response.ok) throw Error();
+  const data = new Uint8Array(await response.arrayBuffer());
+  $('wake').value = data[0];
+  $('sleep').value = data[1];
+  let pos = 3;
+  for (let i=0; i<data[2]; ++i) {
+    const secured = data[pos++], length = data[pos++];
+    addRow(data.slice(pos,pos+length), secured, i);
+    pos += length;
+  }
+  if (!data[2]) addRow();
+  message.textContent = '';
+  form.hidden = false;
+}
+async function send(cancel) {
+  try {
+    const body = [+$('wake').value, +$('sleep').value, rows.children.length];
+    if (!cancel) {
+      if (body[0] === body[1]) throw Error('起床和睡觉时间不能相同。');
+      if (!body[2]) throw Error('请至少添加一组网络。');
+      for (const row of rows.children) body.push(...row.encode());
+    }
+    form.hidden = true;
+    message.textContent = cancel ? '正在取消…' : '正在写卡…';
+    const response = await fetch(cancel ? '/cancel' : '/settings', {
+      method:'POST', headers:{'Content-Type':'application/octet-stream'},
+      body:new Uint8Array(cancel ? [] : body)
+    });
+    if (!response.ok) throw Error(response.status === 400 ? '请检查时间、网络名称和密码。' : '保存失败，请检查 TF 卡。');
+    form.reset();
+    message.textContent = cancel ? '已取消。' : '已保存，即将关闭热点。花花将尝试联网校时。';
+  } catch (error) {
+    form.hidden = false;
+    message.textContent = error instanceof TypeError ? '未收到确认，请检查热点连接和花花的语音提示。' : error.message;
+  }
+}
+form.onsubmit = event => { event.preventDefault(); send(false); };
+$('cancel').onclick = () => send(true);
+load().catch(() => message.textContent = '读取失败，请重新连接 Flower 并刷新。');
+</script>
+</html>

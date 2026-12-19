@@ -228,7 +228,8 @@ static esp_err_t asr_result(uint8_t *buf, size_t n, bool sent_last, char **out)
         else if (flags & 2) {
             cJSON *result = cJSON_GetObjectItemCaseSensitive(event, "result");
             if (cJSON_IsArray(result)) result = cJSON_GetArrayItem(result, 0);
-            err = cloud_take_text(cJSON_GetObjectItemCaseSensitive(result, "text"), false, out);
+            cJSON *text = cJSON_GetObjectItemCaseSensitive(result, "text");
+            err = !text || cJSON_IsNull(text) ? ESP_ERR_NOT_FOUND : cloud_take_text(text, false, out);
         }
         cloud_delete_object(event);
     }

@@ -11,25 +11,31 @@
 #include <string.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include "driver/usb_serial_jtag.h"
 #include "esp_attr.h"
 #include "esp_crc.h"
 #include "esp_log.h"
+#include "esp_random.h"
 #include "esp_sleep.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
 static const char *TAG="voice_clock";
-enum { RTC_VERSION=0x464c4302, PREWAKE_US=800000 };
+enum { RTC_VERSION=0x464c4304, PREWAKE_US=800000 };
 typedef struct {
     uint32_t version;
     bool time_valid, waiting_release, offline, mic_present, mic_checked, attempted_sync;
+    bool chat_next;
+    unsigned wake_hour, sleep_hour;
     time_t pending, last;
     voice_history_t history;
     uint32_t crc;
 } runtime_t;
 static RTC_DATA_ATTR runtime_t saved;
 static bool mounted;
+static int64_t usb_until;
 extern const uint8_t card_error_start[] asm("_binary_card_error_wav_start");
 extern const uint8_t card_error_end[] asm("_binary_card_error_wav_end");
 
@@ -58,6 +64,21 @@ static esp_err_t say(const char *name)
 }
 
 static void prompt(const char *name) { log_error(name,say(name)); }
+static esp_err_t announce_hotspot(void) { return say("APHELP"); }
+
+static void dialog_prompt(unsigned stage)
+{
+    static const char *const group[]={"QUIET","ASR","AGENT","TTS"};
+    static const unsigned count[]={5,3,4,2};
+    char name[12];
+    snprintf(name,sizeof(name),"%s%u",group[stage],1+(unsigned)esp_random()%count[stage]);
+    prompt(name);
+}
+
+static time_t next_slot(time_t now)
+{
+    return clock_next_slot(now,saved.wake_hour,saved.sleep_hour);
+}
 
 static void drop_temp(const char *path)
 {
@@ -71,7 +92,7 @@ static bool ensure_card(void)
     if (mounted) return true;
     esp_err_t err=clock_card_mount();
     if (err==ESP_OK) {
-        err=clock_check_voice_pack();
+        err=clock_check_voice_pack(&saved.history);
         if (err!=ESP_OK) log_error("Rejecting missing/wrong voice pack; unmount",clock_card_unmount());
     }
     mounted=err==ESP_OK;
@@ -97,7 +118,7 @@ static bool try_sync(void)
     }
     saved.time_valid=true;
     saved.offline=false;
-    saved.pending=clock_next_slot(time(NULL));
+    saved.pending=next_slot(time(NULL));
     prompt("SYNCOK");
     return true;
 }
@@ -108,7 +129,7 @@ static esp_err_t speak_value(enum setup_step step, unsigned value)
 {
     char name[32];
     switch (step) {
-        case MODE: return say(value ? "MANUAL" : "BTMODE");
+        case MODE: return say(value ? "MANUAL" : "APMODE");
         case PERIOD: return say(value ? "PM" : "AM");
         case HOUR: snprintf(name,sizeof(name),"/tf/VOICE/TIME/H%02u.WAV",value+1); break;
         default: snprintf(name,sizeof(name),"/tf/VOICE/SYS/D%u.WAV",value); break;
@@ -142,21 +163,13 @@ static bool setup_clock(void)
         entering=held;
         if (!held) { values[step]=(values[step]+1)%choices[step]; continue; }
         if (step==MODE && !values[MODE]) {
-            unsigned number;
-            err=clock_net_number(&number);
-            if (err==ESP_OK) {
-                if (!setup_playable(say("PAIR")) || !setup_playable(say("BTID")) ||
-                    !setup_playable(speak_value(ONES,number/10)) ||
-                    !setup_playable(speak_value(ONES,number%10))) return false;
-                err=clock_net_provision(number);
-            }
+            err=clock_net_provision(announce_hotspot);
             clock_net_off();
             if (err==ESP_OK) {
                 prompt("SAVED");
+                clock_net_hours(&saved.wake_hour,&saved.sleep_hour);
                 if (try_sync()) return true;
-            } else if (err!=ESP_ERR_NOT_FINISHED) {
-                log_error("provision",err);
-            }
+            } else if (err!=ESP_ERR_INVALID_STATE) log_error("provision",err);
             continue;
         }
         if (step==MODE) { saved.offline=true; clock_net_off(); }
@@ -168,7 +181,7 @@ static bool setup_clock(void)
         if (tv.tv_sec==(time_t)-1 || settimeofday(&tv,NULL)) {
             ESP_LOGE(TAG,"Could not set local clock"); return false;
         }
-        saved.pending=clock_next_slot(tv.tv_sec);
+        saved.pending=next_slot(tv.tv_sec);
         saved.time_valid=true;
         prompt("TIMEDONE");
         log_error("selected time",clock_speak_minute(hour,minute));
@@ -187,7 +200,7 @@ static bool handle_key(void)
     if (!ensure_card()) return false;
     if (err!=ESP_OK) {
         log_error("record key",err);
-        if (err==ESP_ERR_NOT_FOUND && long_press) prompt("NOVOICE");
+        if (err==ESP_ERR_NOT_FOUND && long_press) dialog_prompt(0);
         else prompt("RECFAIL");
         return false;
     }
@@ -204,16 +217,20 @@ static bool handle_key(void)
     if (!long_press) {
         bool due=clock_slot_due(released_at,saved.pending,saved.last);
         if (due) saved.last=saved.pending;
-        err=clock_announce(released_at,true,due,&saved.history);
-        if (err!=ESP_ERR_NOT_FINISHED) log_error("manual time",err);
+        struct tm local;
+        localtime_r(&released_at,&local);
+        err=saved.chat_next ? clock_chat(&saved.history) : clock_speak_minute(local.tm_hour,local.tm_min);
+        saved.chat_next=!saved.chat_next;
+        if (err!=ESP_ERR_NOT_FINISHED) log_error("click",err);
         return err==ESP_ERR_NOT_FINISHED;
     }
     if (!can_talk) { prompt(saved.mic_present ? "CHATDIS" : "NOMIC"); return false; }
-    err=clock_net_connect(); // Explicit conversation only. No BLE or SNTP retry here.
+    err=clock_net_connect();
     if (err!=ESP_OK) {
         log_error("conversation STA",err); clock_net_off(); drop_temp(input); prompt("OFFLINE"); return false;
     }
-    err=clock_dialog(input,reply,sizeof(reply));
+    unsigned stage;
+    err=clock_dialog(input,reply,sizeof(reply),&stage);
     clock_net_off();
     drop_temp(input);
     bool interrupted=false;
@@ -222,7 +239,11 @@ static bool handle_key(void)
         interrupted=err==ESP_ERR_NOT_FINISHED;
         if (!interrupted) log_error("reply playback",err);
     }
-    else {log_error("conversation",err);prompt(err==ESP_ERR_NOT_FOUND?"NOVOICE":"SVCFAIL");}
+    else {
+        log_error("conversation",err);
+        if (stage==1 && err!=ESP_ERR_NOT_FOUND) prompt("SVCFAIL");
+        else dialog_prompt(stage);
+    }
     drop_temp(reply);
     return interrupted;
 }
@@ -239,7 +260,35 @@ static void pins_ready(void)
     ESP_ERROR_CHECK(gpio_hold_dis(PIN_AMP_SD));
 }
 
-static void sleep_until_event(void)
+static bool usb_awake(void)
+{
+    int64_t now=esp_timer_get_time();
+    // IDF initially assumes a host until the first few SOF checks have run.
+    if (now>100000 && usb_serial_jtag_is_connected() && usb_until<now+5000000)
+        usb_until=now+5000000;
+    return now<usb_until;
+}
+
+static void maintenance(void)
+{
+    usb_until=esp_timer_get_time()+300000000;
+    ESP_LOGI(TAG,"USB maintenance: ready for monitor or flash; release and press SW1 to exit");
+    bool released=false;
+    while (usb_awake()) {
+        if (gpio_get_level(PIN_KEY)) released=true;
+        else if (released) {
+            vTaskDelay(pdMS_TO_TICKS(30));
+            if (!gpio_get_level(PIN_KEY)) {
+                while (!gpio_get_level(PIN_KEY)) vTaskDelay(pdMS_TO_TICKS(20));
+                break;
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+    usb_until=esp_timer_get_time()+3000000;
+}
+
+static esp_sleep_wakeup_cause_t wait_until_event(void)
 {
     clock_net_off();
     if (mounted) log_error("TF unmount",clock_card_unmount());
@@ -247,6 +296,15 @@ static void sleep_until_event(void)
     clock_audio_idle();
     ESP_ERROR_CHECK(gpio_set_level(PIN_TF_CS,1));
     ESP_ERROR_CHECK(gpio_set_direction(PIN_TF_CS,GPIO_MODE_OUTPUT));
+    if (usb_awake()) {
+        ESP_LOGI(TAG,"USB awake: monitoring SW1 and clock without deep sleep");
+        do {
+            if ((!gpio_get_level(PIN_KEY))!=saved.waiting_release) return ESP_SLEEP_WAKEUP_GPIO;
+            if (saved.time_valid && wall_us()+PREWAKE_US>=(int64_t)saved.pending*1000000)
+                return ESP_SLEEP_WAKEUP_TIMER;
+            vTaskDelay(pdMS_TO_TICKS(10));
+        } while (usb_awake());
+    }
     ESP_ERROR_CHECK(gpio_hold_en(PIN_TF_CS));
     ESP_ERROR_CHECK(gpio_hold_en(PIN_AMP_SD));
     gpio_deep_sleep_hold_en();
@@ -266,26 +324,29 @@ static void sleep_until_event(void)
     esp_deep_sleep_start();
 }
 
-void app_main(void)
+static void run_cycle(esp_sleep_wakeup_cause_t cause, bool key_at_boot)
 {
-    esp_sleep_wakeup_cause_t cause=esp_sleep_get_wakeup_cause();
-    bool resumed=esp_reset_reason()==ESP_RST_DEEPSLEEP && saved.version==RTC_VERSION && saved.crc==checksum();
-    if (!resumed) memset(&saved,0,sizeof(saved));
-    setenv("TZ","CST-8",1); tzset();
-    pins_ready();
     bool key_wake=cause==ESP_SLEEP_WAKEUP_GPIO && !saved.waiting_release;
     bool release_only=cause==ESP_SLEEP_WAKEUP_GPIO && saved.waiting_release;
     if (release_only && gpio_get_level(PIN_KEY)) saved.waiting_release=false;
     if (release_only && (!saved.time_valid || wall_us()+PREWAKE_US<(int64_t)saved.pending*1000000)) {
-        sleep_until_event(); return;
+        return;
     }
-    if (!resumed && !board_led_off()) ESP_LOGW(TAG,"Board LED shutdown failed");
     bool key=key_wake || (!saved.waiting_release && !gpio_get_level(PIN_KEY));
+    if (cause==ESP_SLEEP_WAKEUP_TIMER && !key && saved.time_valid) {
+        time_t now=time(NULL);
+        if (saved.pending<=now && !clock_slot_due(now,saved.pending,saved.last)) {
+            saved.pending=next_slot(now);
+            if (wall_us()+PREWAKE_US+250000<(int64_t)saved.pending*1000000) {
+                return;
+            }
+        }
+    }
     // On a GPIO wake do not lose the start of the hold to a slow FAT mount.
     if ((!saved.time_valid || !key) && !ensure_card()) {
         saved.time_valid=false;
         saved.waiting_release=!gpio_get_level(PIN_KEY);
-        sleep_until_event(); return;
+        return;
     }
     if (!saved.mic_checked) {
         esp_err_t probe=clock_detect_mic(&saved.mic_present);
@@ -294,21 +355,22 @@ void app_main(void)
         ESP_LOGI(TAG,"Microphone %s",saved.mic_present ? "detected" : "disabled");
     }
     if (!saved.time_valid) {
+        clock_net_hours(&saved.wake_hour,&saved.sleep_hour);
         // A recovery key wakes the menu; it is not also a selection or a voice command.
         if (key && !gpio_get_level(PIN_KEY)) {
             bool held;
             if (clock_key_gesture(true,&held,NULL,false)!=ESP_OK) {
-                saved.waiting_release=true; sleep_until_event(); return;
+                saved.waiting_release=true; return;
             }
         }
         key=false;
         bool synced=false;
-        if (!saved.offline && !saved.attempted_sync) {
+        if (!saved.offline && !saved.attempted_sync && !key_at_boot) {
             saved.attempted_sync=true;
             synced=try_sync();
         }
         if (!synced && !setup_clock()) {
-            saved.waiting_release=!gpio_get_level(PIN_KEY); sleep_until_event(); return;
+            saved.waiting_release=!gpio_get_level(PIN_KEY); return;
         }
     }
     esp_err_t err;
@@ -322,12 +384,12 @@ void app_main(void)
         if (!saved.time_valid) break;
         if (clock_slot_due(now,saved.pending,saved.last)) {
             saved.last=saved.pending;
-            err=clock_announce(saved.pending,false,false,&saved.history);
+            err=clock_announce(saved.pending,saved.sleep_hour,&saved.history);
             if (err==ESP_ERR_NOT_FINISHED && !saved.waiting_release) key=true;
             else log_error("scheduled voice",err);
             if (key) continue;
         }
-        if (saved.pending<=now || saved.pending<=saved.last) saved.pending=clock_next_slot(now);
+        if (saved.pending<=now || saved.pending<=saved.last) saved.pending=next_slot(now);
         if (!saved.waiting_release && !gpio_get_level(PIN_KEY)) { key=true; continue; }
         if (saved.pending<=0) {saved.time_valid=false;ESP_LOGE(TAG,"No valid next RTC slot");break;}
         int64_t wait=(int64_t)saved.pending*1000000-wall_us();
@@ -335,5 +397,29 @@ void app_main(void)
         // The pre-wake window is spent awake without radios. Do not speak early.
         vTaskDelay(pdMS_TO_TICKS(10));
     }
-    sleep_until_event();
+}
+
+void app_main(void)
+{
+    esp_sleep_wakeup_cause_t cause=esp_sleep_get_wakeup_cause();
+    bool resumed=esp_reset_reason()==ESP_RST_DEEPSLEEP && saved.version==RTC_VERSION && saved.crc==checksum();
+    if (!resumed) memset(&saved,0,sizeof(saved));
+    setenv("TZ","CST-8",1); tzset();
+    pins_ready();
+    bool key_at_boot=!resumed && !gpio_get_level(PIN_KEY);
+    if (!resumed || cause==ESP_SLEEP_WAKEUP_GPIO) usb_until=esp_timer_get_time()+3000000;
+    if (!resumed && !board_led_off()) ESP_LOGW(TAG,"Board LED shutdown failed");
+    if (key_at_boot) {
+        while (!gpio_get_level(PIN_KEY) && esp_timer_get_time()<usb_until)
+            vTaskDelay(pdMS_TO_TICKS(10));
+        if (!gpio_get_level(PIN_KEY)) {
+            maintenance();
+            key_at_boot=false;
+        }
+    }
+    for (;;) {
+        run_cycle(cause,key_at_boot);
+        key_at_boot=false;
+        cause=wait_until_event();
+    }
 }

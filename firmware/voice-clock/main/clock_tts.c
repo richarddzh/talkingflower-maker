@@ -142,11 +142,12 @@ static esp_err_t tts_chunk(void *ctx, const char *chunk, size_t n)
     return ESP_OK;
 }
 
-esp_err_t clock_cloud_tts(const char *key, const char *text, int fd, int64_t until, size_t *pcm)
+esp_err_t clock_cloud_tts(const char *key, char *text, int fd, int64_t until, size_t *pcm)
 {
     static const char fmt[] = "{\"user\":{\"uid\":\"flower\"},\"event\":200,\"req_params\":{\"text\":%s,"
         "\"speaker\":\"S_yOMisdm22\",\"audio_params\":{\"format\":\"pcm\",\"sample_rate\":16000}}}";
     char *quoted = cloud_json_quote(text), *body = NULL;
+    cloud_free_text(text);
     if (quoted && asprintf(&body, fmt, quoted) < 0) body = NULL;
     cloud_free_text(quoted);
     if (!body) return ESP_ERR_NO_MEM;

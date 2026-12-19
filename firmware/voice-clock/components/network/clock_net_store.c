@@ -13,11 +13,11 @@ static const char *const slots[] = {"/tf/CFG/NETA.BIN", "/tf/CFG/NETB.BIN"};
 static const char pending[] = "/tf/CFG/NET.NEW";
 typedef struct {
     uint8_t magic[4], generation[4], nonce[12];
-    uint8_t ciphertext[sizeof(clock_credential_t)], tag[16];
+    uint8_t ciphertext[sizeof(clock_settings_t)], tag[16];
 } envelope_t;
-_Static_assert(sizeof(clock_credential_t) == 100 && sizeof(envelope_t) == 136, "slot v1 layout");
+_Static_assert(sizeof(clock_credential_t) == 100 && sizeof(envelope_t) == 539, "slot layout");
 
-bool clock_credential_valid(const clock_credential_t *c)
+static bool clock_credential_valid(const clock_credential_t *c)
 {
     if (!c->ssid_len || c->ssid_len > sizeof(c->ssid) || memchr(c->ssid, 0, c->ssid_len) ||
         c->utc_offset_hours != 8) return false;
@@ -32,6 +32,16 @@ bool clock_credential_valid(const clock_credential_t *c)
     return true;
 }
 
+static bool settings_valid(const clock_settings_t *s)
+{
+    if (!s->count || s->count > CLOCK_NET_MAX || s->wake >= 24 || s->sleep >= 24 ||
+        s->wake == s->sleep) return false;
+    for (unsigned i = 0; i < s->count; ++i) {
+        if (!clock_credential_valid(&s->networks[i])) return false;
+    }
+    return true;
+}
+
 static esp_err_t open_cipher(mbedtls_gcm_context *g, bool saving)
 {
     nvs_handle_t nvs;
@@ -41,7 +51,7 @@ static esp_err_t open_cipher(mbedtls_gcm_context *g, bool saving)
     if (err == ESP_OK) {
         err = nvs_get_blob(nvs, "tfkey", key, &size);
         if (saving && err == ESP_ERR_NVS_NOT_FOUND) {
-            // Created only after a successful Wi-Fi association, with RF entropy available.
+            // The setup AP is running, providing RF entropy.
             esp_fill_random(key, sizeof(key));
             size = sizeof(key);
             err = nvs_set_blob(nvs, "tfkey", key, size);
@@ -56,7 +66,7 @@ static esp_err_t open_cipher(mbedtls_gcm_context *g, bool saving)
     return err;
 }
 
-static esp_err_t read_slot(mbedtls_gcm_context *g, const char *path, clock_credential_t *out, uint32_t *gen)
+static esp_err_t read_slot(mbedtls_gcm_context *g, const char *path, clock_settings_t *out, uint32_t *gen)
 {
     FILE *f = fopen(path, "rb");
     if (!f) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
@@ -65,20 +75,26 @@ static esp_err_t read_slot(mbedtls_gcm_context *g, const char *path, clock_crede
     int extra = fgetc(f);
     bool io_error = ferror(f);
     if (fclose(f) != 0 || io_error) return ESP_FAIL;
-    if (n != sizeof(e) || extra != EOF || memcmp(e.magic, "TFN1", 4)) return ESP_ERR_INVALID_CRC;
-    if (mbedtls_gcm_auth_decrypt(g, sizeof(*out), e.nonce, sizeof(e.nonce), (uint8_t *)&e, 8,
-                                 e.tag, sizeof(e.tag), e.ciphertext, (uint8_t *)out)) return ESP_ERR_INVALID_CRC;
+    bool legacy = n == 136 && !memcmp(e.magic, "TFN1", 4);
+    if (extra != EOF || (!legacy && (n != sizeof(e) || memcmp(e.magic, "TFN2", 4))))
+        return ESP_ERR_INVALID_CRC;
+    *out = (clock_settings_t){ .wake = CLOCK_WAKE_DEFAULT, .sleep = CLOCK_SLEEP_DEFAULT, .count = 1 };
+    uint8_t *dest = legacy ? (uint8_t *)out->networks : (uint8_t *)out;
+    if (mbedtls_gcm_auth_decrypt(g, legacy ? sizeof(clock_credential_t) : sizeof(*out),
+                                 e.nonce, sizeof(e.nonce), (uint8_t *)&e, 8,
+                                 (uint8_t *)&e + n - sizeof(e.tag), sizeof(e.tag),
+                                 e.ciphertext, dest)) return ESP_ERR_INVALID_CRC;
     *gen = (uint32_t)e.generation[0] << 24 | (uint32_t)e.generation[1] << 16 |
            (uint32_t)e.generation[2] << 8 | e.generation[3];
-    return *gen && clock_credential_valid(out) ? ESP_OK : ESP_ERR_INVALID_CRC;
+    return *gen && settings_valid(out) ? ESP_OK : ESP_ERR_INVALID_CRC;
 }
 
-static esp_err_t newest(mbedtls_gcm_context *g, clock_credential_t *out, uint32_t *gen, int *active,
+static esp_err_t newest(mbedtls_gcm_context *g, clock_settings_t *out, uint32_t *gen, int *active,
                         bool writing)
 {
     *gen = 0;
     *active = -1;
-    clock_credential_t tmp;
+    clock_settings_t tmp;
     esp_err_t result = ESP_ERR_NOT_FOUND;
     for (int i = 0; i < 2; ++i) {
         uint32_t candidate = 0;
@@ -98,7 +114,7 @@ static esp_err_t newest(mbedtls_gcm_context *g, clock_credential_t *out, uint32_
     return result;
 }
 
-esp_err_t clock_store_load(clock_credential_t *out)
+esp_err_t clock_store_load(clock_settings_t *out)
 {
     mbedtls_gcm_context g;
     mbedtls_gcm_init(&g);
@@ -110,9 +126,9 @@ esp_err_t clock_store_load(clock_credential_t *out)
     return err;
 }
 
-static esp_err_t verify(mbedtls_gcm_context *g, const char *path, const clock_credential_t *c, uint32_t gen)
+static esp_err_t verify(mbedtls_gcm_context *g, const char *path, const clock_settings_t *c, uint32_t gen)
 {
-    clock_credential_t tmp;
+    clock_settings_t tmp;
     uint32_t actual = 0;
     esp_err_t err = read_slot(g, path, &tmp, &actual);
     if (err == ESP_OK && (actual != gen || memcmp(c, &tmp, sizeof(tmp)))) err = ESP_FAIL;
@@ -120,14 +136,14 @@ static esp_err_t verify(mbedtls_gcm_context *g, const char *path, const clock_cr
     return err;
 }
 
-esp_err_t clock_store_save(const clock_credential_t *c)
+esp_err_t clock_store_save(const clock_settings_t *c)
 {
-    if (!clock_credential_valid(c)) return ESP_ERR_INVALID_ARG;
+    if (!settings_valid(c)) return ESP_ERR_INVALID_ARG;
     if (mkdir("/tf/CFG", 0700) && errno != EEXIST) return ESP_FAIL;
     mbedtls_gcm_context g;
     mbedtls_gcm_init(&g);
     esp_err_t err = open_cipher(&g, true);
-    clock_credential_t tmp;
+    clock_settings_t tmp;
     uint32_t gen = 0;
     int active = -1;
     if (err != ESP_OK) goto done;
@@ -136,9 +152,9 @@ esp_err_t clock_store_save(const clock_credential_t *c)
     err = ESP_FAIL;
     if (gen == UINT32_MAX) goto done;
     ++gen;
-    envelope_t e = { .magic = {'T','F','N','1'},
+    envelope_t e = { .magic = {'T','F','N','2'},
                      .generation = {gen >> 24, gen >> 16, gen >> 8, gen} };
-    esp_fill_random(e.nonce, sizeof(e.nonce)); /* only called with an active STA */
+    esp_fill_random(e.nonce, sizeof(e.nonce));
     if (mbedtls_gcm_crypt_and_tag(&g, MBEDTLS_GCM_ENCRYPT, sizeof(*c), e.nonce, sizeof(e.nonce),
                                   (uint8_t *)&e, 8, (const uint8_t *)c, e.ciphertext, 16, e.tag)) goto done;
     FILE *f = fopen(pending, "wb");

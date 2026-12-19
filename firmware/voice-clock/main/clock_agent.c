@@ -38,11 +38,12 @@ static esp_err_t take_answer(const char *bytes, size_t size, char **out)
     return err;
 }
 
-esp_err_t clock_cloud_agent(const char *key, const char *bot_id, const char *text, int scratch_fd,
+esp_err_t clock_cloud_agent(const char *key, const char *bot_id, char *text, int scratch_fd,
                             int64_t until, char **out)
 {
     char headers[352];
     char *prompt = cloud_json_quote(text), *bot = cloud_json_quote(bot_id), *body = NULL;
+    cloud_free_text(text);
     static const char fmt[] = "{\"bot_id\":%s,\"stream\":false,\"messages\":[{\"role\":\"user\",\"content\":%s}],"
         "\"extension_options\":{\"disable_follow_up\":true,\"disable_citation\":true,\"disable_image_text_mix\":true,"
         "\"disable_baike_highlight\":true,\"disable_text_to_image\":true,\"disable_video_text_mix\":true}}";

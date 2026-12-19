@@ -32,6 +32,7 @@ char *cloud_json_quote(const char *s);
 void cloud_free_text(char *s);
 esp_err_t cloud_take_text(cJSON *field, bool answer, char **out);
 esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, char **out);
-esp_err_t clock_cloud_agent(const char *key, const char *bot_id, const char *text, int scratch_fd,
+// Both calls consume the TF text buffer before allocating TLS resources.
+esp_err_t clock_cloud_agent(const char *key, const char *bot_id, char *text, int scratch_fd,
                            int64_t until, char **out);
-esp_err_t clock_cloud_tts(const char *key, const char *text, int fd, int64_t until, size_t *pcm);
+esp_err_t clock_cloud_tts(const char *key, char *text, int fd, int64_t until, size_t *pcm);

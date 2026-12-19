@@ -39,7 +39,7 @@
 | Agent · `doubao_agent_client.c` | `POST https://open.feedcoopapi.com/agent_api/agent/chat/completion`，Bearer 鉴权，`bot_id`、`stream:false`、`messages` 中放用户文本；检查 HTTP 及业务状态后取 `message.content`。这是 Minibox 实际对接的 Agent 服务，**不是**假定任意方舟聊天 endpoint 均兼容。限定文本/回复长度，不让模型直接操纵闹钟配置或文件。 |
 | TTS · `doubao_tts_player.c` | `POST https://openspeech.bytedance.com/api/v3/tts/unidirectional`，资源 `seed-icl-2.0`、音色 `S_yOMisdm22`；`X-Api-Key`、`X-Api-Resource-Id`、`X-Api-Connect-Id`，文本、PCM、16 kHz。按消息边界和完成状态解码，不把 HTTP 分块边界当音频边界。与离线制卡使用同一固定音色；无权限即报错。C3 把完整的回答写入本轮新 WAV，成功后关网再从卡播，避免 Wi-Fi 与功放峰值叠加。 |
 
-三段依次运行，一次最多一个 TLS 会话；释放前一段内存再启下一段。建议每轮录音 ≤10 s、总联网预算 90 s，STA/ASR/Agent/TTS 分段各有超时并服从总截止时间；过长回答在送 TTS 前限长。校验证书链和主机名；不能因时间不可信就关闭 TLS 校验。区分 STA 不通、时间无效、401/403、配额/429、服务超时、卡写满和播放失败。已发出的有计费副作用请求不盲目自动重发；失败播本地提示，不重放上轮结果。
+三段依次运行，一次最多一个 TLS 会话；释放前一段内存再启下一段。每轮录音 ≤10 s，STA 每组最多等待 20 s 获取地址，连接后 ASR/Agent/TTS 共用 70 s 截止时间；过长回答在送 TTS 前限长。校验证书链和主机名；不能因时间不可信就关闭 TLS 校验。区分 STA 不通、时间无效、401/403、配额/429、服务超时、卡写满和播放失败。已发出的有计费副作用请求不盲目自动重发；失败播本地提示，不重放上轮结果。
 
 **只有在线对话才要 API 凭据。** 仿照 Minibox 从私有文件读参数，在自己这张卡根目录的 `CFG` 下放一个 `CLOUD.INI`，格式见[不含密钥的示例](../../assets/voice-clock/cloud.example.ini)。填四项 `asr_key`、`agent_key`、`bot_id`、`tts_key`；按服务实际授权分别填写，不自动借用 TTS key 做识别。固件只在对话时读取，不把值写进通用镜像、网页或日志。该文件是明文：只放自己的卡，不发给别人、不提交 Git；没填也能离线报时、播闲聊和配网。设备与制卡均固定 `seed-icl-2.0` / `S_yOMisdm22`，鉴权失败不换音色。SNTP 直接访问 `ntp.aliyun.com`，不使用任何语音凭据。
 

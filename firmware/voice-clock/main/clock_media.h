@@ -14,6 +14,8 @@ esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, 
 
 // A debounced key interrupts card playback (ESP_ERR_NOT_FINISHED), never the buffered FIX clip.
 esp_err_t clock_play_wav(const char *absolute_path);
+// A valid header commits the choice: never retry another clip after that point.
+esp_err_t clock_play_candidate(const char *absolute_path, bool *valid);
 esp_err_t clock_probe_wav(const char *absolute_path);
 esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes);
 

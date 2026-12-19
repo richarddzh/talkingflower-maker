@@ -2,12 +2,11 @@
 
 #include "esp_err.h"
 
-/* Single caller, /tf already mounted. Neither connect nor sync opens a BLE window.
- * Network infrastructure and NVS are initialized lazily and NVS is never erased.
- * Both successful connect paths leave STA up for the caller. Always call off
- * before sleep. The cold-power sync-once policy belongs to the RTC scheduler. */
+/* Single caller, /tf already mounted. Reading the schedule never starts Wi-Fi.
+ * Connect leaves STA up on success. Provision closes the AP before returning:
+ * ESP_OK means saved (not connected), ESP_ERR_INVALID_STATE means cancelled. */
+void clock_net_hours(unsigned *wake, unsigned *sleep);
 esp_err_t clock_net_connect(void);
 esp_err_t clock_net_sync_time(void);
-esp_err_t clock_net_number(unsigned *number);
-esp_err_t clock_net_provision(unsigned number);
+esp_err_t clock_net_provision(esp_err_t (*announce)(void));
 void clock_net_off(void);

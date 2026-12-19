@@ -322,13 +322,14 @@ static bool key_interrupt(int64_t *down_since)
     return now - *down_since >= DEBOUNCE_US;
 }
 
-static esp_err_t play(source_t *src, bool interruptible)
+static esp_err_t play(source_t *src, bool interruptible, bool *valid)
 {
     int64_t down_since = -1;
     if (interruptible) key_interrupt(&down_since);
     size_t left = 0;
     esp_err_t err = wav_data(src, &left);
     if (err != ESP_OK) return err;
+    if (valid) *valid = true;
     if (interruptible && key_interrupt(&down_since)) return ESP_ERR_NOT_FINISHED;
     audio_t bus = {0};
     err = audio_start(&bus, false);
@@ -356,8 +357,9 @@ static esp_err_t play(source_t *src, bool interruptible)
     return first_error(err, audio_stop(&bus));
 }
 
-static esp_err_t from_file(const char *absolute_path, bool playback)
+static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid)
 {
+    if (valid) *valid = false;
     if (!absolute_path || strncmp(absolute_path, MOUNT "/", sizeof(MOUNT "/") - 1)) return ESP_ERR_INVALID_ARG;
     if (!card) return ESP_ERR_INVALID_STATE;
     FILE *file = fopen(absolute_path, "rb");
@@ -367,19 +369,20 @@ static esp_err_t from_file(const char *absolute_path, bool playback)
     if (!fstat(fileno(file), &st) && st.st_size >= 12 && st.st_size <= LONG_MAX) {
         source_t src = {.file = file, .length = (size_t)st.st_size};
         size_t bytes = 0;
-        err = playback ? play(&src, true) : wav_data(&src, &bytes);
+        err = playback ? play(&src, true, valid) : wav_data(&src, &bytes);
     }
     return first_error(err, fclose(file) ? ESP_FAIL : ESP_OK);
 }
 
-esp_err_t clock_play_wav(const char *path) { return from_file(path, true); }
-esp_err_t clock_probe_wav(const char *path) { return from_file(path, false); }
+esp_err_t clock_play_wav(const char *path) { return from_file(path, true, NULL); }
+esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid); }
+esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL); }
 
 esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes)
 {
     if (!wav) return ESP_ERR_INVALID_ARG;
     source_t src = {.buffer = wav, .length = bytes};
-    return play(&src, false);
+    return play(&src, false, NULL);
 }
 
 typedef int16_t pcm_block_t[MIC_BLOCK];

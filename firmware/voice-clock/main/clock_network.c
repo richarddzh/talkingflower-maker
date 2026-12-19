@@ -1,13 +1,11 @@
 #include "clock_network.h"
 
-#include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 #include "board.h"
 #include "clock_net_store.h"
 #include "esp_event.h"
+#include "esp_http_server.h"
 #include "esp_log.h"
-#include "esp_mac.h"
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
 #include "esp_timer.h"
@@ -18,20 +16,15 @@
 #include "freertos/task.h"
 #include "mbedtls/platform_util.h"
 #include "nvs_flash.h"
-#include "protocomm_ble.h"
-#include "protocomm_security1.h"
-
-#if !CONFIG_BT_NIMBLE_ENABLED || !CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1 || CONFIG_ESP_PROTOCOMM_KEEP_BLE_ON_AFTER_BLE_STOP
-#error "Voice Clock requires NimBLE, Security 1 and BLE shutdown on transport stop"
-#endif
 
 #define IP_UP BIT0
 #define IP_DOWN BIT1
-#define STA_STOPPED BIT2
-#define MS_US(ms) ((int64_t)(ms) * 1000)
+#define WIFI_STOPPED BIT2
+#define SAVED BIT3
+#define CANCELLED BIT4
 
 static bool core_ready, wifi_init, wifi_started;
-static esp_netif_t *sta;
+static esp_netif_t *netif;
 static esp_event_handler_instance_t wifi_handler, ip_handler;
 static EventGroupHandle_t events;
 
@@ -61,8 +54,8 @@ static void on_net_event(void *arg, esp_event_base_t base, int32_t id, void *dat
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         xEventGroupClearBits(g, IP_UP);
         xEventGroupSetBits(g, IP_DOWN);
-    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_STOP) {
-        xEventGroupSetBits(g, STA_STOPPED);
+    } else if (base == WIFI_EVENT && (id == WIFI_EVENT_STA_STOP || id == WIFI_EVENT_AP_STOP)) {
+        xEventGroupSetBits(g, WIFI_STOPPED);
     }
 }
 
@@ -70,14 +63,14 @@ static bool online(void)
 {
     esp_netif_ip_info_t info;
     return wifi_started && (xEventGroupGetBits(events) & IP_UP) &&
-           esp_netif_get_ip_info(sta, &info) == ESP_OK && info.ip.addr;
+           esp_netif_get_ip_info(netif, &info) == ESP_OK && info.ip.addr;
 }
 
 void clock_net_off(void)
 {
     if (wifi_started) {
         if (esp_wifi_stop() == ESP_OK && wifi_handler) {
-            xEventGroupWaitBits(events, STA_STOPPED, pdFALSE, pdFALSE, pdMS_TO_TICKS(1000));
+            xEventGroupWaitBits(events, WIFI_STOPPED, pdFALSE, pdFALSE, pdMS_TO_TICKS(1000));
         }
         wifi_started = false;
     }
@@ -88,9 +81,9 @@ void clock_net_off(void)
         esp_wifi_deinit();
         wifi_init = false;
     }
-    if (sta) {
-        esp_netif_destroy_default_wifi(sta);
-        sta = NULL;
+    if (netif) {
+        esp_netif_destroy_default_wifi(netif);
+        netif = NULL;
     }
     if (events) {
         vEventGroupDelete(events);
@@ -98,15 +91,17 @@ void clock_net_off(void)
     }
 }
 
-static esp_err_t join(const clock_credential_t *c, uint32_t timeout_ms)
+static esp_err_t start_wifi(wifi_mode_t mode, wifi_config_t *cfg)
 {
     clock_net_off();
-    esp_netif_config_t ncfg = ESP_NETIF_DEFAULT_WIFI_STA();
-    sta = esp_netif_new(&ncfg);
+    bool ap = mode == WIFI_MODE_AP;
+    esp_netif_config_t sta_cfg = ESP_NETIF_DEFAULT_WIFI_STA();
+    esp_netif_config_t ap_cfg = ESP_NETIF_DEFAULT_WIFI_AP();
+    netif = esp_netif_new(ap ? &ap_cfg : &sta_cfg);
     events = xEventGroupCreate();
-    esp_err_t err = (sta && events) ? ESP_OK : ESP_ERR_NO_MEM;
-    if (err == ESP_OK) err = esp_netif_attach_wifi_station(sta);
-    if (err == ESP_OK) err = esp_wifi_set_default_wifi_sta_handlers();
+    esp_err_t err = (netif && events) ? ESP_OK : ESP_ERR_NO_MEM;
+    if (err == ESP_OK) err = ap ? esp_netif_attach_wifi_ap(netif) : esp_netif_attach_wifi_station(netif);
+    if (err == ESP_OK) err = ap ? esp_wifi_set_default_wifi_ap_handlers() : esp_wifi_set_default_wifi_sta_handlers();
     wifi_init_config_t icfg = WIFI_INIT_CONFIG_DEFAULT();
     icfg.nvs_enable = 0;
     if (err == ESP_OK) {
@@ -114,26 +109,32 @@ static esp_err_t join(const clock_credential_t *c, uint32_t timeout_ms)
         wifi_init = err == ESP_OK;
     }
     if (err == ESP_OK) err = esp_wifi_set_storage(WIFI_STORAGE_RAM);
-    if (err == ESP_OK) err = esp_wifi_set_mode(WIFI_MODE_STA);
+    if (err == ESP_OK) err = esp_wifi_set_mode(mode);
     if (err == ESP_OK) err = esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
                                                                  on_net_event, events, &wifi_handler);
-    if (err == ESP_OK) err = esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
-                                                                 on_net_event, events, &ip_handler);
+    if (err == ESP_OK && !ap) err = esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
+                                                                        on_net_event, events, &ip_handler);
+    if (err == ESP_OK) err = esp_wifi_set_config(ap ? WIFI_IF_AP : WIFI_IF_STA, cfg);
+    if (err == ESP_OK) {
+        err = esp_wifi_start();
+        wifi_started = err == ESP_OK;
+    }
+    return err;
+}
+
+static esp_err_t join(const clock_credential_t *c)
+{
     wifi_config_t cfg = {0};
     memcpy(cfg.sta.ssid, c->ssid, c->ssid_len);
     memcpy(cfg.sta.password, c->pass, c->pass_len);
     cfg.sta.threshold.authmode = c->security ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
     cfg.sta.sae_pwe_h2e = WPA3_SAE_PWE_BOTH;
-    if (err == ESP_OK) err = esp_wifi_set_config(WIFI_IF_STA, &cfg);
+    esp_err_t err = start_wifi(WIFI_MODE_STA, &cfg);
     mbedtls_platform_zeroize(&cfg, sizeof(cfg));
-    if (err == ESP_OK) {
-        err = esp_wifi_start();
-        wifi_started = err == ESP_OK;
-    }
     if (err == ESP_OK) err = esp_wifi_connect();
     if (err == ESP_OK) {
         EventBits_t bits = xEventGroupWaitBits(events, IP_UP | IP_DOWN, pdFALSE, pdFALSE,
-                                               pdMS_TO_TICKS(timeout_ms));
+                                               pdMS_TO_TICKS(20000));
         if (!(bits & IP_UP)) err = bits & IP_DOWN ? ESP_FAIL : ESP_ERR_TIMEOUT;
     }
     if (err == ESP_OK) {
@@ -147,13 +148,27 @@ static esp_err_t join(const clock_credential_t *c, uint32_t timeout_ms)
     return err;
 }
 
+void clock_net_hours(unsigned *wake, unsigned *sleep)
+{
+    clock_settings_t s = {0};
+    bool loaded = nvs_flash_init() == ESP_OK && clock_store_load(&s) == ESP_OK;
+    *wake = loaded ? s.wake : CLOCK_WAKE_DEFAULT;
+    *sleep = loaded ? s.sleep : CLOCK_SLEEP_DEFAULT;
+    mbedtls_platform_zeroize(&s, sizeof(s));
+}
+
 esp_err_t clock_net_connect(void)
 {
-    clock_credential_t c = {0};
+    clock_settings_t s = {0};
     esp_err_t err = init_core();
-    if (err == ESP_OK) err = clock_store_load(&c);
-    if (err == ESP_OK) err = join(&c, 20000);
-    mbedtls_platform_zeroize(&c, sizeof(c));
+    if (err == ESP_OK) err = clock_store_load(&s);
+    if (err == ESP_OK) {
+        for (unsigned i = 0; i < s.count; ++i) {
+            err = join(&s.networks[i]);
+            if (err == ESP_OK) break;
+        }
+    }
+    mbedtls_platform_zeroize(&s, sizeof(s));
     return err;
 }
 
@@ -169,181 +184,156 @@ esp_err_t clock_net_sync_time(void)
     return err;
 }
 
-/* The BLE host never blocks on a Wi-Fi association or FAT operation. */
-enum { UNSEEN, PARTIAL, RECEIVED, TESTING_STA, IP_OK, SAVED, STA_FAILED, CARD_FAILED, INVALID, BUSY };
-typedef struct {
-    uint32_t id;
-    uint8_t phase;
-    uint16_t total, used;
-    uint8_t bytes[3 + 32 + 64];
-    bool ack;
-    int64_t last_fragment;
-    clock_credential_t c;
-} transaction_t;
-static portMUX_TYPE txn_lock = portMUX_INITIALIZER_UNLOCKED;
-
-static uint32_t get32(const uint8_t *p)
+static esp_err_t page(httpd_req_t *req)
 {
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+    extern const char html[] asm("_binary_setup_html_start");
+    httpd_resp_set_type(req, "text/html; charset=utf-8");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_sendstr(req, html);
 }
 
-static uint8_t accept_fragment(transaction_t *t, uint32_t id, uint16_t total, uint16_t offset,
-                               const uint8_t *chunk, size_t count)
+static esp_err_t settings(httpd_req_t *req)
 {
-    if (!count || total < 4 || total > sizeof(t->bytes) || offset > total || count > total - offset) return INVALID;
-    if (id != t->id) {
-        if (t->phase > UNSEEN && t->phase < STA_FAILED) return BUSY;
-        if (offset != 0) return INVALID;
-        mbedtls_platform_zeroize(t, sizeof(*t));
-        t->phase = PARTIAL;
-        t->id = id;
-        t->total = total;
+    const clock_settings_t *s = req->user_ctx;
+    uint8_t data[3 + CLOCK_NET_MAX * 34] = {s->wake, s->sleep, s->count};
+    size_t n = 3;
+    for (unsigned i = 0; i < s->count; ++i) {
+        const clock_credential_t *c = &s->networks[i];
+        data[n++] = c->security;
+        data[n++] = c->ssid_len;
+        memcpy(data + n, c->ssid, c->ssid_len);
+        n += c->ssid_len;
     }
-    if (t->phase != PARTIAL) return t->phase;
-    if (offset != t->used || total != t->total) return INVALID;
-    memcpy(t->bytes + offset, chunk, count);
-    t->used += count;
-    t->last_fragment = esp_timer_get_time();
-    if (t->used == total) {
-        t->c.security = t->bytes[0];
-        t->c.ssid_len = t->bytes[1];
-        t->c.pass_len = t->bytes[2];
-        t->c.utc_offset_hours = 8;
-        t->phase = INVALID;
-        if (t->c.ssid_len <= sizeof(t->c.ssid) && t->c.pass_len <= sizeof(t->c.pass) &&
-            total == 3 + t->c.ssid_len + t->c.pass_len) {
-            memcpy(t->c.ssid, t->bytes + 3, t->c.ssid_len);
-            memcpy(t->c.pass, t->bytes + 3 + t->c.ssid_len, t->c.pass_len);
-            if (clock_credential_valid(&t->c)) t->phase = RECEIVED;
-        }
-        mbedtls_platform_zeroize(t->bytes, sizeof(t->bytes));
-        if (t->phase == INVALID) mbedtls_platform_zeroize(&t->c, sizeof(t->c));
-    }
-    return t->phase;
+    httpd_resp_set_type(req, "application/octet-stream");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    return httpd_resp_send(req, (const char *)data, n);
 }
 
-static esp_err_t endpoint(uint32_t session, const uint8_t *in, ssize_t len,
-                          uint8_t **out, ssize_t *size, void *ctx)
+/* Wake, sleep, count; then [mode, SSID length, password length, SSID, password].
+ * Modes 2+i preserve the password of saved row i only for an unchanged SSID. */
+static bool decode(clock_settings_t *s, const clock_settings_t *old, const uint8_t *data, size_t len)
 {
-    transaction_t *t = ctx;
-    uint32_t id = len >= 5 ? get32(in + 1) : 0;
-    uint8_t phase = INVALID;
-    if (len >= 5 && id) {
-        portENTER_CRITICAL(&txn_lock);
-        if (in[0] == 1 && len >= 10) {
-            phase = accept_fragment(t, id, in[5] | (uint16_t)in[6] << 8, in[7] | (uint16_t)in[8] << 8,
-                                    in + 9, len - 9);
-        } else if (len == 5 && (in[0] == 2 || in[0] == 3)) {
-            phase = t->id == id ? t->phase : UNSEEN;
-            if (in[0] == 3 && phase == SAVED) t->ack = true;
+    if (len < 3 || !data[2] || data[2] > CLOCK_NET_MAX) return false;
+    s->wake = data[0];
+    s->sleep = data[1];
+    s->count = data[2];
+    size_t n = 3;
+    for (unsigned i = 0; i < s->count; ++i) {
+        if (len - n < 3) return false;
+        clock_credential_t *c = &s->networks[i];
+        c->utc_offset_hours = 8;
+        c->security = data[n++];
+        c->ssid_len = data[n++];
+        c->pass_len = data[n++];
+        if (c->ssid_len > sizeof(c->ssid) || c->pass_len > sizeof(c->pass) ||
+            len - n < c->ssid_len + c->pass_len) return false;
+        memcpy(c->ssid, data + n, c->ssid_len);
+        n += c->ssid_len;
+        memcpy(c->pass, data + n, c->pass_len);
+        n += c->pass_len;
+        if (c->security >= 2) {
+            unsigned index = c->security - 2;
+            if (index >= old->count || c->pass_len) return false;
+            const clock_credential_t *prev = &old->networks[index];
+            if (!prev->security || prev->ssid_len != c->ssid_len ||
+                memcmp(prev->ssid, c->ssid, c->ssid_len)) return false;
+            *c = *prev;
         }
-        portEXIT_CRITICAL(&txn_lock);
     }
-    *out = malloc(5);
-    if (!*out) return ESP_ERR_NO_MEM;
-    (*out)[0] = phase;
-    for (int i = 0; i < 4; ++i) (*out)[i+1] = id >> (8*i);
-    *size = 5;
-    return ESP_OK;
+    return n == len;
 }
 
-static esp_err_t window(transaction_t *t)
+static esp_err_t submit(httpd_req_t *req)
 {
-    int64_t receipt_deadline = 0, pressed_at = -1;
-    bool key_armed = false;
-    for (;;) {
-        int64_t now = esp_timer_get_time();
-        bool run, ack;
-        clock_credential_t c;
-        portENTER_CRITICAL(&txn_lock);
-        if (t->phase == PARTIAL && now - t->last_fragment > MS_US(10000)) {
-            mbedtls_platform_zeroize(t, sizeof(*t));
-        }
-        run = t->phase == RECEIVED;
-        ack = t->ack;
-        if (run) {
-            c = t->c;
-            mbedtls_platform_zeroize(&t->c, sizeof(t->c));
-            t->phase = TESTING_STA;
-        }
-        portEXIT_CRITICAL(&txn_lock);
-        if (receipt_deadline && (now >= receipt_deadline || ack)) {
-            if (ack) vTaskDelay(pdMS_TO_TICKS(350));
-            return online() ? ESP_OK : ESP_FAIL;
-        }
-        if (!receipt_deadline && !run) {
-            if (gpio_get_level(PIN_KEY)) {
-                if (pressed_at >= 0 && now - pressed_at >= MS_US(650)) return ESP_ERR_NOT_FINISHED;
-                key_armed = true;
-                pressed_at = -1;
-            } else if (key_armed && pressed_at < 0) pressed_at = now;
-        }
-        if (run) {
-            pressed_at = -1;
-            key_armed = false;
-            ESP_LOGI("flower_ble", "Credentials received; testing Wi-Fi");
-            esp_err_t last = join(&c, 20000);
-            uint8_t phase = STA_FAILED;
-            if (last == ESP_OK) {
-                portENTER_CRITICAL(&txn_lock);
-                t->phase = IP_OK;
-                portEXIT_CRITICAL(&txn_lock);
-                last = clock_store_save(&c);
-                phase = last == ESP_OK ? SAVED : CARD_FAILED;
+    char type[32];
+    if (httpd_req_get_hdr_value_str(req, "Content-Type", type, sizeof(type)) != ESP_OK ||
+        strcmp(type, "application/octet-stream") || req->content_len > 3 + CLOCK_NET_MAX * 99 ||
+        (xEventGroupGetBits(events) & (SAVED | CANCELLED))) {
+        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Bad request");
+        return ESP_FAIL;
+    }
+    bool cancel = req->user_ctx == NULL;
+    if (!cancel) {
+        uint8_t data[3 + CLOCK_NET_MAX * 99];
+        size_t n = 0;
+        while (n < req->content_len) {
+            int got = httpd_req_recv(req, (char *)data + n, req->content_len - n);
+            if (got <= 0) {
+                mbedtls_platform_zeroize(data, sizeof(data));
+                return ESP_FAIL;
             }
-            mbedtls_platform_zeroize(&c, sizeof(c));
-            ESP_LOGI("flower_ble", "Setup phase %u: %s", (unsigned)phase, esp_err_to_name(last));
-            if (last == ESP_OK) receipt_deadline = esp_timer_get_time() + MS_US(20000);
-            else clock_net_off();
-            portENTER_CRITICAL(&txn_lock);
-            t->phase = phase;
-            portEXIT_CRITICAL(&txn_lock);
+            n += got;
         }
-        vTaskDelay(pdMS_TO_TICKS(100));
+        clock_settings_t s = {0};
+        esp_err_t err = ESP_ERR_INVALID_ARG;
+        if (decode(&s, req->user_ctx, data, n) && !(xEventGroupGetBits(events) & CANCELLED))
+            err = clock_store_save(&s);
+        mbedtls_platform_zeroize(data, sizeof(data));
+        mbedtls_platform_zeroize(&s, sizeof(s));
+        if (err == ESP_ERR_INVALID_ARG) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid settings");
+        if (err != ESP_OK) return httpd_resp_send_500(req);
     }
+    esp_err_t result = httpd_resp_sendstr(req, "OK");
+    xEventGroupSetBits(events, cancel ? CANCELLED : SAVED);
+    return result;
 }
 
-esp_err_t clock_net_number(unsigned *number)
+static void wait_for_setup(void)
 {
-    if (!number) return ESP_ERR_INVALID_ARG;
-    uint8_t mac[6];
-    esp_err_t err = esp_read_mac(mac, ESP_MAC_BT);
-    if (err == ESP_OK) {
-        unsigned value = 0;
-        for (size_t i = 0; i < sizeof(mac); ++i) value = (value * 256u + mac[i]) % 100u;
-        *number = value;
+    int64_t pressed_at = -1;
+    while (!(xEventGroupWaitBits(events, SAVED | CANCELLED, pdFALSE, pdFALSE, pdMS_TO_TICKS(50)) &
+             (SAVED | CANCELLED))) {
+        int64_t now = esp_timer_get_time();
+        if (gpio_get_level(PIN_KEY)) {
+            if (pressed_at >= 0 && now - pressed_at >= 650000) {
+                xEventGroupSetBits(events, CANCELLED);
+                return;
+            }
+            pressed_at = -1;
+        } else if (pressed_at < 0) pressed_at = now;
     }
-    return err;
+    vTaskDelay(pdMS_TO_TICKS(350)); /* allow the browser to receive the response */
 }
 
-esp_err_t clock_net_provision(unsigned number)
+esp_err_t clock_net_provision(esp_err_t (*announce)(void))
 {
-    if (number >= 100) return ESP_ERR_INVALID_ARG;
     clock_net_off();
     esp_err_t err = init_core();
     if (err != ESP_OK) return err;
-    static protocomm_ble_name_uuid_t endpoints[] = {
-        {"prov-session", 0xf104}, {"flower-net", 0xf105},
-    };
-    /* a3c4f100-4191-45ab-91ad-3651db2fb640, Bluetooth little endian */
-    protocomm_ble_config_t ble = {
-        .service_uuid = {0x40,0xb6,0x2f,0xdb,0x51,0x36,0xad,0x91,0xab,0x45,0x91,0x41,0x00,0xf1,0xc4,0xa3},
-        .nu_lookup = endpoints, .nu_lookup_count = sizeof(endpoints) / sizeof(endpoints[0]),
-    };
-    snprintf(ble.device_name, sizeof(ble.device_name), "Flower-%02u", number);
-    transaction_t t = {0};
-    protocomm_t *pc = NULL;
-    if (err == ESP_OK && !(pc = protocomm_new())) err = ESP_ERR_NO_MEM;
-    if (err == ESP_OK) err = protocomm_set_security(pc, "prov-session", &protocomm_security1, NULL);
-    if (err == ESP_OK) err = protocomm_add_endpoint(pc, "flower-net", endpoint, &t);
-    if (err == ESP_OK) err = protocomm_ble_start(pc, &ble);
-    if (err == ESP_OK) {
-        err = window(&t);
-        esp_err_t stopped = protocomm_ble_stop(pc);
-        if (stopped != ESP_OK) err = stopped;
+    clock_settings_t s = {0};
+    err = clock_store_load(&s);
+    if (err == ESP_ERR_NOT_FOUND) {
+        s = (clock_settings_t){ .wake = CLOCK_WAKE_DEFAULT, .sleep = CLOCK_SLEEP_DEFAULT };
+        err = ESP_OK;
     }
-    if (pc) protocomm_delete(pc);
-    mbedtls_platform_zeroize(&t, sizeof(t));
-    if (err != ESP_OK) clock_net_off();
+    wifi_config_t cfg = { .ap = {
+        .ssid = "Flower", .channel = 1, .authmode = WIFI_AUTH_OPEN, .max_connection = 1,
+    }};
+    if (err == ESP_OK) err = start_wifi(WIFI_MODE_AP, &cfg);
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.stack_size = 10240;
+    config.lru_purge_enable = true;
+    config.recv_wait_timeout = 3;
+    httpd_handle_t server = NULL;
+    if (err == ESP_OK) err = httpd_start(&server, &config);
+    if (err == ESP_OK) {
+        const httpd_uri_t routes[] = {
+            { .uri = "/", .method = HTTP_GET, .handler = page },
+            { .uri = "/settings", .method = HTTP_GET, .handler = settings, .user_ctx = &s },
+            { .uri = "/settings", .method = HTTP_POST, .handler = submit, .user_ctx = &s },
+            { .uri = "/cancel", .method = HTTP_POST, .handler = submit },
+        };
+        for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]) && err == ESP_OK; ++i)
+            err = httpd_register_uri_handler(server, &routes[i]);
+        if (err == ESP_OK) {
+            err = announce();
+            if (err == ESP_ERR_NOT_FINISHED) err = ESP_OK;
+            if (err == ESP_OK) wait_for_setup();
+        }
+        httpd_stop(server);
+        if (err == ESP_OK && !(xEventGroupGetBits(events) & SAVED)) err = ESP_ERR_INVALID_STATE;
+    }
+    clock_net_off();
+    mbedtls_platform_zeroize(&s, sizeof(s));
     return err;
 }

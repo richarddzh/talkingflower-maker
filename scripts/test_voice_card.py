@@ -1,5 +1,6 @@
 """Offline tests for preserving existing TF contents (scratch files stay under scripts/local)."""
 
+import csv
 import importlib.util
 import io
 from pathlib import Path
@@ -7,12 +8,27 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from check_recordings import ROOT, digest
+from check_recordings import ROOT, digest, load_catalog, sheet_bytes
 
 
 spec = importlib.util.spec_from_file_location("card", ROOT / "scripts/prepare-voice-card.py")
 card = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(card)
+
+
+class ChatExpansion(unittest.TestCase):
+    def test_merged_card_script_preserves_base_and_covers_all_topics(self):
+        rows = list(csv.DictReader(io.StringIO(sheet_bytes(True).decode("utf-8-sig"))))
+        base = load_catalog()
+        self.assertEqual(rows[:len(base)], base)
+        self.assertEqual(rows, load_catalog(expanded=True))
+        extra = rows[len(base):]
+        for topic in ("唐诗", "宋词", "中国", "外国", "物理", "天文", "地理", "化学"):
+            self.assertEqual(sum(r["direction"].startswith(topic) for r in extra), 6, topic)
+        for topic in ("老子", "庄子", "孟子", "论语", "左传", "史记", "资治通鉴", "唐宋散文", "骈文名句",
+                      "诗经", "汉乐府民歌", "曹操", "古希腊哲学家", "近代哲学家", "简单佛理", "禅宗",
+                      "冥想", "正念", "科技", "毛主席诗词"):
+            self.assertTrue(any(r["direction"].startswith(topic) for r in extra), topic)
 
 
 class SafeCopy(unittest.TestCase):

@@ -149,7 +149,7 @@ file,event,eligible,spoken,direction
 /VOICE/SYS/MANUAL.WAV,system,setup_manual,无网络，手动设时间。,与蓝牙选项同样清楚；别读成报错
 /VOICE/SYS/PERIOD.WAV,system,choose_period,请选择上午或下午。,邀请选择；读完略停
 /VOICE/SYS/AM.WAV,system,period_am,上午。,轻轻落音；与下午等响
-/VOICE/SYS/PM.WAV,system,period_pm,下午。,设置选项与上午等响；也复用作十二至十七时报时前缀
+/VOICE/SYS/PM.WAV,system,period_pm,下午。,设置选项与上午等响；也复用作十三至十七时报时前缀
 /VOICE/SYS/EVE.WAV,system,period_evening,晚上,只念这两个字；词尾不落句，接十二小时制钟点
 /VOICE/SYS/SETHOUR.WAV,system,choose_hour,请选择几点。,只问小时；读完让出数字的位置
 /VOICE/SYS/TENS.WAV,system,choose_minute_tens,请选择分钟的十位，从零到五。,十位咬清；范围间稍停
@@ -312,3 +312,20 @@ file,event,eligible,spoken,direction
 /VOICE/TIME/S57.WAV,click_second,legacy,五十七秒。,旧版秒数；当前报时不使用
 /VOICE/TIME/S58.WAV,click_second,legacy,五十八秒。,旧版秒数；当前报时不使用
 /VOICE/TIME/S59.WAV,click_second,legacy,五十九秒。,旧版秒数；当前报时不使用
+/VOICE/SYS/NOON.WAV,system,period_noon,中午,只念这两个字；十二时接钟点
+/VOICE/SYS/APMODE.WAV,system,setup_hotspot,热点配网。,只念选项名
+/VOICE/SYS/APHELP.WAV,system,hotspot_help,请连接无线热点 Flower，不需要账号，也不需要密码。然后打开浏览器，输入，H T T P，冒号，斜杠，斜杠，一九二点一六八点四点一，斜杠。,清晰分组读出 http://192.168.4.1/；不读导演提示
+/VOICE/SYS/QUIET1.WAV,system,quiet_1,咦，你在说什么？,无声；好奇
+/VOICE/SYS/QUIET2.WAV,system,quiet_2,咦，我什么都没听见哦。,无声；轻声
+/VOICE/SYS/QUIET3.WAV,system,quiet_3,你在说话吗？,无声；柔和
+/VOICE/SYS/QUIET4.WAV,system,quiet_4,你可能要大声一点哟。,无声；鼓励
+/VOICE/SYS/QUIET5.WAV,system,quiet_5,我没有听清楚呢。,无声；不责备
+/VOICE/SYS/ASR1.WAV,system,asr_1,咦，你是在说话吗？,识别失败；疑问
+/VOICE/SYS/ASR2.WAV,system,asr_2,我听不懂你说的什么。,识别失败；平和
+/VOICE/SYS/ASR3.WAV,system,asr_3,你可能要说清楚一些哟。,识别失败；鼓励
+/VOICE/SYS/AGENT1.WAV,system,agent_1,哎，我不知道怎么回答呢。,回答失败；轻叹
+/VOICE/SYS/AGENT2.WAV,system,agent_2,哎，脑子不转了。,回答失败；自嘲
+/VOICE/SYS/AGENT3.WAV,system,agent_3,我现在暂时没有办法回答你。,回答失败；平和
+/VOICE/SYS/AGENT4.WAV,system,agent_4,服务器发生了一点小故障。你再试试看呢。,回答失败；两句间稍停
+/VOICE/SYS/TTS1.WAV,system,tts_1,额，我现在不会说话了。,合成失败；轻声
+/VOICE/SYS/TTS2.WAV,system,tts_2,服务器发生了故障，你再试试看呢。,合成失败；温和

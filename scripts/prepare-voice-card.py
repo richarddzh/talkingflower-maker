@@ -10,18 +10,31 @@ import stat
 import uuid
 from zipfile import BadZipFile, ZipFile
 
-from check_recordings import BOOK, INDEX, LINES, ROOT, SPEAKER, SUMS, check, load_catalog, verify_pack
+from check_recordings import BASE_COUNT, BOOK, EXTRA_COUNT, INDEX, LINES, ROOT, SPEAKER, SUMS, check, load_catalog, verify_pack
 
 
-# Exact prior factory files, including both platform line endings shipped by the v1 SUM writer.
+# Exact prior factory metadata, including LF/CRLF sheets and the 330 → 450 upgrade.
 STOCK_METADATA = {
-    INDEX: {"20d25f345e54320cd580ddb68ff73aae8a919a899810b586da34016466e86cce",
+    INDEX: {"6589d9ef712f60b788702930f7ad1bdf4ea0baaf5beb82bafe917e600ead7a66",
+            "84d39e08339e9be8eac5d7258ef0876b47a7cd8cf408b8cce2c239dc9af3e06e",
+            "20d25f345e54320cd580ddb68ff73aae8a919a899810b586da34016466e86cce",
             "19a82ab07513454d9a14f957e0a92bdd116e67c85e820bc2049c0e70e90ea59c"},
-    SUMS: {"66bc4ecf24e38d2ab5702e587a033096339e5628d4bdf37a4522c4d1f00326e0",
+    SUMS: {"5b5befd71cc57f792ec3f058c9b6552ad50810af1a80f1a07fc5431e766912c1",
+           "0f0c04d2aa3dc0950f76cc9c669d0b1564c62a55f6372edfb85ed385a68c41b6",
+           "92e7f7d35c8c3aeed1e2dfb51e49f0e30c7752b81737e0364de69e2584f5766c",
+           "e1c2cbc5a3547a017da3b0321c8e5a07497e0a329cb07af67f952de7c4e78089",
+           "3231a0c76da1c3bcb44c11545652e40a5b3ecdc791ab4e1a024799649106c59e",
+           "66bc4ecf24e38d2ab5702e587a033096339e5628d4bdf37a4522c4d1f00326e0",
            "ae473c2568b5b063dbdab94daee85a3533feac6c65417cc734ef8eb632355d69",
            "b90a1acb3aa327ad6ac68382482cf28203010e7f07da09099500da7ee2ea28bd"},
-    LINES: {"90b2008f26feed55bb0cfcc20acccd435e64e10fb96e894673101132723c4fd1"},
-    BOOK: {"b73345638dfd8dec8261c5b22992363698dfaf617870a67eea6428444a27e8e6"},
+    LINES: {"3909f222d9565470d82cdbb9635cecd99d03d04ba0d735b1ca31e181ffcfc787",
+            "71aec3efcac0be627632e4f07bc1b8204491e74897c4dda70978b665719f1a1a",
+            "a55282fcdfb8bd03771f233fcc05e40dba53a5258a939ad854812dfec5bd0e68",
+            "67d922413c89123fc11e1e5e2efe8e509dbc771157f2aa9f61981c8530204a73",
+            "66813b2e4786014495183aa3521543d5ae95a0c0077e43463767f8923dfb3162",
+            "90b2008f26feed55bb0cfcc20acccd435e64e10fb96e894673101132723c4fd1"},
+    BOOK: {"b73345638dfd8dec8261c5b22992363698dfaf617870a67eea6428444a27e8e6",
+           "90a244bd70c21e3fe9c8194e3d10caef06bfa47c6bbbf2372d850b310018e5e5"},
 }
 
 
@@ -108,8 +121,8 @@ def main():
     parser.add_argument("--copy-to", metavar="DRIVE:\\", help="opt in to writing this removable FAT root")
     args = parser.parse_args()
     try:
-        rows = load_catalog()
         with ZipFile(args.pack) as z:
+            rows = load_catalog(len(z.infolist()) == BASE_COUNT + EXTRA_COUNT + 4)
             hashes = verify_pack(z, rows)
             print(f"v2 ZIP verified: {len(rows)} WAVs, {len(hashes)} files")
             if args.copy_to is None:

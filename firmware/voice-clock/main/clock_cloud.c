@@ -167,7 +167,10 @@ esp_err_t cloud_read(cloud_link_t *link, void *buf, size_t size, size_t *got)
     while (esp_timer_get_time() < link->until) {
         ssize_t n = esp_tls_conn_read(link->tls, buf, size);
         if (n == ESP_TLS_ERR_SSL_WANT_READ || n == ESP_TLS_ERR_SSL_WANT_WRITE) { vTaskDelay(1); continue; }
-        if (n <= 0) return ESP_ERR_INVALID_RESPONSE;
+        if (n <= 0) {
+            ESP_LOGW("clock_cloud","TLS read=%d",(int)n);
+            return ESP_ERR_INVALID_RESPONSE;
+        }
         *got = n;
         return ESP_OK;
     }

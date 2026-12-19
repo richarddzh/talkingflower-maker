@@ -209,27 +209,33 @@ static esp_err_t asr_result(uint8_t *buf, size_t n, bool sent_last, char **out)
     unsigned flags = buf[1] & 3;
     size_t off = (buf[0] & 15) * 4;
     if (off < 4 || off + ((flags & 1) ? 8 : 4) > n) return ESP_ERR_INVALID_RESPONSE;
-    if (flags & 1) {
-        bool negative = (be32(buf + off) >> 31) != 0;
-        if (negative != ((flags & 2) != 0)) return ESP_ERR_INVALID_RESPONSE;
-        off += 4;
-    }
+    // SeedASR also sends positive sequence numbers on final (0x93) responses.
+    if (flags & 1) off += 4;
     size_t size = be32(buf + off);
     off += 4;
-    if (size != n - off || ((flags & 2) && !sent_last)) return ESP_ERR_INVALID_RESPONSE;
+    if (size != n - off || ((flags & 2) && !sent_last)) {
+        ESP_LOGW("clock_asr","Payload declared=%lu available=%u", (unsigned long)size,(unsigned)(n-off));
+        return ESP_ERR_INVALID_RESPONSE;
+    }
     if (!size) return (flags & 2) ? ESP_ERR_NOT_FOUND : ESP_OK;
     char *plain = NULL;
     esp_err_t err = ESP_OK;
     if (buf[2] & 1) err = gunzip_json(buf + off, size, &plain, &size);
+    if (err != ESP_OK) ESP_LOGW("clock_asr","gzip: %s",esp_err_to_name(err));
     if (err == ESP_OK) {
         buf[n] = 0;
         cJSON *event = cloud_object(plain ? plain : (char *)buf + off, size);
-        if (!event || !cloud_code_ok(event)) err = ESP_ERR_INVALID_RESPONSE;
-        else if (flags & 2) {
+        if (!event || !cloud_code_ok(event)) {
+            cJSON *code = cJSON_GetObjectItemCaseSensitive(event,"code");
+            ESP_LOGW("clock_asr","JSON valid=%d code=%d",event!=NULL,cJSON_IsNumber(code)?code->valueint:-1);
+            err = ESP_ERR_INVALID_RESPONSE;
+        } else if (flags & 2) {
             cJSON *result = cJSON_GetObjectItemCaseSensitive(event, "result");
             if (cJSON_IsArray(result)) result = cJSON_GetArrayItem(result, 0);
             cJSON *text = cJSON_GetObjectItemCaseSensitive(result, "text");
             err = !text || cJSON_IsNull(text) ? ESP_ERR_NOT_FOUND : cloud_take_text(text, false, out);
+            if (err != ESP_OK) ESP_LOGW("clock_asr","Result text: %s",esp_err_to_name(err));
+            else ESP_LOGI("clock_asr","Final transcript accepted");
         }
         cloud_delete_object(event);
     }
@@ -251,6 +257,13 @@ static esp_err_t ws_receive(cloud_link_t *link, uint8_t first, uint8_t *buf, boo
         bool fin = first & 128;
         if ((first & 0x70) || (b & 128)) return ESP_ERR_INVALID_RESPONSE;
         size_t len = b;
+        if (op == 8 && fin && len <= 125) {
+            uint8_t close[125];
+            err = read_exact(link, close, len);
+            if (err != ESP_OK) return err;
+            ESP_LOGW("clock_asr","WebSocket close=%d", len>=2 ? close[0]*256+close[1] : -1);
+            return ESP_ERR_INVALID_RESPONSE;
+        }
         if (op >= 8 && (!fin || len >= 126)) return ESP_ERR_INVALID_RESPONSE;
         if (len == 127) return ESP_ERR_INVALID_SIZE;
         if (len == 126) {
@@ -316,10 +329,16 @@ esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, ch
                 if (err == ESP_OK && pcm) vTaskDelay(pdMS_TO_TICKS(100));
                 continue;
             }
-            if (rc != 1) { err = ESP_ERR_INVALID_RESPONSE; break; }
+            if (rc != 1) {
+                ESP_LOGW("clock_asr","TLS read during upload=%d remaining=%u",(int)rc,(unsigned)pcm);
+                err = ESP_ERR_INVALID_RESPONSE; break;
+            }
         }
         if (++responses > 256) err = ESP_ERR_INVALID_SIZE;
-        if (err == ESP_OK) err = ws_receive(&link, first, buf, pcm == 0, out);
+        if (err == ESP_OK) {
+            err = ws_receive(&link, first, buf, pcm == 0, out);
+            if (err != ESP_OK) ESP_LOGW("clock_asr","WebSocket first=%02x response=%u",first,responses);
+        }
     }
     if (err == ESP_OK) {
         uint8_t close_code[] = {3, 232}; // RFC 6455 normal closure (1000).

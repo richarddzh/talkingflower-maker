@@ -15,7 +15,7 @@ INMP441 每个 16 kHz 立体声帧有 64 个 BCLK，时钟为 1.024 MHz。手册
 ## 休眠交接顺序（ESP32-C3，不照搬 S3 的 EXT0）
 
 1. 停止接收新音频事务，收尾正在写的文件；写失败/超时则保留可诊断状态，不格式化，不删旧文件，不把失败说成写入成功。功放、麦克风、卡只有在具体事务需要时才打开对应驱动。
-2. 使功放关断，停 I²S、释放 DMA，最后设置引脚空闲态；完成卡同步和卸载后将 GPIO8 置高，释放 SPI。熄灭 GPIO10 的板载 RGB 灯；“熄灯”不等于给灯芯片断电。Wi-Fi 停 STA/扫描、清重连回调；BLE 停广播、断链，释放本轮主机/控制器资源。深睡不保活任何连接。
+2. 使功放关断，停 I²S、释放 DMA，最后设置引脚空闲态；完成卡同步和卸载后将 GPIO8 置高，释放 SPI。熄灭 GPIO10 的板载 RGB 灯；“熄灯”不等于给灯芯片断电。Wi-Fi 停 STA/扫描、清重连回调；配置结束停止 HTTP 服务与热点。深睡不保活任何连接。
 3. 保留 RTC 时钟与必要的小段 RTC 状态；不为定时语音保持整套数字外设供电。审查 C3 的 `gpio_hold_en` / `gpio_deep_sleep_hold_en` 语义及目标 SDK 配置，验证 `SD_MODE=低`、`CS=高`跨睡眠和复位窗口。唤醒时**先设置安全输出值，再释放保持**；不要将 GPIO0 唤醒输入或启动配置脚锁成错误状态。GPIO8 在复位期间的片选仍要靠实测的外部电平保证。
 4. 已同步时用 `esp_sleep_enable_timer_wakeup()` 只预约下一次语音事件；按钮用 `esp_deep_sleep_enable_gpio_wakeup(1ULL << 0, ESP_GPIO_WAKEUP_GPIO_LOW)`。本机 IDF 5.3.1 的 `SOC_GPIO_DEEP_SLEEP_WAKE_VALID_GPIO_MASK` 包含 GPIO0–5。正常没有其它唤醒源。确认启用 C3 的深睡唤醒上下拉配置；SDK 对低电平唤醒推荐外部上拉，而当前 SW1 是内部上拉，须在实板验睡眠期间的高电平与抗误唤醒能力。
 5. 确认释放稳定再入睡；入睡边沿有按键则交给按键处理，不丢键也不死循环。唤醒时先查 `esp_sleep_get_wakeup_cause()`、GPIO 状态和已预约事件时间，解决两者同时到期的仲裁；不因 GPIO 唤醒一律启动 Wi-Fi。参考 [IDF 5.3.1 C3 睡眠模式](https://docs.espressif.com/projects/esp-idf/en/v5.3.1/esp32c3/api-reference/system/sleep_modes.html)。

@@ -1,88 +1,52 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6ef">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>花花 · Wi-Fi 设置</title>
-  <link rel="icon" type="image/png" href="./assembly.png">
-  <link rel="stylesheet" href="./garden.css">
-  <script type="module" src="./setup.mjs"></script>
-</head>
-<body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="bluetooth" viewBox="0 0 24 24"><path d="m6 7 12 10-6 5V2l6 5L6 17"/></symbol>
-    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
-    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.1 2c-1.2.9-1.7 1.3-1.7 2.5m0 3h.01"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-  </svg>
-  <header class="masthead">
-    <div class="brand"><img src="./assembly.png" width="42" height="42" alt=""><div><strong>花花</strong><small lang="en">Talking Flower</small></div></div>
-    <span class="edition"><span class="dot"></span> 本地蓝牙设置</span>
-  </header>
-  <main class="spread">
-    <aside class="plate" aria-label="花花整机图">
-      <div class="plate-intro">
-        <p class="overline"><i></i><span lang="en">FIELD NOTES / 01</span></p>
-        <h2>你好，花花。</h2>
-        <p class="subtitle">掌上留声机 · 联网指南</p>
-      </div>
-      <div class="render"><img class="portrait" src="./assembly.png" alt="花花整机 CAD 渲染：金色喇叭口、米色上盖和深绿色底壳。"></div>
-      <div class="caption"><span>图 01 <i></i> 整机 CAD 渲染</span><span lang="en">FIG. 01</span></div>
-    </aside>
-
-    <section class="workspace" aria-label="花花 Wi-Fi 设置">
-      <ol class="steps" aria-label="设置进度">
-        <li aria-current="step"><b aria-hidden="true">1</b>连接花花</li>
-        <li><b aria-hidden="true">2</b>设置 Wi-Fi</li>
-        <li><b aria-hidden="true">3</b>完成</li>
-      </ol>
-      <div class="content">
-        <div id="connect" class="screen">
-          <p class="kicker"><i></i> <span lang="en">01 / CONNECT</span></p>
-          <h1 tabindex="-1">连接你的花花</h1>
-          <p class="lead">插好语音 TF 卡开机。校时失败后，单击选「蓝牙配网」，长按确认。</p>
-          <div class="device-card">
-            <span class="icon-tile"><svg class="icon"><use href="#bluetooth"/></svg></span>
-            <div><strong>听花花念出两位编号</strong><p>例如听到「零七」，就在蓝牙列表里选 <bdi>Flower-07</bdi>。不用填写编号。</p></div>
-          </div>
-          <button type="button" class="primary" id="choose" disabled><span id="choose-text">选择我的花花</span><svg class="icon"><use href="#arrow"/></svg></button>
-          <button type="button" class="secondary" id="pick-another" hidden>选择其他设备</button>
-          <details class="help"><summary><svg class="icon"><use href="#help"/></svg>列表里找不到花花？</summary><p>插好语音 TF 卡，在设备菜单长按确认「蓝牙配网」，听到编号后再选择。花花会保持清醒，不需要反复按 RESET。如果另一台手机或浏览器已经连接，请先断开它，再试这台。</p></details>
-          <noscript><p>请启用 JavaScript 后刷新，以打开蓝牙设备选择器。</p></noscript>
-        </div>
-        <div id="wifi" class="screen" hidden>
-          <p class="kicker"><i></i> <span lang="en">02 / WI-FI</span></p>
-          <h1 tabindex="-1">设置 Wi-Fi</h1>
-          <p class="lead">输入家里 2.4 GHz 网络的名称和密码。花花会先试连，再保存。</p>
-          <div class="selected"><span class="dot"></span><bdi data-device></bdi><button type="button" id="switch">更换设备</button></div>
-          <form id="network" autocomplete="off" novalidate>
-            <label for="ssid">网络名称 <small>SSID</small></label>
-            <input id="ssid" placeholder="输入路由器的 Wi-Fi 名称" autocomplete="off" spellcheck="false" autocapitalize="none" required aria-describedby="ssid-error">
-            <p class="invalid" id="ssid-error" hidden></p>
-            <div class="password-label"><label for="password">Wi-Fi 密码</label><label class="open"><input type="checkbox" id="open"> 无密码网络</label></div>
-            <div class="password-row"><input id="password" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入这个网络的密码" aria-describedby="pass-error"><button type="button" id="reveal" aria-label="显示 Wi-Fi 密码" aria-pressed="false">显示</button></div>
-            <p class="invalid" id="pass-error" hidden></p>
-            <button type="submit" class="primary">让花花连接 Wi-Fi<svg class="icon"><use href="#arrow"/></svg></button>
-          </form>
-          <details class="help"><summary><svg class="icon"><use href="#help"/></svg>支持哪些网络？</summary><p>支持 2.4 GHz WPA2 / WPA3 个人网络或开放网络；不支持企业账号登录、网页认证和仅 5 GHz 的网络。</p></details>
-        </div>
-        <div id="receipt" class="screen" hidden>
-          <p class="kicker"><i></i> <span lang="en" id="receipt-kicker">02 / WI-FI</span></p>
-          <h1 tabindex="-1" id="receipt-title">正在连接 Wi-Fi</h1>
-          <p class="lead" id="receipt-copy"></p>
-          <div class="device-card"><span class="icon-tile" id="receipt-icon"><svg class="icon"><use href="#bluetooth"/></svg></span><div><strong><bdi data-device></bdi></strong><p id="receipt-detail" role="status" aria-live="polite"></p></div></div>
-          <button type="button" class="primary" id="check-receipt" hidden>查询本次结果<svg class="icon"><use href="#arrow"/></svg></button>
-          <button type="button" class="secondary" id="edit" hidden>重新设置 Wi-Fi</button>
-          <button type="button" class="secondary" id="restart" hidden>设置另一朵花花</button>
-        </div>
-        <p class="notice" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
-      </div>
-    </section>
-  </main>
-  <footer><span><svg class="icon"><use href="#lock"/></svg>Wi-Fi 信息只通过蓝牙传给你选择的花花，本页不保存。</span><span class="folio" lang="en">TALKING FLOWER <i></i> SETUP GUIDE</span></footer>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会说话的花 · 使用与设计手册</title>
+<link rel="stylesheet" href="garden.css">
+<header><b>Talking Flower</b><nav><a href="#start">开始使用</a><a href="#key">按键</a><a href="#design">设计</a></nav></header>
+<main>
+<section class="hero">
+  <div><small>会说话的花　/　热点版手册</small>
+  <h1>听听现在几点，<br>再听一首诗。</h1>
+  <p>整点报时，半点闲聊。装好语音卡，不连网也能陪你过一天。</p>
+  <a class="button" href="#start">第一次使用 ↓</a></div>
+  <img src="assembly.png" alt="会说话的花装配示意">
+</section>
+<section id="start">
+  <small>01　/　开机</small><h2>选一种设时方式</h2>
+  <p>断电插入配套 TF 卡，再上电。花花会依次尝试已保存的网络，校时成功就开始工作。首次使用或校时失败时，听语音菜单，<strong>单击切换，长按确认</strong>。要重新设置，按住按钮上电后松开。</p>
+  <div class="columns">
+    <article><h3>用手机连接热点</h3>
+      <ol><li>确认热点配网，在手机 Wi-Fi 设置中选择 <strong>Flower</strong>。不需要用户名或密码。提示无法上网时选「保持连接」。</li>
+      <li>在浏览器地址栏输入 <code>http://192.168.4.1/</code>，不要用搜索框。配置页在花花里，不在本站。</li>
+      <li>填入最多 5 组 2.4 GHz Wi-Fi 名称和密码，选不同的起床、睡觉整点，保存。热点关闭后，等花花说校时成功。</li></ol>
+      <p>只在可信环境配网。热点和网页不加密，设置时请留在设备旁。未提交时长按松开可退出。</p>
+    </article>
+    <article><h3>不用手机，手动设时</h3>
+      <p>切到无网络模式，长按确认。依次选上午或下午、小时、分钟十位和个位，每步都单击切换、长按确认。</p>
+      <p>例如 16:08，依次选「下午、四点、零、八」。最后确认时从零秒起走。上午十二点是午夜，下午十二点是正午。</p>
+      <p>本次供电期间保持离线，不再联网校时或发起问答。掉电后需要重新设时。</p>
+    </article>
+  </div>
+</section>
+<section id="key">
+  <small>02　/　日常</small><h2>一个按钮，两种玩法</h2>
+  <dl>
+    <dt>单击</dt><dd>第一次听时间，第二次听闲聊，之后交替。只报到分，例如「九点十八分」「中午十二点零五分」「下午四点十二分」「晚上六点三十五分」。</dd>
+    <dt>按住说话</dt><dd>说完松开，最长录音 10 秒。需要麦克风、联网模式和卡上的语音服务配置。没听清或服务失败时，花花从卡里选一句提示。</dd>
+    <dt>自动播报</dt><dd>默认早七点到晚十一点，整点按十二小时制报时，不加时段；半点随机聊一句。睡觉整点是最后一次报时，之后安静到起床。夜里仍可单击。</dd>
+  </dl>
+</section>
+<section id="design">
+  <small>03　/　设计</small><h2>藏在花盆里的时钟</h2>
+  <p>ESP32-C3 在上电时按北京时间校时，平时深睡，只为下一次播报或按键醒来。TF 卡保存预录语音和配置。没有网络时，时钟和闲聊仍可独立运行。</p>
+  <p>长按才进入问答。有效录音发给语音识别服务，识别文字交给 Agent，回答再合成声音。各阶段用 TF 卡中转，关网后播放新 WAV。请勿分享含私有配置或录音的卡。接电脑 USB 前先从 J10 断开外部 5 V。</p>
+  <nav><a href="https://github.com/richarddzh/talkingflower-maker/blob/main/docs/voice-clock/README.md">固件设计 ↗</a>
+  <a href="https://github.com/richarddzh/talkingflower-maker/blob/main/docs/voice-clock/interfaces.md">语音服务与数据 ↗</a>
+  <a href="https://github.com/richarddzh/talkingflower-maker/blob/main/docs/voice-clock/recording-script.md">台本与制卡 ↗</a>
+  <a href="https://github.com/richarddzh/talkingflower-maker/tree/main/kicad">电路 ↗</a>
+  <a href="https://github.com/richarddzh/talkingflower-maker/tree/main/models">结构装配 ↗</a></nav>
+</section>
+</main>
 </html>

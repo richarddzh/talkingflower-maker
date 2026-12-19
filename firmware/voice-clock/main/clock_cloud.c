@@ -189,6 +189,8 @@ static int headers_done(http_parser *p)
 {
     response_t *r = p->data;
     r->err = cloud_status(p->status_code);
+    ESP_LOGI("clock_cloud","HTTP status=%u chunked=%d length=%lld", (unsigned)p->status_code,
+             !!(p->flags & F_CHUNKED), (long long)p->content_length);
     if (r->err == ESP_OK && !(p->flags & F_CHUNKED) && p->content_length > r->left) {
         // No close-delimited replies: require an authoritative HTTP message boundary.
         r->err = ESP_ERR_INVALID_SIZE;

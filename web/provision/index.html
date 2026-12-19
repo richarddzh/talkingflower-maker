@@ -15,7 +15,7 @@
 </section>
 <section id="start">
   <small>01　/　开机</small><h2>选一种设时方式</h2>
-  <p>断电插入配套 TF 卡，再上电。花花会依次尝试已保存的网络，校时成功就开始工作。首次使用或校时失败时，听语音菜单，<strong>单击切换，长按确认</strong>。要重新设置，按住按钮上电后松开。</p>
+  <p>断电插入配套 TF 卡，再上电。花花会依次尝试已保存的网络，校时成功就开始工作。首次使用或校时失败时，听语音菜单，<strong>单击切换，长按确认</strong>。要重新设置，按住按钮上电，约一秒后松开。</p>
   <div class="columns">
     <article><h3>用手机连接热点</h3>
       <ol><li>确认热点配网，在手机 Wi-Fi 设置中选择 <strong>Flower</strong>。不需要用户名或密码。提示无法上网时选「保持连接」。</li>
@@ -41,7 +41,10 @@
 <section id="design">
   <small>03　/　设计</small><h2>藏在花盆里的时钟</h2>
   <p>ESP32-C3 在上电时按北京时间校时，平时深睡，只为下一次播报或按键醒来。TF 卡保存预录语音和配置。没有网络时，时钟和闲聊仍可独立运行。</p>
-  <p>长按才进入问答。有效录音发给语音识别服务，识别文字交给 Agent，回答再合成声音。各阶段用 TF 卡中转，关网后播放新 WAV。请勿分享含私有配置或录音的卡。接电脑 USB 前先从 J10 断开外部 5 V。</p>
+  <p>长按才进入问答。有效录音发给语音识别服务，识别文字交给 Agent，回答再合成声音。各阶段用 TF 卡中转，关网后播放新 WAV。请勿分享含私有配置或录音的卡。</p>
+  <h3>装好外壳后，电脑找不到 COM 口怎么办？</h3>
+  <p><strong>先从 J10 断开外部 5 V，再用 USB 数据线接电脑。</strong>点一下外部按钮唤醒。检测到电脑的 USB 主机信号时，花花会保持清醒，串口监视器不必一直开着。</p>
+  <p>如果还看不到端口，拔掉 USB，按住外部按钮重新接入，约 <strong>4 秒</strong>后松开。维护模式不需要卡或网络，留出至少 5 分钟供电脑识别、调试和烧录。再按一次退出。此功能需先装入热点版固件，不能代替损坏固件的硬件救援。</p>
   <nav><a href="https://github.com/richarddzh/talkingflower-maker/blob/main/docs/voice-clock/README.md">固件设计 ↗</a>
   <a href="https://github.com/richarddzh/talkingflower-maker/blob/main/docs/voice-clock/interfaces.md">语音服务与数据 ↗</a>
   <a href="https://github.com/richarddzh/talkingflower-maker/blob/main/docs/voice-clock/recording-script.md">台本与制卡 ↗</a>

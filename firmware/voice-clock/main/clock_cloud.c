@@ -116,6 +116,7 @@ esp_err_t cloud_open(cloud_link_t *link, const char *host)
     char addr[16];
     esp_err_t err = resolve(host, addr, end);
     if (err != ESP_OK) return err;
+    link->resolved = true;
     int64_t left = end - esp_timer_get_time();
     if (left <= 0) return ESP_ERR_TIMEOUT;
     link->tls = esp_tls_init();
@@ -126,7 +127,15 @@ esp_err_t cloud_open(cloud_link_t *link, const char *host)
     while (esp_timer_get_time() < end) {
         int rc = esp_tls_conn_new_async(addr, strlen(addr), 443, &cfg, link->tls);
         if (rc == 1) return ESP_OK;
-        if (rc < 0) return ESP_FAIL;
+        if (rc < 0) {
+            esp_tls_error_handle_t handle;
+            if (esp_tls_get_error_handle(link->tls, &handle) == ESP_OK && handle) {
+                int code = 0, flags = 0;
+                esp_err_t cause = esp_tls_get_and_clear_last_error(handle, &code, &flags);
+                ESP_LOGW("clock_cloud", "TLS connect: %s code=%d flags=%d", esp_err_to_name(cause), code, flags);
+            }
+            return ESP_FAIL;
+        }
         vTaskDelay(1);
     }
     return ESP_ERR_TIMEOUT;

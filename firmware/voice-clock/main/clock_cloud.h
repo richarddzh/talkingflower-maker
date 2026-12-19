@@ -12,6 +12,7 @@ enum { CLOUD_TRANSCRIPT_BYTES = 1024, CLOUD_ANSWER_CHARS = 100, CLOUD_MAX_PCM = 
 typedef struct {
     esp_tls_t *tls;
     int64_t until;
+    bool resolved;
 } cloud_link_t;
 
 int64_t cloud_deadline(int64_t turn_end, int stage_ms);
@@ -31,7 +32,7 @@ bool cloud_code_ok(cJSON *json);
 char *cloud_json_quote(const char *s);
 void cloud_free_text(char *s);
 esp_err_t cloud_take_text(cJSON *field, bool answer, char **out);
-esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, char **out);
+esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, char **out, const char **detail);
 // Both calls consume the TF text buffer before allocating TLS resources.
 esp_err_t clock_cloud_agent(const char *key, const char *bot_id, char *text, int scratch_fd,
                            int64_t until, char **out);

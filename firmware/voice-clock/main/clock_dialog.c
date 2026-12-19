@@ -105,9 +105,9 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     if (out < 0) { err = ESP_FAIL; goto end; }
 
     detail = "ASR";
-    err = clock_cloud_asr(keys->asr_key, in, pcm, cloud_deadline(until, 30000), &transcript);
+    err = clock_cloud_asr(keys->asr_key, in, pcm, cloud_deadline(until, 30000), &transcript, &detail);
     mbedtls_platform_zeroize(keys->asr_key, sizeof(keys->asr_key));
-    if (close(in) != 0 && err == ESP_OK) err = ESP_FAIL;
+    if (close(in) != 0 && err == ESP_OK) { detail = "TF input close"; err = ESP_FAIL; }
     in = -1;
     if (err != ESP_OK) goto end;
     detail = "TF transcript";

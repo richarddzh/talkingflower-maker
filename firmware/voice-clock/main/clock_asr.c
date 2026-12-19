@@ -278,19 +278,29 @@ static esp_err_t ws_receive(cloud_link_t *link, uint8_t first, uint8_t *buf, boo
     }
 }
 
-esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, char **out)
+esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, char **out, const char **detail)
 {
     cloud_link_t link = {.until = until};
     uint8_t *buf = NULL;
     esp_err_t err = cloud_open(&link, CLOUD_SPEECH_HOST);
-    if (err == ESP_OK) err = handshake(&link, key);
-    if (err == ESP_OK && !(buf = malloc(ASR_MESSAGE_MAX + 1))) err = ESP_ERR_NO_MEM;
+    *detail = link.resolved ? "ASR TLS" : "ASR DNS";
     if (err == ESP_OK) {
+        *detail = "ASR WebSocket upgrade";
+        err = handshake(&link, key);
+    }
+    if (err == ESP_OK) {
+        *detail = "ASR buffer";
+        buf = malloc(ASR_MESSAGE_MAX + 1);
+        if (!buf) err = ESP_ERR_NO_MEM;
+    }
+    if (err == ESP_OK) {
+        *detail = "ASR metadata";
         memcpy(buf + 8, meta, sizeof(meta) - 1);
         err = asr_send(&link, buf, 0x10, 0x10, sizeof(meta) - 1);
     }
     unsigned responses = 0;
     while (err == ESP_OK && !*out) {
+        *detail = "ASR receive";
         if (esp_timer_get_time() >= until) { err = ESP_ERR_TIMEOUT; break; }
         uint8_t first;
         if (!pcm) err = read_exact(&link, &first, 1);
@@ -298,8 +308,10 @@ esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, ch
             ssize_t rc = esp_tls_conn_read(link.tls, &first, 1);
             if (rc == ESP_TLS_ERR_SSL_WANT_READ || rc == ESP_TLS_ERR_SSL_WANT_WRITE) {
                 size_t block = pcm < AUDIO_BLOCK ? pcm : AUDIO_BLOCK;
+                *detail = "ASR TF read";
                 if (read(fd, buf + 8, block) != (ssize_t)block) { err = ESP_FAIL; break; }
                 pcm -= block;
+                *detail = "ASR audio send";
                 err = asr_send(&link, buf, pcm ? 0x20 : 0x22, 0, block);
                 if (err == ESP_OK && pcm) vTaskDelay(pdMS_TO_TICKS(100));
                 continue;

@@ -27,9 +27,9 @@
 #define MOUNT "/tf"
 #define TMP MOUNT "/TMP"
 enum {
-    DEBOUNCE_US = 30000, HOLD_US = 650000, LIMIT_US = 10000000,
-    SETTLE_BLOCKS = 40, DMA_BLOCKS = 6, QUEUE_BLOCKS = 128,
-    MAX_BLOCKS = 10 * MIC_RATE / MIC_BLOCK,
+    DEBOUNCE_US = 30000, HOLD_US = 650000, LIMIT_US = CLOCK_RECORD_SECONDS * 1000000,
+    SETTLE_BLOCKS = 40, DMA_BLOCKS = 6, RX_DMA_BLOCKS = 12, QUEUE_BLOCKS = 128,
+    MAX_BLOCKS = CLOCK_RECORD_SECONDS * MIC_RATE / MIC_BLOCK,
 };
 
 static sdmmc_card_t *card;
@@ -135,7 +135,7 @@ static bool IRAM_ATTR rx_overflow(i2s_chan_handle_t chan, i2s_event_data_t *even
 static esp_err_t audio_start(audio_t *bus, bool capture)
 {
     i2s_chan_config_t chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
-    chan.dma_desc_num = DMA_BLOCKS;
+    chan.dma_desc_num = capture ? RX_DMA_BLOCKS : DMA_BLOCKS;
     chan.dma_frame_num = MIC_BLOCK;
     chan.auto_clear = true;
     const i2s_std_config_t std = {
@@ -197,7 +197,7 @@ esp_err_t clock_detect_mic(bool *present)
     for (unsigned bias = 0; bias < 2 && err == ESP_OK; ++bias) {
         err = gpio_set_pull_mode(PIN_MIC_SD, bias ? GPIO_PULLUP_ONLY : GPIO_PULLDOWN_ONLY);
         unsigned matched = 0;
-        unsigned discard = bias ? DMA_BLOCKS + 1 : SETTLE_BLOCKS;
+        unsigned discard = bias ? RX_DMA_BLOCKS + 1 : SETTLE_BLOCKS;
         for (unsigned b = 0; err == ESP_OK && b < discard + 4; ++b) {
             err = transfer(&bus, true, slots, sizeof(slots));
             if (err != ESP_OK || b < discard) continue;
@@ -322,7 +322,53 @@ static bool key_interrupt(int64_t *down_since)
     return now - *down_since >= DEBOUNCE_US;
 }
 
-static esp_err_t play(source_t *src, bool interruptible, bool *valid)
+enum { READ_BYTES = 2048, READ_BLOCKS = 12, PRIMED = BIT0, STOP_READER = BIT1, READER_DONE = BIT2 };
+typedef struct {
+    source_t *src;
+    size_t remaining;
+    QueueHandle_t queue;
+    EventGroupHandle_t events;
+} reader_t;
+
+static void read_ahead(void *arg)
+{
+    reader_t *r = arg;
+    uint8_t block[READ_BYTES] = {0};
+    unsigned count = 0;
+    while (r->remaining && !(xEventGroupGetBits(r->events) & STOP_READER)) {
+        size_t n = r->remaining < sizeof(block) ? r->remaining : sizeof(block);
+        if (!get_bytes(r->src, block, n)) break;
+        while (xQueueSend(r->queue, block, pdMS_TO_TICKS(20)) != pdTRUE)
+            if (xEventGroupGetBits(r->events) & STOP_READER) goto done;
+        r->remaining -= n;
+        if (++count == READ_BLOCKS) xEventGroupSetBits(r->events, PRIMED);
+    }
+done:
+    xEventGroupSetBits(r->events, PRIMED | READER_DONE);
+    vTaskDelete(NULL);
+}
+
+static void release_reader(reader_t *r)
+{
+    if (r->queue) vQueueDelete(r->queue);
+    if (r->events) vEventGroupDelete(r->events);
+}
+
+static bool start_reader(reader_t *r)
+{
+    if (!r->src->file || r->remaining <= READ_BLOCKS * READ_BYTES) return false;
+    r->queue = xQueueCreate(READ_BLOCKS, READ_BYTES);
+    r->events = xEventGroupCreate();
+    if (!r->queue || !r->events || xTaskCreate(read_ahead,"tf_read",6144,r,1,NULL) != pdPASS) {
+        release_reader(r);
+        ESP_LOGW("clock_media","No prefetch memory; synchronous playback");
+        return false;
+    }
+    xEventGroupWaitBits(r->events, PRIMED, pdFALSE, pdTRUE, portMAX_DELAY);
+    return true;
+}
+
+static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t released_us)
 {
     int64_t down_since = -1;
     if (interruptible) key_interrupt(&down_since);
@@ -331,33 +377,67 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid)
     if (err != ESP_OK) return err;
     if (valid) *valid = true;
     if (interruptible && key_interrupt(&down_since)) return ESP_ERR_NOT_FINISHED;
+    reader_t reader = {.src = src, .remaining = left};
+    bool buffered = start_reader(&reader);
+    unsigned waits = 0;
+    int64_t max_wait = 0;
+    bool first = true;
     audio_t bus = {0};
-    err = audio_start(&bus, false);
+    if (buffered && (xEventGroupGetBits(reader.events) & READER_DONE) && reader.remaining)
+        err = ESP_FAIL;
+    else err = audio_start(&bus, false);
     if (err == ESP_OK) {
         vTaskDelay(1); // Stable silent clocks before enabling the amplifier.
         err = gpio_set_level(PIN_AMP_SD, 1);
     }
-    int16_t pcm[MIC_BLOCK];
+    int16_t pcm[READ_BYTES / sizeof(int16_t)];
+    size_t offset = 0;
     int32_t slots[MIC_BLOCK][2];
     for (unsigned drain = 0; err == ESP_OK && (left || drain <= DMA_BLOCKS);) {
         if (interruptible && key_interrupt(&down_since)) { err = ESP_ERR_NOT_FINISHED; break; }
         size_t n = MIC_BLOCK;
         if (left) {
-            if (left < sizeof(pcm)) n = left / sizeof(*pcm);
-            if (!get_bytes(src, pcm, n * sizeof(*pcm))) { err = ESP_FAIL; break; }
+            if (left < n * sizeof(*pcm)) n = left / sizeof(*pcm);
+            if (buffered && !offset) {
+                int64_t start = esp_timer_get_time();
+                if (!uxQueueMessagesWaiting(reader.queue)) ++waits;
+                while (xQueueReceive(reader.queue, pcm, pdMS_TO_TICKS(10)) != pdTRUE) {
+                    if ((xEventGroupGetBits(reader.events) & READER_DONE) && !uxQueueMessagesWaiting(reader.queue)) {
+                        err = ESP_FAIL;
+                        break;
+                    }
+                    if (key_interrupt(&down_since)) { err = ESP_ERR_NOT_FINISHED; break; }
+                }
+                if (err != ESP_OK) break;
+                int64_t waited = esp_timer_get_time() - start;
+                if (waited > max_wait) max_wait = waited;
+            } else if (!buffered && !get_bytes(src, pcm, n * sizeof(*pcm))) { err = ESP_FAIL; break; }
             left -= n * sizeof(*pcm);
             // +3 dB versus the original 16384 scale; full-scale PCM still has 9 dB of headroom.
-            for (size_t i = 0; i < n; ++i) slots[i][0] = slots[i][1] = (int32_t)pcm[i] * 23170;
+            for (size_t i = 0; i < n; ++i) slots[i][0] = slots[i][1] = (int32_t)pcm[offset+i] * 23170;
+            if (buffered) offset = (offset+n) % (sizeof(pcm)/sizeof(*pcm));
         } else {
             memset(slots, 0, sizeof(slots));
             ++drain;
         }
         err = transfer(&bus, false, slots, n * sizeof(slots[0]));
+        if (first && released_us && err == ESP_OK) {
+            ESP_LOGI("clock_media","release to first PCM=%lld ms",(esp_timer_get_time()-released_us)/1000);
+            first = false;
+        }
     }
-    return first_error(err, audio_stop(&bus));
+    err = first_error(err, audio_stop(&bus));
+    if (buffered) {
+        xEventGroupSetBits(reader.events, STOP_READER);
+        xEventGroupWaitBits(reader.events, READER_DONE, pdFALSE, pdTRUE, portMAX_DELAY);
+        release_reader(&reader);
+        if (released_us || waits)
+            ESP_LOGI("clock_media","prefetch waits=%u max=%lld us",waits,max_wait);
+    }
+    return err;
 }
 
-static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid)
+static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid, int64_t released_us)
 {
     if (valid) *valid = false;
     if (!absolute_path || strncmp(absolute_path, MOUNT "/", sizeof(MOUNT "/") - 1)) return ESP_ERR_INVALID_ARG;
@@ -369,20 +449,21 @@ static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid
     if (!fstat(fileno(file), &st) && st.st_size >= 12 && st.st_size <= LONG_MAX) {
         source_t src = {.file = file, .length = (size_t)st.st_size};
         size_t bytes = 0;
-        err = playback ? play(&src, true, valid) : wav_data(&src, &bytes);
+        err = playback ? play(&src, true, valid, released_us) : wav_data(&src, &bytes);
     }
     return first_error(err, fclose(file) ? ESP_FAIL : ESP_OK);
 }
 
-esp_err_t clock_play_wav(const char *path) { return from_file(path, true, NULL); }
-esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid); }
-esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL); }
+esp_err_t clock_play_wav(const char *path) { return from_file(path, true, NULL, 0); }
+esp_err_t clock_play_reply(const char *path, int64_t released_us) { return from_file(path, true, NULL, released_us); }
+esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid, 0); }
+esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL, 0); }
 
 esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes)
 {
     if (!wav) return ESP_ERR_INVALID_ARG;
     source_t src = {.buffer = wav, .length = bytes};
-    return play(&src, false, NULL);
+    return play(&src, false, NULL, 0);
 }
 
 typedef int16_t pcm_block_t[MIC_BLOCK];
@@ -466,7 +547,10 @@ static void capture_task(void *arg)
         }
     }
     err = first_error(err, audio_stop(&bus));
-    if (bus.overflow || err == ESP_ERR_INVALID_RESPONSE) err = ESP_ERR_NOT_FOUND;
+    if (bus.overflow || err == ESP_ERR_INVALID_RESPONSE) {
+        ESP_LOGW("clock_media", "Capture dropped frames; not submitting");
+        err = ESP_ERR_INVALID_RESPONSE;
+    }
     t->result = !t->held ? ESP_OK : err != ESP_OK ? err : committed ? ESP_OK : ESP_ERR_NOT_FOUND;
     xEventGroupSetBits(t->events, DONE);
     vTaskDelete(NULL);
@@ -498,7 +582,7 @@ static bool write_all(int fd, const void *input, size_t left)
     return true;
 }
 
-static esp_err_t save_take(take_t *t, const char *name, int fd)
+static esp_err_t save_take(take_t *t, const char *name, int fd, void (*preconnect)(void))
 {
     static pcm_block_t batch[8];
     unsigned used = 0, samples = 0;
@@ -514,6 +598,10 @@ static esp_err_t save_take(take_t *t, const char *name, int fd)
         if (++used == sizeof(batch) / sizeof(*batch)) {
             ok = write_all(fd, batch, sizeof(batch));
             used = 0;
+            if (ok && preconnect && !done && uxQueueMessagesWaiting(t->pcm) < 8 && !gpio_get_level(PIN_KEY)) {
+                preconnect();
+                preconnect = NULL;
+            }
         }
     }
     if (!ok) xEventGroupSetBits(t->events, CANCEL);
@@ -529,7 +617,8 @@ static esp_err_t save_take(take_t *t, const char *name, int fd)
     return err;
 }
 
-esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at)
+esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at,
+                           int64_t *released_us, void (*preconnect)(void))
 {
     if (!path || !capacity || !long_press) return ESP_ERR_INVALID_ARG;
     path[0] = '\0';
@@ -561,7 +650,7 @@ esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t
             if (err == ESP_OK && (bits & READY) && (!(bits & DONE) || t.result == ESP_OK)) {
                 char name[PATH_CAP];
                 int fd = new_take(name);
-                err = fd < 0 ? ESP_FAIL : save_take(&t, name, fd);
+                err = fd < 0 ? ESP_FAIL : save_take(&t, name, fd, preconnect);
                 if (err == ESP_OK) memcpy(path, name, strlen(name) + 1);
             }
         }
@@ -570,6 +659,7 @@ esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t
         err = first_error(err, t.result);
     }
     *long_press = t.held;
+    *released_us = t.up_since >= 0 ? t.up_since : esp_timer_get_time();
     if (released_at) *released_at = t.released;
     if (t.events) vEventGroupDelete(t.events);
     if (t.pcm) vQueueDelete(t.pcm);

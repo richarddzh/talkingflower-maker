@@ -193,11 +193,14 @@ static bool handle_key(void)
 {
     bool long_press=false;
     time_t released_at=0;
+    int64_t released_us=0;
     char input[64]="",reply[64]="";
     bool can_talk=saved.mic_present && !saved.offline;
-    esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at)
+    esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at,
+                                             &released_us,clock_net_preconnect)
                            : clock_key_gesture(true,&long_press,&released_at,false);
-    if (!ensure_card()) return false;
+    if (err!=ESP_OK) clock_net_off();
+    if (!ensure_card()) { clock_net_off(); return false; }
     if (err!=ESP_OK) {
         log_error("record key",err);
         if (err==ESP_ERR_NOT_FOUND && long_press) dialog_prompt(0);
@@ -212,7 +215,8 @@ static bool handle_key(void)
             vTaskDelay(pdMS_TO_TICKS(10));
             high=gpio_get_level(PIN_KEY) ? high+1 : 0;
         }
-        if (high<3) {drop_temp(input);ESP_LOGW(TAG,"Held beyond recording window; turn cancelled");return false;}
+        if (high<3) {clock_net_off();drop_temp(input);ESP_LOGW(TAG,"Held beyond recording window; turn cancelled");return false;}
+        released_us=esp_timer_get_time()-30000;
     }
     if (!long_press) {
         bool due=clock_slot_due(released_at,saved.pending,saved.last);
@@ -226,6 +230,7 @@ static bool handle_key(void)
     }
     if (!can_talk) { prompt(saved.mic_present ? "CHATDIS" : "NOMIC"); return false; }
     err=clock_net_connect();
+    ESP_LOGI(TAG,"release to STA result=%lld ms",(esp_timer_get_time()-released_us)/1000);
     if (err!=ESP_OK) {
         log_error("conversation STA",err); clock_net_off(); drop_temp(input); prompt("OFFLINE"); return false;
     }
@@ -235,7 +240,7 @@ static bool handle_key(void)
     drop_temp(input);
     bool interrupted=false;
     if (err==ESP_OK) {
-        err=clock_play_wav(reply);
+        err=clock_play_reply(reply,released_us);
         interrupted=err==ESP_ERR_NOT_FINISHED;
         if (!interrupted) log_error("reply playback",err);
     }
@@ -245,6 +250,7 @@ static bool handle_key(void)
         else dialog_prompt(stage);
     }
     drop_temp(reply);
+    ESP_LOGI(TAG,"minimum free heap=%lu bytes",(unsigned long)esp_get_minimum_free_heap_size());
     return interrupted;
 }
 

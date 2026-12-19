@@ -322,7 +322,7 @@ esp_err_t cloud_take_text(cJSON *field, bool answer, char **out)
     while (n && p[n - 1] <= 32) --n;
     if (!n) return answer ? ESP_ERR_INVALID_RESPONSE : ESP_ERR_NOT_FOUND;
     if (!answer && n > CLOUD_TRANSCRIPT_BYTES) return ESP_ERR_INVALID_SIZE;
-    size_t end = 0, chars = 0;
+    size_t end = 0, chars = 0, sentence = 0;
     while (end < n && (!answer || chars < CLOUD_ANSWER_CHARS)) {
         unsigned c = p[end], count = c < 0x80 ? 1 : c < 0xc2 ? 0 : c < 0xe0 ? 2 :
                                      c < 0xf0 ? 3 : c < 0xf5 ? 4 : 0;
@@ -332,7 +332,11 @@ esp_err_t cloud_take_text(cJSON *field, bool answer, char **out)
             (c == 0xf0 && p[end+1] < 0x90) || (c == 0xf4 && p[end+1] >= 0x90)) return ESP_ERR_INVALID_RESPONSE;
         end += count;
         ++chars;
+        if (answer && (c == '!' || c == '?' || c == '\n' ||
+            (count == 3 && (!memcmp(p+end-3,"。",3) || !memcmp(p+end-3,"！",3) ||
+                            !memcmp(p+end-3,"？",3))))) sentence = end;
     }
+    if (end < n && sentence && sentence >= end/2) end = sentence;
     *out = strndup((const char *)p, end);
     return *out ? ESP_OK : ESP_ERR_NO_MEM;
 }

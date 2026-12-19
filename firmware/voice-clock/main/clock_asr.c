@@ -15,12 +15,13 @@
 #include "mbedtls/sha1.h"
 #include "miniz.h"
 
-enum { AUDIO_BLOCK = 3200, ASR_MESSAGE_MAX = 8192 };
+enum { AUDIO_BLOCK = 6400, ASR_MESSAGE_MAX = 8192 };
+_Static_assert(AUDIO_BLOCK + 8 <= ASR_MESSAGE_MAX, "ASR frame exceeds shared buffer");
 
 static const char meta[] =
     "{\"user\":{\"uid\":\"flower\"},\"audio\":{\"format\":\"pcm\",\"codec\":\"raw\",\"rate\":16000,"
     "\"bits\":16,\"channel\":1,\"language\":\"zh-CN\"},\"request\":{\"model_name\":\"bigmodel\","
-    "\"enable_itn\":true,\"enable_punc\":true,\"enable_ddc\":false,\"show_utterances\":false}}";
+    "\"result_type\":\"full\",\"enable_itn\":true,\"enable_punc\":true,\"enable_ddc\":false,\"show_utterances\":false}}";
 
 static esp_err_t read_exact(cloud_link_t *link, uint8_t *p, size_t n)
 {
@@ -312,6 +313,7 @@ esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, ch
         err = asr_send(&link, buf, 0x10, 0x10, sizeof(meta) - 1);
     }
     unsigned responses = 0;
+    int64_t send_at = 0;
     while (err == ESP_OK && !*out) {
         *detail = "ASR receive";
         if (esp_timer_get_time() >= until) { err = ESP_ERR_TIMEOUT; break; }
@@ -320,13 +322,15 @@ esp_err_t clock_cloud_asr(const char *key, int fd, size_t pcm, int64_t until, ch
         else {
             ssize_t rc = esp_tls_conn_read(link.tls, &first, 1);
             if (rc == ESP_TLS_ERR_SSL_WANT_READ || rc == ESP_TLS_ERR_SSL_WANT_WRITE) {
+                int64_t now = esp_timer_get_time();
+                if (now < send_at) { vTaskDelay(1); continue; }
+                send_at = now + 100000;
                 size_t block = pcm < AUDIO_BLOCK ? pcm : AUDIO_BLOCK;
                 *detail = "ASR TF read";
                 if (read(fd, buf + 8, block) != (ssize_t)block) { err = ESP_FAIL; break; }
                 pcm -= block;
                 *detail = "ASR audio send";
                 err = asr_send(&link, buf, pcm ? 0x20 : 0x22, 0, block);
-                if (err == ESP_OK && pcm) vTaskDelay(pdMS_TO_TICKS(100));
                 continue;
             }
             if (rc != 1) {

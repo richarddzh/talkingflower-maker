@@ -9,7 +9,7 @@
 typedef struct {
     int fd;
     size_t pcm, buffered, used, string_start;
-    uint8_t block[1024], quad[4], prefix[4];
+    uint8_t block[4096], quad[4], prefix[4];
     unsigned qlen, depth, events;
     bool padded, nonzero, done, quoted, escaped, data_key, data_value, audio, saw_audio;
     char meta[2048];
@@ -72,7 +72,7 @@ static esp_err_t event_done(tts_t *s)
         }
     }
     cloud_delete_object(event);
-    if (!valid || codes != 1 || datas > 1 || ++s->events > 2048) return ESP_ERR_INVALID_RESPONSE;
+    if (!valid || codes != 1 || datas > 1 || ++s->events > 8192) return ESP_ERR_INVALID_RESPONSE;
     s->done = terminal;
     s->used = 0;
     s->data_key = s->data_value = s->saw_audio = false;
@@ -160,7 +160,7 @@ esp_err_t clock_cloud_tts(const char *key, char *text, int fd, int64_t until, si
                      "X-Api-Connect-Id: %s\r\n", key, id);
     esp_err_t err = n > 0 && n < sizeof(headers) ?
         cloud_post(CLOUD_SPEECH_HOST, "/api/v3/tts/unidirectional", headers, body, until,
-                   2*1024*1024, tts_chunk, s) : ESP_ERR_INVALID_SIZE;
+                   8*1024*1024, tts_chunk, s) : ESP_ERR_INVALID_SIZE;
     mbedtls_platform_zeroize(headers, sizeof(headers));
     cloud_free_text(body);
     if (err == ESP_OK && (!s->done || s->depth || !s->nonzero || (s->pcm & 1) ||

@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include "clock_cloud.h"
 #include "clock_cloud_keys.h"
+#include "clock_media.h"
 #include "esp_random.h"
 #include "esp_log.h"
 #include "esp_timer.h"
@@ -30,7 +31,7 @@ static bool capture_name(const char *path)
 static esp_err_t captured_pcm(int fd, size_t *size)
 {
     off_t length = lseek(fd, 0, SEEK_END);
-    if (length <= (int)sizeof(wav_header_t) || length > (int)sizeof(wav_header_t) + 320000 ||
+    if (length <= (int)sizeof(wav_header_t) || length > (int)sizeof(wav_header_t) + CLOCK_RECORD_SECONDS * MIC_RATE * 2 ||
         (length & 1)) return ESP_ERR_INVALID_SIZE;
     *size = length - sizeof(wav_header_t);
     wav_header_t header, expected = mic_wav_header(*size / 2);
@@ -83,7 +84,7 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     if (!stage || capacity < sizeof(REPLY_NAME) || !capture_name(input_wav)) return ESP_ERR_INVALID_ARG;
     if (time(NULL) < 1704067200) return ESP_ERR_INVALID_STATE;
     // STA association is bounded separately for each saved network.
-    int64_t until = cloud_deadline(INT64_MAX, 70000);
+    int64_t until = cloud_deadline(INT64_MAX, 150000);
     clock_cloud_keys_t *keys = calloc(1, sizeof(*keys));
     if (!keys) return ESP_ERR_NO_MEM;
     const char *detail = "TF cloud settings";
@@ -105,7 +106,9 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     if (out < 0) { err = ESP_FAIL; goto end; }
 
     detail = "ASR";
-    err = clock_cloud_asr(keys->asr_key, in, pcm, cloud_deadline(until, 30000), &transcript, &detail);
+    int64_t start = esp_timer_get_time();
+    err = clock_cloud_asr(keys->asr_key, in, pcm, cloud_deadline(until, 45000), &transcript, &detail);
+    ESP_LOGI("clock_dialog","input=%u ms ASR=%lld ms",(unsigned)(pcm/32),(esp_timer_get_time()-start)/1000);
     mbedtls_platform_zeroize(keys->asr_key, sizeof(keys->asr_key));
     if (close(in) != 0 && err == ESP_OK) { detail = "TF input close"; err = ESP_FAIL; }
     in = -1;
@@ -115,7 +118,9 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     if (err != ESP_OK) goto end;
     *stage = 2;
     detail = "Agent";
-    err = clock_cloud_agent(keys->agent_key, keys->bot_id, transcript, out, cloud_deadline(until, 27000), &answer);
+    start = esp_timer_get_time();
+    err = clock_cloud_agent(keys->agent_key, keys->bot_id, transcript, out, cloud_deadline(until, 30000), &answer);
+    ESP_LOGI("clock_dialog","Agent=%lld ms",(esp_timer_get_time()-start)/1000);
     mbedtls_platform_zeroize(keys->agent_key, sizeof(keys->agent_key));
     mbedtls_platform_zeroize(keys->bot_id, sizeof(keys->bot_id));
     transcript = NULL;
@@ -128,7 +133,10 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     if (lseek(out,0,SEEK_SET)!=0 || ftruncate(out,0)!=0 ||
         write(out,&header,sizeof(header))!=sizeof(header)) { err=ESP_FAIL; goto end; }
     detail = "TTS";
-    err = clock_cloud_tts(keys->tts_key, answer, out, cloud_deadline(until, 35000), &pcm);
+    start = esp_timer_get_time();
+    pcm = 0;
+    err = clock_cloud_tts(keys->tts_key, answer, out, cloud_deadline(until, 90000), &pcm);
+    ESP_LOGI("clock_dialog","TTS=%lld ms output=%u ms",(esp_timer_get_time()-start)/1000,(unsigned)(pcm/32));
     answer = NULL;
     if (err == ESP_OK) {
         detail = "TF finish TTS WAV";

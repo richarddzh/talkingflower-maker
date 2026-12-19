@@ -8,7 +8,7 @@
 
 #define CLOUD_SPEECH_HOST "openspeech.bytedance.com"
 #define CLOUD_AGENT_HOST "open.feedcoopapi.com"
-enum { CLOUD_TRANSCRIPT_BYTES = 1024, CLOUD_ANSWER_CHARS = 100, CLOUD_MAX_PCM = 960000 };
+enum { CLOUD_TRANSCRIPT_BYTES = 2048, CLOUD_ANSWER_CHARS = 300, CLOUD_MAX_PCM = 120 * 16000 * 2 };
 typedef struct {
     esp_tls_t *tls;
     int64_t until;

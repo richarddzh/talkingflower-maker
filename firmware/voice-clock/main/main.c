@@ -256,13 +256,6 @@ static bool handle_key(void)
     clock_command_t command;
     err=clock_dialog(input,reply,sizeof(reply),&stage,&command);
     drop_temp(input);
-    if (command==CLOCK_RADIO && err==ESP_OK) {
-        err=clock_play_radio();
-        clock_net_off();
-        if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) { log_error("radio",err); prompt("RADFAIL"); }
-        saved.pending=next_slot(time(NULL));
-        return false;
-    }
     clock_net_off();
     if ((command==CLOCK_MUTE && err==ESP_OK) || (command==CLOCK_EMPTY && two_seconds)) {
         mute_until_tomorrow();

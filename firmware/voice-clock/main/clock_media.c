@@ -1,5 +1,4 @@
 #include "clock_media.h"
-#include "clock_radio.h"
 
 #include <errno.h>
 #include <dirent.h>
@@ -500,46 +499,6 @@ esp_err_t clock_play_music(void)
     if (closedir(dir) && err == ESP_OK) err = ESP_FAIL;
     if (err != ESP_OK) return err;
     return count ? clock_play_wav(choice) : ESP_ERR_NOT_FOUND;
-}
-
-esp_err_t clock_play_radio(void)
-{
-    clock_radio_t *radio;
-    esp_err_t err = clock_radio_open(&radio);
-    if (err != ESP_OK) return err;
-    audio_t bus = {0};
-    int64_t down = -1;
-    unsigned rate = 0;
-    int32_t slots[MIC_BLOCK][2];
-    while (err == ESP_OK) {
-        if (key_interrupt(&down)) { err = ESP_ERR_NOT_FINISHED; break; }
-        radio_frame_t f;
-        err = clock_radio_poll(radio, &f);
-        if (err != ESP_OK || !f.frames) continue;
-        if (!rate) {
-            rate = f.rate;
-            err = audio_start(&bus, false, rate);
-            if (err != ESP_OK) break;
-            vTaskDelay(1);
-            err = gpio_set_level(PIN_AMP_SD, 1);
-            ESP_LOGI("clock_radio", "PCM %u Hz channels=%u", rate, f.channels);
-        }
-        if (rate != f.rate) { err = ESP_ERR_NOT_SUPPORTED; break; }
-        for (unsigned pos = 0; err == ESP_OK && pos < f.frames; pos += MIC_BLOCK) {
-            if (key_interrupt(&down)) { err = ESP_ERR_NOT_FINISHED; break; }
-            unsigned n = f.frames - pos;
-            if (n > MIC_BLOCK) n = MIC_BLOCK;
-            for (unsigned i = 0; i < n; ++i) {
-                const int16_t *p = f.pcm + (pos+i)*f.channels;
-                int32_t mono = f.channels == 1 ? p[0] : (p[0]+p[1])/2;
-                slots[i][0] = slots[i][1] = mono * 32768;
-            }
-            err = transfer(&bus, false, slots, n * sizeof(slots[0]));
-        }
-    }
-    if (bus.chan) err = first_error(err, audio_stop(&bus));
-    clock_radio_close(radio);
-    return err;
 }
 
 esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes)

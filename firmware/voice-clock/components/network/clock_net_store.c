@@ -15,7 +15,7 @@ typedef struct {
     uint8_t magic[4], generation[4], nonce[12];
     uint8_t ciphertext[sizeof(clock_settings_t)], tag[16];
 } envelope_t;
-_Static_assert(sizeof(clock_credential_t) == 100 && offsetof(clock_settings_t, station) == 503 &&
+_Static_assert(sizeof(clock_credential_t) == 100 && offsetof(clock_settings_t, reserved) == 503 &&
                sizeof(envelope_t) == 540, "slot layout");
 
 static bool clock_credential_valid(const clock_credential_t *c)
@@ -36,7 +36,7 @@ static bool clock_credential_valid(const clock_credential_t *c)
 static bool settings_valid(const clock_settings_t *s)
 {
     if (!s->count || s->count > CLOCK_NET_MAX || s->wake >= 24 || s->sleep >= 24 ||
-        s->wake == s->sleep || s->station >= CLOCK_STATIONS) return false;
+        s->wake == s->sleep || s->reserved != 0) return false;
     for (unsigned i = 0; i < s->count; ++i) {
         if (!clock_credential_valid(&s->networks[i])) return false;
     }
@@ -86,6 +86,7 @@ static esp_err_t read_slot(mbedtls_gcm_context *g, const char *path, clock_setti
                                  e.nonce, sizeof(e.nonce), (uint8_t *)&e, 8,
                                  (uint8_t *)&e + n - sizeof(e.tag), sizeof(e.tag),
                                  e.ciphertext, dest)) return ESP_ERR_INVALID_CRC;
+    out->reserved = 0;
     *gen = (uint32_t)e.generation[0] << 24 | (uint32_t)e.generation[1] << 16 |
            (uint32_t)e.generation[2] << 8 | e.generation[3];
     return *gen && settings_valid(out) ? ESP_OK : ESP_ERR_INVALID_CRC;

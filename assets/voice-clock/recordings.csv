@@ -334,4 +334,3 @@ file,event,eligible,spoken,direction
 /VOICE/SYS/MUTE3.WAV,system,mute_3,我要休息一下了。,放松
 /VOICE/SYS/MUTE4.WAV,system,mute_4,我会安安静静不吵你哦。,温柔
 /VOICE/SYS/NOMUSIC.WAV,system,music_missing,你需要把 WAV 格式的音乐存储到 TF 卡 music 文件夹。,清晰读出格式和文件夹名称
-/VOICE/SYS/RADFAIL.WAV,system,radio_failed,我连不上网络电台了。,轻声提示

@@ -1,6 +1,6 @@
 # 会说话的花 · 中文录音台本
 
-**给录音的人：**打开[逐条录音单](../../assets/voice-clock/recordings.csv)和[扩展录音单](../../assets/voice-clock/chat-extra.csv)，每行只念 `spoken`，按 `file` 原名交付一条 WAV。`direction` 是导演提示，不念。**热点版 v2（索引 `hotspot: 1`）保留原 330 条 WAV，新增 6 条指令系统音，基础包 336 条；扩展包再加 120 条闲聊，共 456 条（`chat_extra: 120`）。** 下表的整句是拼接试听稿，不用再录一遍。音色为指定的 **S_yOMisdm22**，资源 `seed-icl-2.0`；私人声音、缓存与 ZIP 不提交到 Git。
+**给录音的人：**打开[逐条录音单](../../assets/voice-clock/recordings.csv)和[扩展录音单](../../assets/voice-clock/chat-extra.csv)，每行只念 `spoken`，按 `file` 原名交付一条 WAV。`direction` 是导演提示，不念。**热点版 v2（索引 `hotspot: 1`）保留原 330 条 WAV，新增 5 条指令系统音，基础包 335 条；扩展包再加 120 条闲聊，共 455 条（`chat_extra: 120`）。** 下表的整句是拼接试听稿，不用再录一遍。音色为指定的 **S_yOMisdm22**，资源 `seed-icl-2.0`；私人声音、缓存与 ZIP 不提交到 Git。
 
 验收：逐条核对 WAV 格式、非静音、原音指纹、清单与摘要。扩展包九类闲聊，每类编号不超过 32；CL 经典与诗文、PH 哲思与静心、MT 近现代赏析与科技各 24 条。引文注明出处，译意与原创感想不用作原话，毛主席诗词只做原创赏析。实机另听热点名、地址、正午衔接与四组失败提示，确认失败时只播放相应组的一条本地音频，不在线合成。
 
@@ -55,7 +55,7 @@ py -3 scripts\prepare-voice-card.py --pack scripts\local\S_yOMisdm22\expanded\fl
 - `MENU → APMODE / MANUAL`。确认并开启热点后用 `APHELP` 提示连接免账号、免密码的 Flower，并在浏览器打开 `http://192.168.4.1/`。`SAVED → SYNCOK` 分别在设置保存、真正校时成功时播。旧蓝牙音频仅保留，不播。
 - 不满两秒的长按无声 `QUIET1…5`，无有效识别 `ASR1…3`，回答失败 `AGENT1…4`，合成失败 `TTS1…2`。
 - `MUTE1…4` 随机一句：我要安静一会儿了。｜我先不说话了。｜我要休息一下了。｜我会安安静静不吵你哦。
-- `NOMUSIC`：你需要把 WAV 格式的音乐存储到 TF 卡 music 文件夹。`RADFAIL`：我连不上网络电台了。以上均预生成，不在线合成。
+- `NOMUSIC`：你需要把 WAV 格式的音乐存储到 TF 卡 music 文件夹。以上均预生成，不在线合成。
 - 手动分支 `PERIOD → AM / PM`，再 `SETHOUR → TIME/H01…H12`。小时选项只念一次“一点”到“十二点”，不另录、不用 `HOUR`。
 - `TENS → D0…D5`，再 `ONES → D0…D9`。十位和个位只报数字，不带“分”。最后确认时从零秒起走；先播 `TIMEDONE`，随后复用与单击完全相同的时、分读法，不报秒。午夜 00:05 用 `TIMEDONE → TIME/H12 → TIME/M05`：“时间设好啦，现在是十二点五分”；正午 12:00 用 `TIMEDONE → SYS/NOON → TIME/H12 → TIME/M00`。
 - 长按没有麦克风用 `NOMIC`，主动选择手动离线模式用 `CHATDIS`。两者都不是临时断网的 `OFFLINE`，也不提示用户按住录音。

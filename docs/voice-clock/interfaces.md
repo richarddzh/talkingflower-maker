@@ -33,9 +33,25 @@
 
 - `README.md`、`main/radio_stream.c`：先有可信时间和 STA，使用证书包校验 HTTPS，GET `https://lhttp.qtfm.cn/live/{id}/64k.mp3`，`Accept: audio/mpeg`、`Icy-MetaData: 0`，检查 200/206，不把 ICY 元数据送解码器。动感 101 的 274 路电脑端已收到 HTTP 200 `audio/mpeg`，不等于 C3 实播。保留欠压保护、功放增益高阻和半幅数字输出，录放互斥。
 - `main/radio_stations.c`：沿用前六台的顺序与流 ID：0 动感101（274，默认）、1 Love Radio（273）、2 经典947（267）、3 交通广播（266）、4 新闻广播（270）、5 中国之声（15318317）。设备热点页下拉选择，`/settings` GET/POST 在网络列表末尾追加一字节索引；旧提交不带此字节时保留原值。拒绝越界，不接收任意 URL。新写 `TFN3` 在 TFN2 明文尾加一字节，信封 540 字节；旧 TFN1/TFN2 读为台 0，保留原双槽、认证和写后验证，未提交不迁移。
-- `main/radio_player.c`、`main/idf_component.yml`：参考 Espressif `esp_audio_codec` 2.6.2 的 MP3 流式解码、按 consumed 推进、检查 PCM16 单/双声道、按实际采样率驱动 MAX98357A，拒绝无进展帧。原 S3 使用 24 KiB 任务栈、2 KiB 输入、8 KiB 输出、16 KiB 预填、频谱与屏幕。C3 不依赖 PSRAM、第二核、频谱或屏幕；ASR 释放后才启动直播，网络任务和前台解码用 8 KiB 压缩队列隔离（64 kbps 约 1 秒），先积累约半秒。每次 1 KiB 输入，单帧最多 1152×2 个 PCM16 样本，按小块送 I²S。直播不持续写 TF，不与 WAV 预读同时分配；限时读网，取消先静音再等网络任务释放资源。区别于参考工程 5 秒重试，失败只提示一次。持续 Wi-Fi 与功放并用的供电、内存和实时性须实板确认。
+- `main/radio_player.c`、`main/idf_component.yml`：参考 Espressif `esp_audio_codec` 2.6.2 的 MP3 流式解码、按 consumed 推进、检查 PCM16 单/双声道、按实际采样率驱动 MAX98357A。原 S3 使用 24 KiB 任务栈、2 KiB 输入、8 KiB 输出、16 KiB 预填、频谱与屏幕。C3 不依赖 PSRAM、第二核、频谱或屏幕；ASR 释放后才启动直播，单帧最多 1152×2 个 PCM16 样本，按小块送 I²S。直播不与 WAV 预读同时分配；取消先静音再等网络任务释放资源。失败只提示一次。持续 Wi-Fi 与功放并用的供电、内存和实时性须实板确认。
 
 ### 直播连接和读流时限
+
+参考 [ai_passport](https://github.com/richarddzh/zharduino/tree/03399ad/ai_passport) 的 C3 配置与 `main/radio_service.c`：系统证书包、16 KiB TLS 接收、4 KiB 发送、关闭 STA 省电、`esp_http_client` keep-alive、2 KiB 读取、4608 字节单帧 PCM。设置 1.5 秒读超时，容忍连续五次 EAGAIN，拒绝 ICY 插入。实板 4 秒建连两轮均未收到正文，恢复 12 秒建连预算；首帧轮询总预算 25 秒，播放后 12 秒无 PCM 退出。阻塞调用清理不计入轮询预算。按键取消优先，不切换台号、不降级明文。
+
+另查 [C3 + MAX98357A](https://github.com/wprudencio/esp32c3-radio-max98357a/blob/main/main.c) 的 MP3 输入累积方案：未消费的尾部保留到下一块，最多 4 KiB，不套用其 64 KiB PCM 环；[Shoopity C3](https://github.com/Shoopity/ESP32-C3_Internet_Radio/blob/main/src/main.cpp) 使用 ESP8266Audio、16 KiB 缓冲和重连，本项目不引入 Arduino。下述非阻塞路径是已撤下的台架尝试，不是正式配置。
+
+实板收到 1442 字节后长时间无后续数据，按 ai_passport 双向关闭 A-MPDU 后另一次只收到 4096 字节，未证明改善，不改变全局 STA 设置。按 64 kbps 使用 24 KiB 压缩环、16 KiB 首播预填（约 2 秒），恢复时 6 KiB。预填前从首个正文块起 6 秒仍未攒够则放弃该连接，在预算内清空队列、等 3 秒再试同台另一域名。预填后不拼接连接。TF 只能缓解有余量的突发流量，当前不增加持续写卡和读写争用。
+
+首选蜻蜓公开播放器的 `lhttp-hw.qtfm.cn`，备用为 Minibox 的 `lhttp.qtfm.cn`，台号、路径和证书验证不变，不固定 IP。两域名本机解析到同一节点，不能当作独立线路。验收须通过语音指令启动、持续解码和现场听音、按键停止且不报错；正式版不得开机自动播放或限制总帧数。
+
+### 历史实验（不作为现行配置）
+
+Minibox `app_main.c` → `radio_player.c` 使用 `esp_audio_simple_dec_process` 软件解码，PSRAM 存输入输出，16 KiB 预填是解码后的 PCM；`wifi_time.c` 关闭 STA 省电。`hardware_test_main.c` → `radio_stream.c` 才是循环重试的台架入口。S3 的性能数据不能当成 C3 的解码预算；本机用 Minibox 请求头从原地址取得 96,256 字节，FFmpeg 解出 12.02 秒非静音 PCM。C3 另用仓库中的台架 MP3 隔离验证解码，不把样本当作收到直播。
+
+14:37:52，`94bbf7a` 实板证书通过后仍在阻塞建连中超时（12,905 ms，0 帧）。现行方案复用 ASR 的异步 IPv4 解析与非阻塞 ESP-TLS，保留 SNI、主机名和证书校验。每次建连最多 10 秒，首帧总预算 25 秒不延长。HTTP 200/206 的正文由 `http_parser` 去分块，聚合为 1 KiB 入队；WANT_READ/WRITE 让出 CPU。直播时关闭 STA 省电，8 KiB 队列预填 6 块，耗尽后重新预填。播放后 12 秒无新 PCM 退出。台架可临时在校时后直接拉流以隔离 ASR，正式版不得自动播放。
+
+以下为旧版排障记录，不再作为当前时限：
 
 12:03:02 第二轮实板已进入 HTTP 正文读取，返回 `-0x7007`（`ESP_ERR_HTTP_EAGAIN`），不是 EOF。以下修订取代前版的读超时：保留 HTTPS 12 秒建连，响应头等待最多 8 秒；进入直播后按 1 秒轮询，暂时无数据继续读同一连接，不重发 GET、不清空队列。直播期间关闭 STA 调制解调器省电，退出仍停网。8 KiB 队列先预填 6 块；队列耗尽先缓冲再恢复，不反复启停功放。启动到首帧上限 25 秒，播放后连续 12 秒没有新 PCM 或收到真正 EOF、协议错误才退出报错。串口分别记录首包、预填、解码帧、暂缺数据和退出累计字节数，按键取消优先，不播失败提示。
 

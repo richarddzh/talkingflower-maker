@@ -15,7 +15,8 @@ typedef struct {
     uint8_t magic[4], generation[4], nonce[12];
     uint8_t ciphertext[sizeof(clock_settings_t)], tag[16];
 } envelope_t;
-_Static_assert(sizeof(clock_credential_t) == 100 && sizeof(envelope_t) == 539, "slot layout");
+_Static_assert(sizeof(clock_credential_t) == 100 && offsetof(clock_settings_t, station) == 503 &&
+               sizeof(envelope_t) == 540, "slot layout");
 
 static bool clock_credential_valid(const clock_credential_t *c)
 {
@@ -35,7 +36,7 @@ static bool clock_credential_valid(const clock_credential_t *c)
 static bool settings_valid(const clock_settings_t *s)
 {
     if (!s->count || s->count > CLOCK_NET_MAX || s->wake >= 24 || s->sleep >= 24 ||
-        s->wake == s->sleep) return false;
+        s->wake == s->sleep || s->station >= CLOCK_STATIONS) return false;
     for (unsigned i = 0; i < s->count; ++i) {
         if (!clock_credential_valid(&s->networks[i])) return false;
     }
@@ -76,11 +77,12 @@ static esp_err_t read_slot(mbedtls_gcm_context *g, const char *path, clock_setti
     bool io_error = ferror(f);
     if (fclose(f) != 0 || io_error) return ESP_FAIL;
     bool legacy = n == 136 && !memcmp(e.magic, "TFN1", 4);
-    if (extra != EOF || (!legacy && (n != sizeof(e) || memcmp(e.magic, "TFN2", 4))))
+    bool v2 = n == 539 && !memcmp(e.magic, "TFN2", 4);
+    if (extra != EOF || (!legacy && !v2 && (n != sizeof(e) || memcmp(e.magic, "TFN3", 4))))
         return ESP_ERR_INVALID_CRC;
     *out = (clock_settings_t){ .wake = CLOCK_WAKE_DEFAULT, .sleep = CLOCK_SLEEP_DEFAULT, .count = 1 };
     uint8_t *dest = legacy ? (uint8_t *)out->networks : (uint8_t *)out;
-    if (mbedtls_gcm_auth_decrypt(g, legacy ? sizeof(clock_credential_t) : sizeof(*out),
+    if (mbedtls_gcm_auth_decrypt(g, n - offsetof(envelope_t, ciphertext) - sizeof(e.tag),
                                  e.nonce, sizeof(e.nonce), (uint8_t *)&e, 8,
                                  (uint8_t *)&e + n - sizeof(e.tag), sizeof(e.tag),
                                  e.ciphertext, dest)) return ESP_ERR_INVALID_CRC;
@@ -152,7 +154,7 @@ esp_err_t clock_store_save(const clock_settings_t *c)
     err = ESP_FAIL;
     if (gen == UINT32_MAX) goto done;
     ++gen;
-    envelope_t e = { .magic = {'T','F','N','2'},
+    envelope_t e = { .magic = {'T','F','N','3'},
                      .generation = {gen >> 24, gen >> 16, gen >> 8, gen} };
     esp_fill_random(e.nonce, sizeof(e.nonce));
     if (mbedtls_gcm_crypt_and_tag(&g, MBEDTLS_GCM_ENCRYPT, sizeof(*c), e.nonce, sizeof(e.nonce),

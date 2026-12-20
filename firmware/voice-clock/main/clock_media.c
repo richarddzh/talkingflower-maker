@@ -1,6 +1,9 @@
 #include "clock_media.h"
+#include "clock_radio.h"
 
 #include <errno.h>
+#include <dirent.h>
+#include <strings.h>
 #include <fcntl.h>
 #include <inttypes.h>
 #include <limits.h>
@@ -132,14 +135,14 @@ static bool IRAM_ATTR rx_overflow(i2s_chan_handle_t chan, i2s_event_data_t *even
     return false;
 }
 
-static esp_err_t audio_start(audio_t *bus, bool capture)
+static esp_err_t audio_start(audio_t *bus, bool capture, unsigned rate)
 {
     i2s_chan_config_t chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
     chan.dma_desc_num = capture ? RX_DMA_BLOCKS : DMA_BLOCKS;
     chan.dma_frame_num = MIC_BLOCK;
     chan.auto_clear = true;
     const i2s_std_config_t std = {
-        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(MIC_RATE),
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(rate),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
         .gpio_cfg = {
             .mclk = I2S_GPIO_UNUSED, .bclk = PIN_BCLK, .ws = PIN_WS,
@@ -180,6 +183,8 @@ static esp_err_t transfer(audio_t *bus, bool capture, void *slots, size_t length
 
 typedef struct {
     FILE *file;
+    unsigned rate, channels;
+    bool music;
     const uint8_t *buffer;
     size_t length, pos;
 } source_t;
@@ -189,7 +194,7 @@ esp_err_t clock_detect_mic(bool *present)
     if (!present) return ESP_ERR_INVALID_ARG;
     *present = false;
     audio_t bus = {0};
-    esp_err_t err = audio_start(&bus, true);
+    esp_err_t err = audio_start(&bus, true, MIC_RATE);
     int32_t slots[MIC_BLOCK][2];
     // The INMP441 drives the left slot and releases SD in the right slot.
     // Check both bias directions: silence is not evidence that the mic is absent.
@@ -215,7 +220,8 @@ esp_err_t clock_detect_mic(bool *present)
     return err;
 }
 
-esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, bool setup_menu)
+esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, bool setup_menu,
+                            bool *over_two_seconds)
 {
     *held = false;
     int64_t start = esp_timer_get_time(), down = already_pressed ? start : -1, up = -1;
@@ -248,6 +254,7 @@ esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, 
             if (up - down < DEBOUNCE_US && !already_pressed) down = up = -1;
             else if (now - up >= DEBOUNCE_US) {
                 *held = up - down >= HOLD_US;
+                if (over_two_seconds) *over_two_seconds = up - down > 2000000;
                 return ESP_OK;
             }
         }
@@ -294,13 +301,17 @@ static esp_err_t wav_data(source_t *src, size_t *data_size)
         if (size > left || (size & 1) > left - size) return ESP_ERR_INVALID_SIZE;
         size_t next = src->pos + size + (size & 1);
         if (!memcmp(h, "fmt ", 4)) {
-            const wav_header_t expected = mic_wav_header(0);
-            if (fmt || size < 16 || !get_bytes(src, h, 16) ||
-                memcmp(h, (const uint8_t *)&expected + offsetof(wav_header_t, codec), 16))
+            if (fmt || size < 16 || !get_bytes(src, h, 16)) return ESP_ERR_INVALID_RESPONSE;
+            src->rate = le32(h+4);
+            src->channels = h[2];
+            if (h[0] != 1 || h[1] || h[3] || (src->channels != 1 && src->channels != 2) ||
+                src->rate < 8000 || src->rate > 48000 || le32(h+8) != src->rate * src->channels * 2 ||
+                h[12] != src->channels * 2 || h[13] || h[14] != 16 || h[15] ||
+                (!src->music && (src->rate != MIC_RATE || src->channels != 1)))
                 return ESP_ERR_NOT_SUPPORTED;
             fmt = true;
         } else if (!memcmp(h, "data", 4)) {
-            if (!fmt || data_pos || !size || (size & 1)) return ESP_ERR_INVALID_RESPONSE;
+            if (!fmt || data_pos || !size || size % (2 * src->channels)) return ESP_ERR_INVALID_RESPONSE;
             data_pos = src->pos;
             *data_size = size;
         }
@@ -385,7 +396,7 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
     audio_t bus = {0};
     if (buffered && (xEventGroupGetBits(reader.events) & READER_DONE) && reader.remaining)
         err = ESP_FAIL;
-    else err = audio_start(&bus, false);
+    else err = audio_start(&bus, false, src->rate);
     if (err == ESP_OK) {
         vTaskDelay(1); // Stable silent clocks before enabling the amplifier.
         err = gpio_set_level(PIN_AMP_SD, 1);
@@ -397,7 +408,8 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
         if (interruptible && key_interrupt(&down_since)) { err = ESP_ERR_NOT_FINISHED; break; }
         size_t n = MIC_BLOCK;
         if (left) {
-            if (left < n * sizeof(*pcm)) n = left / sizeof(*pcm);
+            size_t stride = src->channels * sizeof(*pcm);
+            if (left < n * stride) n = left / stride;
             if (buffered && !offset) {
                 int64_t start = esp_timer_get_time();
                 if (!uxQueueMessagesWaiting(reader.queue)) ++waits;
@@ -411,11 +423,16 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
                 if (err != ESP_OK) break;
                 int64_t waited = esp_timer_get_time() - start;
                 if (waited > max_wait) max_wait = waited;
-            } else if (!buffered && !get_bytes(src, pcm, n * sizeof(*pcm))) { err = ESP_FAIL; break; }
-            left -= n * sizeof(*pcm);
+            } else if (!buffered && !get_bytes(src, pcm, n * stride)) { err = ESP_FAIL; break; }
+            left -= n * stride;
             // +3 dB versus the original 16384 scale; full-scale PCM still has 9 dB of headroom.
-            for (size_t i = 0; i < n; ++i) slots[i][0] = slots[i][1] = (int32_t)pcm[offset+i] * 23170;
-            if (buffered) offset = (offset+n) % (sizeof(pcm)/sizeof(*pcm));
+            for (size_t i = 0; i < n; ++i) {
+                size_t j = offset + i * src->channels;
+                int32_t sample = pcm[j];
+                if (src->channels == 2) sample = (sample + pcm[j+1]) / 2;
+                slots[i][0] = slots[i][1] = sample * 23170;
+            }
+            if (buffered) offset = (offset+n*src->channels) % (sizeof(pcm)/sizeof(*pcm));
         } else {
             memset(slots, 0, sizeof(slots));
             ++drain;
@@ -447,7 +464,8 @@ static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid
     struct stat st;
     esp_err_t err = ESP_ERR_INVALID_SIZE;
     if (!fstat(fileno(file), &st) && st.st_size >= 12 && st.st_size <= LONG_MAX) {
-        source_t src = {.file = file, .length = (size_t)st.st_size};
+        source_t src = {.file = file, .length = (size_t)st.st_size,
+                        .music = !strncmp(absolute_path, MOUNT "/music/", sizeof(MOUNT "/music/")-1)};
         size_t bytes = 0;
         err = playback ? play(&src, true, valid, released_us) : wav_data(&src, &bytes);
     }
@@ -458,6 +476,71 @@ esp_err_t clock_play_wav(const char *path) { return from_file(path, true, NULL, 
 esp_err_t clock_play_reply(const char *path, int64_t released_us) { return from_file(path, true, NULL, released_us); }
 esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid, 0); }
 esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL, 0); }
+
+esp_err_t clock_play_music(void)
+{
+    DIR *dir = opendir(MOUNT "/music");
+    if (!dir) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
+    char choice[sizeof(MOUNT "/music/XXXXXXXX.WAV")];
+    unsigned count = 0;
+    int64_t down = -1;
+    esp_err_t err = ESP_OK;
+    for (;;) {
+        if (key_interrupt(&down)) { err = ESP_ERR_NOT_FINISHED; break; }
+        errno = 0;
+        struct dirent *entry = readdir(dir);
+        if (!entry) { if (errno) err = ESP_FAIL; break; }
+        const char *ext = strrchr(entry->d_name, '.');
+        if (entry->d_type == DT_DIR || !ext || strcasecmp(ext, ".wav")) continue;
+        char path[sizeof(choice)];
+        int len = snprintf(path, sizeof(path), MOUNT "/music/%s", entry->d_name);
+        if (len < 0 || (size_t)len >= sizeof(path) || clock_probe_wav(path) != ESP_OK) continue;
+        if (esp_random() % ++count == 0) memcpy(choice, path, len+1);
+    }
+    if (closedir(dir) && err == ESP_OK) err = ESP_FAIL;
+    if (err != ESP_OK) return err;
+    return count ? clock_play_wav(choice) : ESP_ERR_NOT_FOUND;
+}
+
+esp_err_t clock_play_radio(void)
+{
+    clock_radio_t *radio;
+    esp_err_t err = clock_radio_open(&radio);
+    if (err != ESP_OK) return err;
+    audio_t bus = {0};
+    int64_t down = -1;
+    unsigned rate = 0;
+    int32_t slots[MIC_BLOCK][2];
+    while (err == ESP_OK) {
+        if (key_interrupt(&down)) { err = ESP_ERR_NOT_FINISHED; break; }
+        radio_frame_t f;
+        err = clock_radio_poll(radio, &f);
+        if (err != ESP_OK || !f.frames) continue;
+        if (!rate) {
+            rate = f.rate;
+            err = audio_start(&bus, false, rate);
+            if (err != ESP_OK) break;
+            vTaskDelay(1);
+            err = gpio_set_level(PIN_AMP_SD, 1);
+            ESP_LOGI("clock_radio", "PCM %u Hz channels=%u", rate, f.channels);
+        }
+        if (rate != f.rate) { err = ESP_ERR_NOT_SUPPORTED; break; }
+        for (unsigned pos = 0; err == ESP_OK && pos < f.frames; pos += MIC_BLOCK) {
+            if (key_interrupt(&down)) { err = ESP_ERR_NOT_FINISHED; break; }
+            unsigned n = f.frames - pos;
+            if (n > MIC_BLOCK) n = MIC_BLOCK;
+            for (unsigned i = 0; i < n; ++i) {
+                const int16_t *p = f.pcm + (pos+i)*f.channels;
+                int32_t mono = f.channels == 1 ? p[0] : (p[0]+p[1])/2;
+                slots[i][0] = slots[i][1] = mono * 32768;
+            }
+            err = transfer(&bus, false, slots, n * sizeof(slots[0]));
+        }
+    }
+    if (bus.chan) err = first_error(err, audio_stop(&bus));
+    clock_radio_close(radio);
+    return err;
+}
 
 esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes)
 {
@@ -473,7 +556,7 @@ typedef struct {
     EventGroupHandle_t events;
     int64_t start, up_since;
     time_t released;
-    bool held;
+    bool held, two_seconds;
     esp_err_t result;
 } take_t;
 
@@ -507,7 +590,7 @@ static void capture_task(void *arg)
 {
     take_t *t = arg;
     audio_t bus = {0};
-    esp_err_t err = audio_start(&bus, true);
+    esp_err_t err = audio_start(&bus, true, MIC_RATE);
     int32_t slots[MIC_BLOCK][2];
     pcm_block_t pcm;
     mic_pcm_t filter = {0};
@@ -529,7 +612,9 @@ static void capture_task(void *arg)
         err = transfer(&bus, true, slots, sizeof(slots));
         if (err != ESP_OK) continue;
         for (unsigned i = 0; i < MIC_BLOCK; ++i) pcm[i] = mic_pcm_sample(&filter, slots[i][0]);
-        if (++blocks <= SETTLE_BLOCKS) continue; // Cold/unknown INMP441: 327680 BCLK edges.
+        ++blocks;
+        if (blocks * MIC_BLOCK >= MIC_RATE * 2 && t->up_since < 0) t->two_seconds = true;
+        if (blocks <= SETTLE_BLOCKS) continue; // Cold/unknown INMP441: 327680 BCLK edges.
         if (!sound) {
             active = audible_block(pcm) ? active + 1 : 0;
             sound = active >= 5;
@@ -616,9 +701,10 @@ static esp_err_t save_take(take_t *t, const char *name, int fd)
 }
 
 esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t *released_at,
-                           int64_t *released_us)
+                           int64_t *released_us, bool *two_seconds)
 {
-    if (!path || !capacity || !long_press || !released_us) return ESP_ERR_INVALID_ARG;
+    if (!path || !capacity || !long_press || !released_us || !two_seconds) return ESP_ERR_INVALID_ARG;
+    *two_seconds = false;
     path[0] = '\0';
     *long_press = false;
     take_t t = {.start = esp_timer_get_time(), .up_since = -1, .released = time(NULL)};
@@ -657,6 +743,7 @@ esp_err_t clock_record_key(char *path, size_t capacity, bool *long_press, time_t
         err = first_error(err, t.result);
     }
     *long_press = t.held;
+    *two_seconds = t.two_seconds;
     *released_us = t.up_since >= 0 ? t.up_since : esp_timer_get_time();
     if (released_at) *released_at = t.released;
     if (t.events) vEventGroupDelete(t.events);

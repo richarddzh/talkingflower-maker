@@ -1,10 +1,10 @@
 idf_component_register(SRCS "main.c" "clock_schedule.c" "clock_media.c" "clock_network.c" "clock_dialog.c"
                        "clock_cloud_keys.c" "clock_cloud.c" "clock_asr.c" "clock_agent.c" "clock_tts.c"
-                       "../../bringup/main/led.c"
+                       "clock_radio.c" "../../bringup/main/led.c"
     INCLUDE_DIRS "." PRIV_INCLUDE_DIRS "../../bringup/main" "${CMAKE_CURRENT_BINARY_DIR}"
     PRIV_REQUIRES esp_driver_gpio esp_driver_i2s esp_driver_sdspi esp_driver_spi esp_driver_usb_serial_jtag
                   fatfs sdmmc esp_timer esp_hw_support nvs_flash esp_wifi esp_netif esp_event
-                  esp_http_server network lwip esp-tls http_parser mbedtls json esp_rom)
+                  esp_http_server esp_http_client network lwip esp-tls http_parser mbedtls json esp_rom)
 option(FLOWER_USB_MENU_KEYS "Accept USB key gestures in the setup menu for bench testing" OFF)
 if(FLOWER_USB_MENU_KEYS)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE FLOWER_USB_MENU_KEYS=1)

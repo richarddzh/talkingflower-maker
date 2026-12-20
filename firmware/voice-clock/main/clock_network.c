@@ -195,7 +195,7 @@ static esp_err_t page(httpd_req_t *req)
 static esp_err_t settings(httpd_req_t *req)
 {
     const clock_settings_t *s = req->user_ctx;
-    uint8_t data[3 + CLOCK_NET_MAX * 34] = {s->wake, s->sleep, s->count};
+    uint8_t data[4 + CLOCK_NET_MAX * 34] = {s->wake, s->sleep, s->count};
     size_t n = 3;
     for (unsigned i = 0; i < s->count; ++i) {
         const clock_credential_t *c = &s->networks[i];
@@ -204,6 +204,7 @@ static esp_err_t settings(httpd_req_t *req)
         memcpy(data + n, c->ssid, c->ssid_len);
         n += c->ssid_len;
     }
+    data[n++] = s->station;
     httpd_resp_set_type(req, "application/octet-stream");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     return httpd_resp_send(req, (const char *)data, n);
@@ -240,21 +241,22 @@ static bool decode(clock_settings_t *s, const clock_settings_t *old, const uint8
             *c = *prev;
         }
     }
-    return n == len;
+    s->station = n < len ? data[n++] : old->station;
+    return n == len && s->station < CLOCK_STATIONS;
 }
 
 static esp_err_t submit(httpd_req_t *req)
 {
     char type[32];
     if (httpd_req_get_hdr_value_str(req, "Content-Type", type, sizeof(type)) != ESP_OK ||
-        strcmp(type, "application/octet-stream") || req->content_len > 3 + CLOCK_NET_MAX * 99 ||
+        strcmp(type, "application/octet-stream") || req->content_len > 4 + CLOCK_NET_MAX * 99 ||
         (xEventGroupGetBits(events) & (SAVED | CANCELLED))) {
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Bad request");
         return ESP_FAIL;
     }
     bool cancel = req->user_ctx == NULL;
     if (!cancel) {
-        uint8_t data[3 + CLOCK_NET_MAX * 99];
+        uint8_t data[4 + CLOCK_NET_MAX * 99];
         size_t n = 0;
         while (n < req->content_len) {
             int got = httpd_req_recv(req, (char *)data + n, req->content_len - n);

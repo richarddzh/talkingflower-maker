@@ -76,8 +76,39 @@ static esp_err_t stage_text(char *text)
     return ok ? ESP_OK : ESP_FAIL;
 }
 
-esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity, unsigned *stage)
+static clock_command_t recognize(const char *text)
 {
+    static const struct { clock_command_t command; const char *words[13]; } groups[] = {
+        {CLOCK_MUTE, {"安静","静音","不要说了","不要出声音","别说话","进入安静模式","进入静音模式","安静模式","静音模式"}},
+        {CLOCK_MUSIC, {"播放音乐","音乐","唱首歌","放音乐","听歌","我要听歌","我要听音乐","听音乐"}},
+        {CLOCK_RADIO, {"听广播","广播","电台","播放电台","收听电台","收音机","收音机模式","进入收音机模式",
+                       "进入广播模式","进入电台模式","收听广播","广播模式"}},
+    };
+    char phrase[32];
+    size_t n = 0;
+    while (*text) {
+        if ((unsigned char)*text <= 32 || strchr(".,!?;:'\"()", *text)) { ++text; continue; }
+        if ((unsigned char)*text >= 0xe0 && (unsigned char)*text < 0xf0 &&
+            strstr("，。！？；：、…“”‘’（）　", (char[]){text[0],text[1],text[2],0})) {
+            text += 3;
+            continue;
+        }
+        if (n == sizeof(phrase)-1) return CLOCK_ASK;
+        phrase[n++] = *text++;
+    }
+    if (!n) return CLOCK_EMPTY;
+    phrase[n] = 0;
+    for (size_t i = 0; i < sizeof(groups)/sizeof(*groups); ++i)
+        for (unsigned j = 0; groups[i].words[j]; ++j)
+            if (!strcmp(phrase, groups[i].words[j])) return groups[i].command;
+    return CLOCK_ASK;
+}
+
+esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity, unsigned *stage,
+                       clock_command_t *command)
+{
+    if (!command) return ESP_ERR_INVALID_ARG;
+    *command = CLOCK_ASK;
     if (stage) *stage = 1;
     if (!reply_path || !capacity) return ESP_ERR_INVALID_ARG;
     reply_path[0] = 0;
@@ -99,23 +130,25 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     in = open(input_wav, O_RDONLY);
     err = in < 0 ? ESP_FAIL : captured_pcm(in, &pcm);
     if (err != ESP_OK) goto end;
-    // Reserve only this turn's reply before any chargeable request.
-    detail = "TF reply file";
-    out = reserve_file(name, false);
-    wav_header_t header = mic_wav_header(0);
-    if (out < 0) { err = ESP_FAIL; goto end; }
-
     detail = "ASR";
     int64_t start = esp_timer_get_time();
     err = clock_cloud_asr(keys->asr_key, in, pcm, cloud_deadline(until, 45000), &transcript, &detail);
     ESP_LOGI("clock_dialog","input=%u ms ASR=%lld ms",(unsigned)(pcm/32),(esp_timer_get_time()-start)/1000);
     mbedtls_platform_zeroize(keys->asr_key, sizeof(keys->asr_key));
-    if (close(in) != 0 && err == ESP_OK) { detail = "TF input close"; err = ESP_FAIL; }
+    if (close(in) != 0) { detail = "TF input close"; err = ESP_FAIL; }
     in = -1;
+    if (err == ESP_ERR_NOT_FOUND) *command = CLOCK_EMPTY;
     if (err != ESP_OK) goto end;
     detail = "TF transcript";
     err = stage_text(transcript);
     if (err != ESP_OK) goto end;
+    *command = recognize(transcript);
+    if (*command == CLOCK_EMPTY) err = ESP_ERR_NOT_FOUND;
+    if (*command != CLOCK_ASK) goto end;
+    detail = "TF reply file";
+    out = reserve_file(name, false);
+    wav_header_t header = mic_wav_header(0);
+    if (out < 0) { err = ESP_FAIL; goto end; }
     *stage = 2;
     detail = "Agent";
     start = esp_timer_get_time();
@@ -156,7 +189,7 @@ end:
         if (err == ESP_OK) memcpy(reply_path, name, sizeof(name));
         else unlink(name);
     }
-    if (err != ESP_OK) {
+    if (err != ESP_OK && *command != CLOCK_EMPTY) {
         ESP_LOGW("clock_dialog","%s: %s",detail,esp_err_to_name(err));
         FILE *diag=fopen("/tf/TMP/LASTERR.TXT","w");
         if (diag) {
@@ -164,6 +197,6 @@ end:
                                  (long long)time(NULL),detail,esp_err_to_name(err))>0;
             if (fclose(diag) || !written) ESP_LOGW("clock_dialog","Could not write LASTERR.TXT");
         } else ESP_LOGW("clock_dialog","Could not open LASTERR.TXT");
-    } else *stage = 0;
+    } else if (err == ESP_OK) *stage = 0;
     return err;
 }

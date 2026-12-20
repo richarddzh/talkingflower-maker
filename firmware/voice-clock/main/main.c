@@ -23,11 +23,11 @@
 #include "freertos/task.h"
 
 static const char *TAG="voice_clock";
-enum { RTC_VERSION=0x464c4304, PREWAKE_US=800000 };
+enum { RTC_VERSION=0x464c4305, PREWAKE_US=800000 };
 typedef struct {
     uint32_t version;
     bool time_valid, waiting_release, offline, mic_present, mic_checked, attempted_sync;
-    bool chat_next;
+    bool chat_next, muted;
     unsigned wake_hour, sleep_hour;
     time_t pending, last;
     voice_history_t history;
@@ -158,7 +158,7 @@ static bool setup_clock(void)
         if (err==ESP_OK) err=speak_value(step,values[step]);
         if (!setup_playable(err)) return false;
         bool held;
-        err=clock_key_gesture(err==ESP_ERR_NOT_FINISHED,&held,NULL,true);
+        err=clock_key_gesture(err==ESP_ERR_NOT_FINISHED,&held,NULL,true,NULL);
         if (err!=ESP_OK) { log_error("setup key",err); return false; }
         entering=held;
         if (!held) { values[step]=(values[step]+1)%choices[step]; continue; }
@@ -189,20 +189,35 @@ static bool setup_clock(void)
     }
 }
 
+static void mute_until_tomorrow(void)
+{
+    time_t now=time(NULL);
+    struct tm day;
+    localtime_r(&now,&day);
+    ++day.tm_mday;
+    day.tm_hour=saved.wake_hour;
+    day.tm_min=day.tm_sec=0;
+    saved.pending=mktime(&day);
+    saved.muted=true;
+    static const char *const clips[]={"MUTE1","MUTE2","MUTE3","MUTE4"};
+    prompt(clips[esp_random()%4]);
+}
+
 static bool handle_key(void)
 {
-    bool long_press=false;
+    bool long_press=false,two_seconds=false;
     time_t released_at=0;
     int64_t released_us=0;
     char input[64]="",reply[64]="";
     bool can_talk=saved.mic_present && !saved.offline;
     esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at,
-                                             &released_us)
-                           : clock_key_gesture(true,&long_press,&released_at,false);
+                                             &released_us,&two_seconds)
+                           : clock_key_gesture(true,&long_press,&released_at,false,&two_seconds);
     if (!ensure_card()) return false;
     if (err!=ESP_OK) {
         log_error("record key",err);
-        if (err==ESP_ERR_NOT_FOUND && long_press) dialog_prompt(0);
+        if (err==ESP_ERR_NOT_FOUND && long_press && two_seconds) mute_until_tomorrow();
+        else if (err==ESP_ERR_NOT_FOUND && long_press) dialog_prompt(0);
         else prompt("RECFAIL");
         return false;
     }
@@ -227,16 +242,38 @@ static bool handle_key(void)
         if (err!=ESP_ERR_NOT_FINISHED) log_error("click",err);
         return err==ESP_ERR_NOT_FINISHED;
     }
-    if (!can_talk) { prompt(saved.mic_present ? "CHATDIS" : "NOMIC"); return false; }
+    if (!can_talk) {
+        if (two_seconds) mute_until_tomorrow();
+        else prompt(saved.mic_present ? "CHATDIS" : "NOMIC");
+        return false;
+    }
     err=clock_net_connect();
     ESP_LOGI(TAG,"release to STA result=%lld ms",(esp_timer_get_time()-released_us)/1000);
     if (err!=ESP_OK) {
         log_error("conversation STA",err); clock_net_off(); drop_temp(input); prompt("OFFLINE"); return false;
     }
     unsigned stage;
-    err=clock_dialog(input,reply,sizeof(reply),&stage);
-    clock_net_off();
+    clock_command_t command;
+    err=clock_dialog(input,reply,sizeof(reply),&stage,&command);
     drop_temp(input);
+    if (command==CLOCK_RADIO && err==ESP_OK) {
+        err=clock_play_radio();
+        clock_net_off();
+        if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) { log_error("radio",err); prompt("RADFAIL"); }
+        saved.pending=next_slot(time(NULL));
+        return false;
+    }
+    clock_net_off();
+    if ((command==CLOCK_MUTE && err==ESP_OK) || (command==CLOCK_EMPTY && two_seconds)) {
+        mute_until_tomorrow();
+        return false;
+    }
+    if (command==CLOCK_MUSIC && err==ESP_OK) {
+        err=clock_play_music();
+        if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) { log_error("music",err); prompt("NOMUSIC"); }
+        saved.pending=next_slot(time(NULL));
+        return false;
+    }
     bool interrupted=false;
     if (err==ESP_OK) {
         err=clock_play_reply(reply,released_us);
@@ -339,6 +376,18 @@ static void run_cycle(esp_sleep_wakeup_cause_t cause, bool key_at_boot)
         return;
     }
     bool key=key_wake || (!saved.waiting_release && !gpio_get_level(PIN_KEY));
+    while (saved.muted) {
+        time_t now=time(NULL);
+        if (key || (!saved.waiting_release && !gpio_get_level(PIN_KEY))) {
+            saved.muted=false;
+            saved.waiting_release=!gpio_get_level(PIN_KEY);
+            saved.pending=next_slot(now);
+            return;
+        }
+        if (now>=saved.pending) { saved.muted=false; break; }
+        if (wall_us()+PREWAKE_US<(int64_t)saved.pending*1000000) return;
+        vTaskDelay(1);
+    }
     if (cause==ESP_SLEEP_WAKEUP_TIMER && !key && saved.time_valid) {
         time_t now=time(NULL);
         if (saved.pending<=now && !clock_slot_due(now,saved.pending,saved.last)) {
@@ -365,7 +414,7 @@ static void run_cycle(esp_sleep_wakeup_cause_t cause, bool key_at_boot)
         // A recovery key wakes the menu; it is not also a selection or a voice command.
         if (key && !gpio_get_level(PIN_KEY)) {
             bool held;
-            if (clock_key_gesture(true,&held,NULL,false)!=ESP_OK) {
+            if (clock_key_gesture(true,&held,NULL,false,NULL)!=ESP_OK) {
                 saved.waiting_release=true; return;
             }
         }
@@ -384,6 +433,7 @@ static void run_cycle(esp_sleep_wakeup_cause_t cause, bool key_at_boot)
         if (key) {
             key=handle_key();
             saved.waiting_release=!key && !gpio_get_level(PIN_KEY);
+            if (saved.muted) return;
             if (key) continue;
         }
         time_t now=time(NULL);

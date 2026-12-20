@@ -10,11 +10,12 @@ typedef struct {
     uint8_t ssid[32], pass[64];
 } clock_credential_t;
 
-enum { CLOCK_NET_MAX = 5, CLOCK_WAKE_DEFAULT = 7, CLOCK_SLEEP_DEFAULT = 23 };
+enum { CLOCK_NET_MAX = 5, CLOCK_WAKE_DEFAULT = 7, CLOCK_SLEEP_DEFAULT = 23, CLOCK_STATIONS = 6 };
 
 typedef struct {
     uint8_t wake, sleep, count;
     clock_credential_t networks[CLOCK_NET_MAX];
+    uint8_t station;
 } clock_settings_t;
 
 esp_err_t clock_store_load(clock_settings_t *out);

@@ -42,14 +42,18 @@ static void download(void *arg)
     snprintf(url, sizeof(url), "https://lhttp.qtfm.cn/live/%u/64k.mp3", ids[r->station]);
     esp_http_client_config_t config = {
         .url = url, .crt_bundle_attach = esp_crt_bundle_attach,
-        .buffer_size = 2048, .timeout_ms = 4000,
+        .buffer_size = 2048, .timeout_ms = 12000,
     };
     esp_http_client_handle_t http = esp_http_client_init(&config);
     if (http) {
         esp_err_t err = esp_http_client_set_header(http, "Accept", "audio/mpeg");
         if (err == ESP_OK) err = esp_http_client_set_header(http, "Icy-MetaData", "0");
+        int64_t start = esp_timer_get_time();
         if (err == ESP_OK) err = esp_http_client_open(http, 0);
-        if (err == ESP_OK) {
+        ESP_LOGI("clock_radio", "HTTPS %s in %lld ms", esp_err_to_name(err),
+                 (esp_timer_get_time()-start)/1000);
+        if (err == ESP_OK) err = esp_http_client_set_timeout_ms(http, 4000);
+        if (err == ESP_OK && !(xEventGroupGetBits(r->events) & STOP)) {
             int64_t length = esp_http_client_fetch_headers(http);
             int status = esp_http_client_get_status_code(http);
             ESP_LOGI("clock_radio", "station=%u HTTP=%d", r->station, status);
@@ -57,13 +61,16 @@ static void download(void *arg)
                 packet_t packet = {0};
                 while (!(xEventGroupGetBits(r->events) & STOP)) {
                     packet.len = esp_http_client_read(http, (char *)packet.bytes, sizeof(packet.bytes));
-                    if (packet.len <= 0) break;
+                    if (packet.len <= 0) {
+                        ESP_LOGW("clock_radio", "Stream read ended: %d", packet.len);
+                        break;
+                    }
                     while (xQueueSend(r->queue, &packet, pdMS_TO_TICKS(20)) != pdTRUE)
                         if (xEventGroupGetBits(r->events) & STOP) break;
                 }
             }
             esp_http_client_close(http);
-        } else ESP_LOGW("clock_radio", "HTTPS: %s", esp_err_to_name(err));
+        } else if (err != ESP_OK) ESP_LOGW("clock_radio", "HTTPS: %s", esp_err_to_name(err));
         esp_http_client_cleanup(http);
     }
     xEventGroupSetBits(r->events, DONE);
@@ -85,7 +92,7 @@ esp_err_t clock_radio_open(clock_radio_t **radio)
     clock_radio_t *r = calloc(1, sizeof(*r));
     if (!r) return ESP_ERR_NO_MEM;
     r->station = station;
-    r->deadline = esp_timer_get_time() + 15000000;
+    r->deadline = esp_timer_get_time() + 20000000;
     r->queue = xQueueCreate(BLOCKS, sizeof(packet_t));
     r->events = xEventGroupCreate();
     esp_audio_simple_dec_cfg_t cfg = {.dec_type = ESP_AUDIO_SIMPLE_DEC_TYPE_MP3};

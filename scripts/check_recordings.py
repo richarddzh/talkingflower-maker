@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SHEET = ROOT / "assets/voice-clock/recordings.csv"
 EXTRA = SHEET.with_name("chat-extra.csv")
 ORIGINAL_COUNT = 313
-BASE_COUNT = ORIGINAL_COUNT + 17
+BASE_COUNT = ORIGINAL_COUNT + 17 + 6
 EXTRA_COUNT = 120
 GUIDE = ROOT / "docs/voice-clock/recording-script.md"
 LINES = "VOICE/SCRIPTS/LINES.CSV"
@@ -32,8 +32,9 @@ SETUP_SYS = {
     "NOMIC": "mic_absent", "CHATDIS": "chat_disabled", "EVE": "period_evening",
     **{f"D{n}": f"digit_{n}" for n in range(10)},
     "NOON": "period_noon", "APMODE": "setup_hotspot", "APHELP": "hotspot_help",
+    "NOMUSIC": "music_missing", "RADFAIL": "radio_failed",
     **{f"{group}{i}": f"{group.lower()}_{i}" for group, count in
-       (("QUIET", 5), ("ASR", 3), ("AGENT", 4), ("TTS", 2)) for i in range(1, count + 1)},
+       (("QUIET", 5), ("ASR", 3), ("AGENT", 4), ("TTS", 2), ("MUTE", 4)) for i in range(1, count + 1)},
 }
 EVENING = "/VOICE/SYS/EVE.WAV"
 # Sorted digest/path lines from the shipped 312-WAV v2 ZIP, before the EVE addition.
@@ -144,7 +145,7 @@ def load_catalog(expanded=False):
     check(time == {p: t for p, t in clips.items() if "/TIME/" in p}, "incorrect click vocabulary")
     check(set(CHAT if expanded else BASE_CHAT) <= {r["event"] for r in rows}, "missing chat category")
     system = {Path(r["file"]).stem: r["eligible"] for r in rows if r["event"] == "system"}
-    check(len(system) == 56, "expected 56 system prompts")
+    check(len(system) == 62, "expected 62 system prompts")
     check(all(system.get(s) == e for s, e in SETUP_SYS.items()), "missing or mislabelled v2 prompt")
     check(clips[EVENING] == "晚上", "incorrect evening prefix")
     check({"PAIR", "SAVED", "SYNCOK"} <= system.keys(), "missing Bluetooth prompts")

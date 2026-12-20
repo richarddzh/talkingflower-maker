@@ -329,3 +329,9 @@ file,event,eligible,spoken,direction
 /VOICE/SYS/AGENT4.WAV,system,agent_4,服务器发生了一点小故障。你再试试看呢。,回答失败；两句间稍停
 /VOICE/SYS/TTS1.WAV,system,tts_1,额，我现在不会说话了。,合成失败；轻声
 /VOICE/SYS/TTS2.WAV,system,tts_2,服务器发生了故障，你再试试看呢。,合成失败；温和
+/VOICE/SYS/MUTE1.WAV,system,mute_1,我要安静一会儿了。,轻声
+/VOICE/SYS/MUTE2.WAV,system,mute_2,我先不说话了。,自然
+/VOICE/SYS/MUTE3.WAV,system,mute_3,我要休息一下了。,放松
+/VOICE/SYS/MUTE4.WAV,system,mute_4,我会安安静静不吵你哦。,温柔
+/VOICE/SYS/NOMUSIC.WAV,system,music_missing,你需要把 WAV 格式的音乐存储到 TF 卡 music 文件夹。,清晰读出格式和文件夹名称
+/VOICE/SYS/RADFAIL.WAV,system,radio_failed,我连不上网络电台了。,轻声提示

@@ -9,13 +9,14 @@
 #include "esp_http_client.h"
 #include "esp_log.h"
 #include "esp_timer.h"
+#include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
 #include "mbedtls/platform_util.h"
 
-enum { STOP = BIT0, DONE = BIT1, BLOCKS = 8, PREFILL = 4 };
+enum { STOP = BIT0, DONE = BIT1, BLOCKS = 8, PREFILL = 6 };
 typedef struct {
     int len;
     uint8_t bytes[1024];
@@ -30,6 +31,7 @@ struct clock_radio {
     int16_t output[1152 * 2];
     unsigned station;
     bool primed;
+    unsigned frames;
     int64_t deadline;
 };
 
@@ -52,22 +54,33 @@ static void download(void *arg)
         if (err == ESP_OK) err = esp_http_client_open(http, 0);
         ESP_LOGI("clock_radio", "HTTPS %s in %lld ms", esp_err_to_name(err),
                  (esp_timer_get_time()-start)/1000);
-        if (err == ESP_OK) err = esp_http_client_set_timeout_ms(http, 4000);
+        if (err == ESP_OK) err = esp_http_client_set_timeout_ms(http, 8000);
         if (err == ESP_OK && !(xEventGroupGetBits(r->events) & STOP)) {
             int64_t length = esp_http_client_fetch_headers(http);
             int status = esp_http_client_get_status_code(http);
             ESP_LOGI("clock_radio", "station=%u HTTP=%d", r->station, status);
-            if (length >= 0 && (status == 200 || status == 206)) {
+            if (length >= 0 && (status == 200 || status == 206) &&
+                esp_http_client_set_timeout_ms(http, 1000) == ESP_OK) {
                 packet_t packet = {0};
+                unsigned bytes = 0, waits = 0;
                 while (!(xEventGroupGetBits(r->events) & STOP)) {
                     packet.len = esp_http_client_read(http, (char *)packet.bytes, sizeof(packet.bytes));
+                    if (packet.len == -ESP_ERR_HTTP_EAGAIN) {
+                        if (!waits++) ESP_LOGW("clock_radio", "Waiting for stream after %u bytes", bytes);
+                        vTaskDelay(1);
+                        continue;
+                    }
                     if (packet.len <= 0) {
                         ESP_LOGW("clock_radio", "Stream read ended: %d", packet.len);
                         break;
                     }
+                    if (!bytes) ESP_LOGI("clock_radio", "First MP3 packet in %lld ms",
+                                         (esp_timer_get_time()-start)/1000);
+                    bytes += packet.len;
                     while (xQueueSend(r->queue, &packet, pdMS_TO_TICKS(20)) != pdTRUE)
                         if (xEventGroupGetBits(r->events) & STOP) break;
                 }
+                ESP_LOGI("clock_radio", "Received %u bytes, read timeouts=%u", bytes, waits);
             }
             esp_http_client_close(http);
         } else if (err != ESP_OK) ESP_LOGW("clock_radio", "HTTPS: %s", esp_err_to_name(err));
@@ -84,6 +97,8 @@ esp_err_t clock_radio_open(clock_radio_t **radio)
     unsigned station = settings.station;
     mbedtls_platform_zeroize(&settings, sizeof(settings));
     if (err != ESP_OK) return err;
+    err = esp_wifi_set_ps(WIFI_PS_NONE);
+    if (err != ESP_OK) return err;
     static bool registered;
     if (!registered) {
         if (esp_mp3_dec_register() != ESP_AUDIO_ERR_OK) return ESP_FAIL;
@@ -92,7 +107,7 @@ esp_err_t clock_radio_open(clock_radio_t **radio)
     clock_radio_t *r = calloc(1, sizeof(*r));
     if (!r) return ESP_ERR_NO_MEM;
     r->station = station;
-    r->deadline = esp_timer_get_time() + 20000000;
+    r->deadline = esp_timer_get_time() + 25000000;
     r->queue = xQueueCreate(BLOCKS, sizeof(packet_t));
     r->events = xEventGroupCreate();
     esp_audio_simple_dec_cfg_t cfg = {.dec_type = ESP_AUDIO_SIMPLE_DEC_TYPE_MP3};
@@ -117,9 +132,13 @@ esp_err_t clock_radio_poll(clock_radio_t *r, radio_frame_t *frame)
     if (!r->primed) {
         if (uxQueueMessagesWaiting(r->queue) < PREFILL) { vTaskDelay(1); return ESP_OK; }
         r->primed = true;
+        ESP_LOGI("clock_radio", "Buffered %u blocks", (unsigned)uxQueueMessagesWaiting(r->queue));
     }
     if (!r->raw.len) {
-        if (xQueueReceive(r->queue, &r->input, 1) != pdTRUE) return ESP_OK;
+        if (xQueueReceive(r->queue, &r->input, 1) != pdTRUE) {
+            r->primed = false;
+            return ESP_OK;
+        }
         r->raw = (esp_audio_simple_dec_raw_t){.buffer = r->input.bytes, .len = r->input.len};
     }
     esp_audio_simple_dec_out_t out = {.buffer = (uint8_t *)r->output, .len = sizeof(r->output)};
@@ -141,7 +160,8 @@ esp_err_t clock_radio_poll(clock_radio_t *r, radio_frame_t *frame)
         return ESP_ERR_NOT_SUPPORTED;
     *frame = (radio_frame_t){.pcm = r->output, .frames = out.decoded_size / (2 * info.channel),
                              .channels = info.channel, .rate = info.sample_rate};
-    r->deadline = esp_timer_get_time() + 5000000;
+    ++r->frames;
+    r->deadline = esp_timer_get_time() + 12000000;
     return ESP_OK;
 }
 
@@ -149,6 +169,7 @@ void clock_radio_close(clock_radio_t *r)
 {
     xEventGroupSetBits(r->events, STOP);
     xEventGroupWaitBits(r->events, DONE, pdFALSE, pdTRUE, portMAX_DELAY);
+    ESP_LOGI("clock_radio", "Decoded frames=%u", r->frames);
     esp_audio_simple_dec_close(r->decoder);
     vQueueDelete(r->queue);
     vEventGroupDelete(r->events);

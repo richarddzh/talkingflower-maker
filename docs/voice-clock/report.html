@@ -19,16 +19,18 @@
 <h2 id="modes">一个键，两种麦克风配置</h2>
 <p>单击在报时和闲聊间交替。按释放时间读「九点十八分」「中午十二点零五分」「下午四点十二分」「晚上六点三十五分」。自动整点不带时段，半点只闲聊。默认 07:00～23:00，共 17 个整点、16 个半点；可跨夜设置，睡觉整点后静音至起床。</p>
 <table><thead><tr><th>条件</th><th>长按说话</th></tr></thead><tbody>
-<tr><td>有麦克风，联网模式</td><td>按住录制本轮 PCM，松开后依次直连豆包 ASR、Agent、TTS，回答写成本轮新 WAV，关网后播放。不使用项目网关，不自动重复付费请求。</td></tr>
-<tr><td>无麦克风，或探测失败</td><td>按键只读 GPIO；不启动采集、不建录音、不调用语音服务，长按给本地说明。设置和普通播放不受影响。</td></tr>
-<tr><td>手动离线模式</td><td>不录制待上传的内容，也不连 Wi-Fi、蓝牙、校时或语音服务。长按给本地说明。</td></tr></tbody></table>
+<tr><td>有麦克风，联网模式</td><td>录音至少两秒且全程无声或正常识别为空则静音。ASR 文本优先匹配静音、音乐、广播；普通问题才交 Agent 和 TTS，关网后播回答。</td></tr>
+<tr><td>缺麦或手动离线</td><td>不录音、不调用语音服务。按住超过两秒松开进入静音，较短长按给本地说明。</td></tr>
+<tr><td>静音或播放中</td><td>不插播时钟或闲聊。按键只解除静音或停止歌曲、直播。未操作则静音到次日起床。详见<a href="interfaces.md#radio">预设电台与 Minibox 参考</a>。</td></tr></tbody></table>
 <p>INMP441 没有可读设备 ID。上电等启动时钟稳定后，固件改变输入弱上下拉并比较左右 I²S 声槽，检查左槽是否主动驱动；不要求用户说话、不按录音响度判断是否插了模块。参考<a href="../../firmware/voice-clock/main/clock_media.c">电气探测和音频驱动</a>、<a href="../../firmware/voice-clock/main/clock_schedule.c">时段与选句</a>、<a href="../../firmware/voice-clock/main/clock_dialog.c">对话分段交接</a>。</p>
 <h2 id="media">卡上有什么，哪些不能分享？</h2>
 <p>菜单、热点指引和四类对话失败提示全部预录。音色为 <code>seed-icl-2.0 / S_yOMisdm22</code>，单声道 16 kHz PCM16。卡异常提示来自固件映像。</p>
 <p>卡包包含完整台词、录制指南、机器索引 <code>VOICE/INDEX.JSN</code>、哈希 <code>VOICE/HASHES.SUM</code> 和 WAV。参见<a href="recording-script.md">台本与制卡</a>。私有 <code>CFG/CLOUD.INI</code> 由<a href="../../scripts/prepare-cloud-config.ps1">本机工具</a>从当前用户环境生成，只给自己的卡；不进入语音包、固件、网页或 Git。缺服务配置不妨碍本地功能。</p>
 <h2 id="evidence">实现证据与实板验收</h2>
-<p><strong>热点版已烧录，实板完成一轮短问答。</strong>产品源码 <code>f23c8f1</code>，ESP-IDF 5.3.1，<code>build-hotspot</code>，不启用蓝牙或串口模拟键。COM4 已完成原生 USB 自动复位下载和哈希校验。扩展卡包 450 条 WAV，含 164 条闲聊、14 条分组故障提示；454 个文件已回读，原有 7 个录音和两份私有配置未变。</p>
-<p>本机交付物 SHA-256：应用 <code>2b7cd204c92c48675abb923e8834fabfd0660e14ce9c1d0e414587d11ab9f7da</code>（1,348,320 字节）；扩展 ZIP <code>28b45e24149c02ac2cb4332810c2188e263dfc2b3f8026364edbd44b799a1cca</code>。不公开私人音色文件。</p>
+<p><strong>指令版已烧录、已更新实卡。</strong>产品源码 <code>099105e</code>，ESP-IDF 5.3.1，<code>build-hotspot</code>。COM4 原生 USB 写入应用分区并通过哈希校验。扩展包 456 条 WAV，新增 6 条系统提示；更新 10 个文件，450 个相同，460 个文件已回读。原有 7 个录音和两份私有配置未变，已建空 <code>music</code> 目录。</p>
+<p>本机交付物 SHA-256：应用 <code>b2212b25968f1f7fa1a9b441eddc3a550b2aa1cf7028b731bd6c1f3e37956d4d</code>（1,444,624 字节）；扩展 ZIP <code>168b42a73dd728e02253c946dea00cd4e28aac097ed8c20686385a30e543e318</code>。不公开私人音色文件。</p>
+<p>三组口令与设计逐词一致（9/8/12）。静音时限与按键消费见 main.c，录音计时和歌曲筛选见 clock_media.c，命令分流见 clock_dialog.c，广播见 clock_radio.c，选台见 setup.html 与 clock_net_store.c。设备上的跨日恢复、歌曲与直播听感、按键打断和选台持久化待实测。</p>
+<h3>前版问答实测（f23c8f1）</h3>
 <p>电脑端用系统合成短句完成 ASR、Agent 和 TTS，得到 67,276 个采样。修正正序号末帧后，实板两次记录 <code>Final transcript accepted</code>，随后均为 <code>Agent: ESP_ERR_INVALID_SIZE</code>。电脑天气响应实测 18,185 字节，超过原 16 KiB 限制。新版改用 TF 分块处理搜索资料。</p>
 <p>预连版 <code>37fcdfa</code> 在 13:52:26 报录音丢帧，未上传，不是该轮 Agent 返回失败。按<a href="README.md">单核流水线设计</a>恢复松手后联网，保留 12 块录音 DMA、200 ms 音频分包和 24 KiB TF 预读。14:01:36–51，输入 2,968 ms，松手至联网完成 1,882 ms，ASR 2,915 ms，Agent 2,497 ms（HTTP 200，TF 收齐 19,006 字节，精简后 391 字节解析成功），TTS 3,663 ms，松手至首块 PCM 交付 I²S 共 11,573 ms。</p>
 <p>该轮输出 5,959 ms，预读队列空等 0 次，最长取块 19 µs，结束时空闲堆 208,460 字节，启动以来最低 100,088 字节。单次串口记录不证明听感、回答内容、长录音和长回答上限，也不能据此计算提速比例。</p>

@@ -4,6 +4,8 @@
 
 **编译（不烧录）：** 在仓库根目录的 ESP-IDF PowerShell 中执行：
 
+指令版使用 336 条基础包或 456 条扩展包。首次构建由 IDF 组件管理器按 `dependencies.lock` 获取 `espressif/esp_audio_codec` 2.6.2，仅注册 MP3 解码器。电台来源、C3 缓冲预算与旧网络配置兼容方式见[电台接口](../../docs/voice-clock/interfaces.md#radio)。
+
 ```powershell
 $pack = (Resolve-Path scripts\local\S_yOMisdm22\expanded).Path
 Set-Location firmware\voice-clock

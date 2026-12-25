@@ -203,6 +203,29 @@ static void mute_until_tomorrow(void)
     prompt(clips[esp_random()%4]);
 }
 
+static void play_music(const char *query, bool continuous)
+{
+    esp_err_t err;
+    do {
+        err=clock_play_music(saved.last_song,query);
+    } while (continuous && err==ESP_OK);
+    if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) {
+        log_error("music",err);
+        prompt("NOMUSIC");
+    }
+    saved.pending=next_slot(time(NULL));
+}
+
+static bool next_click(void)
+{
+    int64_t until=esp_timer_get_time()+300000;
+    while (gpio_get_level(PIN_KEY)) {
+        if (esp_timer_get_time()>=until) return false;
+        vTaskDelay(1);
+    }
+    return true;
+}
+
 static bool handle_key(void)
 {
     bool long_press=false,two_seconds=false;
@@ -210,10 +233,24 @@ static bool handle_key(void)
     int64_t released_us=0;
     char input[64]="",reply[64]="";
     bool can_talk=saved.mic_present && !saved.offline;
-    esp_err_t err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at,
-                                             &released_us,&two_seconds)
-                           : clock_key_gesture(true,&long_press,&released_at,false,&two_seconds);
+    unsigned clicks=0;
+    esp_err_t err;
+    // Capture each press immediately; defer card mounting and speech until the gesture is known.
+    do {
+        err=can_talk ? clock_record_key(input,sizeof(input),&long_press,&released_at,
+                                        &released_us,&two_seconds)
+                     : clock_key_gesture(true,&long_press,&released_at,false,&two_seconds);
+        if (err!=ESP_OK || long_press) break;
+        ++clicks;
+    } while (clicks<3 && next_click());
     if (!ensure_card()) return false;
+    if (clicks==3) {
+        ESP_LOGI(TAG,"Triple click: continuous shuffle");
+        play_music(NULL,true);
+        return false;
+    }
+    // Earlier clicks in a quick sequence were interrupted by the following press.
+    if (long_press ? clicks==1 : clicks==2) saved.chat_next=!saved.chat_next;
     if (err!=ESP_OK) {
         log_error("record key",err);
         if (err==ESP_ERR_NOT_FOUND && long_press && two_seconds) mute_until_tomorrow();
@@ -285,10 +322,8 @@ static bool handle_key(void)
         return false;
     }
     if (command==CLOCK_MUSIC && err==ESP_OK) {
-        err=clock_play_music(saved.last_song,query);
+        play_music(query,false);
         free(query);
-        if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) { log_error("music",err); prompt("NOMUSIC"); }
-        saved.pending=next_slot(time(NULL));
         return false;
     }
     bool interrupted=false;

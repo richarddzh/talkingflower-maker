@@ -538,6 +538,7 @@ static esp_err_t decode_mp3(source_t *src, bool playback, esp_audio_simple_dec_h
     if (!src->rate) return ESP_ERR_INVALID_RESPONSE;
     memset(slots, 0, sizeof(slots));
     for (unsigned i = 0; i <= DMA_BLOCKS; ++i) {
+        if (key_interrupt(down)) return ESP_ERR_NOT_FINISHED;
         esp_err_t err = transfer(bus, false, slots, sizeof(slots));
         if (err != ESP_OK) return err;
     }
@@ -606,6 +607,7 @@ esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
     if (!index && !dir) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
     char choice[sizeof(MOUNT "/music/") - 1 + CLOCK_SONG_NAME];
     unsigned count = 0, best = UINT_MAX;
+    uint32_t best_rank = UINT32_MAX;
     bool repeat = false;
     int64_t down = -1;
     for (;;) {
@@ -628,6 +630,14 @@ esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
         }
         const char *ext = strrchr(name, '.');
         if (!ext || (strcasecmp(ext, ".wav") && strcasecmp(ext, ".mp3"))) continue;
+        // Shuffle by random rank. Only probe tracks that could beat the current
+        // playable winner, instead of opening every MP3 decoder between songs.
+        bool previous = !strcasecmp(name, last_song);
+        uint32_t rank = 0;
+        if (!index) {
+            rank = esp_random();
+            if (count && (previous || rank >= best_rank)) continue;
+        }
         char path[sizeof(choice)];
         int len = snprintf(path, sizeof(path), MOUNT "/music/%s", name);
         if (len < 0 || (size_t)len >= sizeof(path)) continue;
@@ -639,8 +649,12 @@ esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
             count = 0;
             repeat = false;
         }
-        if (!strcasecmp(name, last_song)) { repeat = true; continue; }
-        if (esp_random() % ++count == 0) memcpy(choice, path, len+1);
+        if (previous) { repeat = true; continue; }
+        ++count;
+        if (!index || esp_random() % count == 0) {
+            best_rank = rank;
+            memcpy(choice, path, len+1);
+        }
     }
     music_index_close(index);
     if (dir && closedir(dir) && err == ESP_OK) err = ESP_FAIL;
@@ -649,7 +663,7 @@ esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
         if (!repeat) return ESP_ERR_NOT_FOUND;
         snprintf(choice, sizeof(choice), MOUNT "/music/%s", last_song);
     }
-    ESP_LOGI("clock_media", "Music distance=%u candidates=%u, previous present=%d", best, count, repeat);
+    ESP_LOGI("clock_media", "Music distance=%u, replay=%d", best, !count);
     err = from_file(choice, true, NULL, 0, &down);
     if (err == ESP_OK || err == ESP_ERR_NOT_FINISHED)
         strlcpy(last_song, choice + sizeof(MOUNT "/music/") - 1, CLOCK_SONG_NAME);

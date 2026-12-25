@@ -39,7 +39,7 @@ footer,code{overflow-wrap:anywhere}
 <div class="grid">{{sections}}</div>
 <h3>三个装配断面</h3>
 <p><b>喇叭与 TF（G—G）。</b> {{speaker_fit}} 焊点按最高 2 mm 计入，不只比较两块 PCB 的板面。首件应在载板上测最高焊点和模块两端肩隙，再试合盖。</p>
-<p><b>喇叭到功放（F—F 左）。</b> {{amp_fit}} 双线从喇叭前右侧沿连续的内部通道到功放插头尾部，不必绕到普通平盖下面；硬框胶肩保持密封。实物线从哪一端出、插头锁扣与线材弯曲仍须确认。</p>
+<p><b>喇叭到功放（F—F）。</b> {{amp_fit}} 旧盖试装时线根顶住槽壁。新版在右短边正中留出宽 8、长 10 mm 的直插空间，底面敞开，线根不必折回。右上图示例直出 5 mm 后再向前绕到功放。尺寸是设计量规，实际线根长度、弯曲和封胶前贴合仍须试装。</p>
 <p><b>按键与 J10（B—B、F—F 右）。</b> 键沿低台 Z27.00。4.30 mm 全行程计入装配偏差后，最大帽裙最小侧隙 {{key_gap}} mm，触底仍露出 {{key_above}} mm。{{terminal_fit}} 实际进指、回弹与进线需试装。</p>
 <h3 id="heights">每块模块的板面、焊点和最高零件</h3>
 <p>全部从<b>载板顶面</b>起算，单位 mm。排母＋未坐实的肩隙＋公针塑肩＋模块板厚是<b>基板顶面</b>。在此面以上，取各处<b>焊点、贴片 IC、LED、连接器的最高者</b>，不是把并排元件的高度相加。例：8.5＋2.0＋1.6＝12.1；普通 1–2 mm 焊点给出 13.1–14.1 的名义高度。遇到插头、按钮、线尾则按其占位另验。下表区分装配预算与最终 STL 的盖内几何；精确到百分位的是计算结果，不是实物测量精度。</p>
@@ -56,7 +56,7 @@ footer,code{overflow-wrap:anywhere}
 <section id="build"><h2>试装与首件</h2>
 <ol><li>按 100% 打印孔位图；壳坐标 +Y 向后，H1 位于 (−25, +7.25)。先锁 H1、H2、H4，再插模块。左下 H3 位于天线净空，可只承托；需要锁紧时用尼龙螺丝和尼龙六角螺母，不装金属。TF 卡口朝后，只插 3.3 V 内排，右端方脚为地；麦克风孔朝盖板。</li>
 <li>核对实板：正反面各保留原猫标并印 <code>PangMiaoMiao TalkingFlower</code>。正面按键为 <code>SW1 KEY io0</code>；J3 的信号脚依次为 <code>LRC io5</code>、<code>BCLK io4</code>、<code>DIN io6</code>、<code>GAIN io2</code>、<code>SD io1</code>，J4 从地、3.3 V 往后为 <code>CS io8</code>、<code>CLK io3</code>、<code>MOSI io21</code>、<code>MISO io20</code>。</li>
-<li>喇叭装在盖板下，开孔面朝上，出线端朝前右侧避让槽；硬框胶肩保持连续，差分输出两线都不接地。用自备键帽确认按到底仍可正常回弹。</li>
+<li>喇叭开孔面朝上，出线短边对准右侧宽槽，让线根和硬框一起从下方直装。确认硬框贴平再闭环封胶，差分输出两线都不接地。用自备键帽确认按到底仍可正常回弹。</li>
 <li>用冷压端头把外部模块稳压 5 V 接入 J10。先限流试通电，测 5 V、3.3 V，再逐项试读卡、按键、录音、低音量播放。</li>
 <li>量实物线头、检查弯线并单独试原生 USB 烧录。实际试配合格后才从底部锁盖。详见<a href="../firmware/bringup/README.md">固件首测</a>与<a href="../kicad/checks/electrical-audit.md">电路首件检查</a>。</li></ol>
 <div class="twocol">{{fixings}}{{key_view}}{{tf}}</div></section>

@@ -154,7 +154,7 @@ def assembly_view(fit,board):
     for i,color in enumerate(("e64632","252735")):
         add(color,cable(rear["wire_path"],1.3,1.3,1.6*i-.8))
         add(color,cable(rear["j10_leads"][i],1.4,1.4))
-        add(color,cable(speaker["wire"],1.1,1.1,1.1*i-.55))
+        add(color,cable([(x,y,z+1.1*i-.55) for x,y,z in speaker["wire"]],1.1,1.1))
 
     html=Path(__file__).with_name("assembly-view.html").read_text(encoding="utf-8")
     scene=dict(parts=parts,holes=[anchors[f"H{i}"] for i in range(1,5)],

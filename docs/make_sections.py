@@ -373,13 +373,13 @@ def lead_section(meshes):
     amp = clearances["功放插座及线尾"]
     report=json.loads((MODELS/"renders/assembly-clearance.json").read_bytes())
     fit,bridge=report["speaker_tf"],report["speaker_bridge"]
-    crest=max(fit["wire"],key=lambda p:p[2])
+    root_x,root_y,root_z=fit["wire"][0]
     terminal = clearances["矮型电源端子"]
     tx,ty = terminal["center"]
     s = Sheet("06", "F—F　喇叭引线与电源端子避让", "尺寸以桌面 Z = 0 为基准",
               "蓝绿轮廓取自打印网格；端子、喇叭、电线为装配包络或示意，非实物测量。")
     outlines = board_outline()
-    s.panel(30,132,810,700,"01 / 同一凸罩：白座 → 高位线桥 → 喇叭","沿白座中心 X 取 Y–Z 纵剖；引线侧投影，右侧为 +Y。")
+    s.panel(30,132,810,700,"01 / 同一凸罩：白座 → 高位线桥 → 喇叭","沿白座中心 X 取 Y–Z 纵剖；仅示插头端引线，完整路径见右图。")
     v = View(s,12.5,330,700+(PCB-.9)*12.5)
     s.begin_clip((46,218,776,505))
     v.grid(-20,PCB-3,33,PCB+35,5)
@@ -391,30 +391,31 @@ def lead_section(meshes):
     v.box(port_y-5.5,PCB+19.2,port_y+5.5,amp["top"],FIT)
     v.box(port_y-3.2,PCB+19.2,port_y+3.2,PCB+26.7,SPEC,"#fff4e3")
     v.box(11.9,SEAT-7.7,32.1,SEAT-.5,SPEC)
-    wire=[(y,z) for _,y,z in fit["wire"]]
+    wire=[(y,z) for xw,y,z in fit["wire"] if abs(xw-x)<1.5 and y<root_y-10.1]
     for a,b in zip(wire,wire[1:]):
         s.line(v.pt(*a),v.pt(*b),SPEC,v.scale*fit["wire_diameter"])
     s.line(v.pt(-16,COMMON_TOP),v.pt(11.9,COMMON_TOP),DIM,1,"5 3")
     s.end_clip()
     s.call(v.pt(11.9,SEAT),(638,290),797,"闭环胶肩；线在下方",LID)
-    s.call(v.pt(*crest[1:]),(618,401),797,f"双线侧投影；R{num(bridge['bend_radius'])}",SPEC)
+    s.call(v.pt(*wire[0]),(535,401),797,"引线从右侧绕回插头",SPEC)
     s.call(v.pt(-9,COMMON_TOP),(143,453),58,"共同外面",DIM)
     s.text(60,744,f"PCB 顶 Z{PCB:.2f}；排母＋功放板验收上限 Z{PCB+13:.2f}。",16)
     s.text(60,771,f"白座／已插头验收顶 Z{PCB+19.2:.2f}／{PCB+26.7:.2f}；含线尾整体净空 {amp['clearance']:.2f}。",16)
-    s.text(60,798,f"合盖弧长仅 {bridge['installed_lead_arc_length']:.2f}，不是剪线长度；另留可释放余线，先试开盖再封胶。",16)
-    s.panel(858,132,552,377,"02 / 穿过线桥的两根导线",f"Y = {crest[1]:+.3f}，X–Z 横剖；圆为 Ø1.1 绝缘外皮。")
-    v = View(s,23,1137-crest[0]*23,403+COMMON_TOP*23)
+    s.text(60,798,f"合盖路径长 {bridge['installed_lead_arc_length']:.2f}，不是剪线长度；留出余线，先试开盖再封胶。",16)
+    s.panel(858,132,552,377,"02 / 右短边出线 · 先直出再转向",f"俯视剖切 Z{root_z:.2f}；虚线框是线根直插量规，非实测线径。")
+    v = View(s,6.5,1086,442)
     s.begin_clip((879,205,508,233))
-    v.mesh(meshes["lid"].section(1,crest[1]),"lid")
-    xlo,xhi=bridge["clear_span_x"]
-    v.box(xlo,COMMON_TOP,xhi,bridge["roof"],FIT)
-    radius=fit["wire_diameter"]/2
-    for dx,c in ((-radius,SPEC),(radius,DIM)):
-        s.poly([v.pt(crest[0]+dx+radius*cos(i*tau/32),crest[2]+radius*sin(i*tau/32))
-                for i in range(32)],c)
+    v.mesh(meshes["lid"].section(2,root_z),"lid")
+    v.box(-root_x,root_y-10.1,root_x,root_y+10.1,SPEC,"#fff4e3")
+    v.box(root_x,root_y-4,root_x+10,root_y+4,FIT)
+    s.text(*v.pt(0,root_y),"喇叭 · 开孔向上",17,SPEC,"middle")
+    for a,b in zip(fit["wire"],fit["wire"][1:]):
+        s.line(v.pt(*a[:2]),v.pt(*b[:2]),SPEC,v.scale*fit["wire_diameter"])
+    s.call(v.pt(root_x,root_y),(1240,227),1364,"线根不折",FIT)
+    s.call(v.pt(*fit["wire"][-1][:2]),(1130,413),906,"功放插头",SPEC)
     s.end_clip()
-    s.text(877,461,f"全段保证通规 {bridge['min_usable_width']:.2f} 宽 × {bridge['min_usable_height']:.2f} 高（自 Z{COMMON_TOP:.2f}）。",16,FIT)
-    s.text(877,487,f"双线最小侧隙约 {bridge['pair_side_clearance']:.2f}，上隙约 {bridge['pair_overhead_clearance']:.2f}；下方可敷线。",15)
+    s.text(877,461,f"从下方直装：宽 {bridge['root_gauge_width']} × 长 {bridge['root_gauge_length']} mm，槽口直通承肩。",16,FIT)
+    s.text(877,487,f"示例走线直出 {bridge['root_straight']:.1f} mm 后转弯，最小 R{bridge['bend_radius']:.1f}，上隙 {bridge['pair_overhead_clearance']:.2f} mm。",15)
     s.panel(858,522,552,310,"03 / 键槽与 J10",f"Y = {ty:+.2f}，X–Z 横剖；电线从端子前方进入。")
     v = View(s,7,1177,744+PCB*7)
     s.begin_clip((875,588,517,170))
@@ -508,8 +509,11 @@ def acoustic(meshes):
         cover = meshes["lid"].section(0,x)
         close(max(intersections(cover,0,y)),COMMON_TOP)
     pocket = intersections(lid, 1, SEAT-1)
-    for stop in (sx-15.8,sx+15.8):
+    for stop in (sx-15.8,sx+26):
         close(min(pocket, key=lambda u: abs(u-stop)), stop)
+    for y in (sy-7,sy+7):
+        stops = intersections(meshes["lid"].section(1,y),1,SEAT-1)
+        close(min(stops, key=lambda u: abs(u-sx-15.8)),sx+15.8)
     if any(SEAT <= p <= MOUNT+1 for p in intersections(centre["lid"],0,vy)):
         raise ValueError("Unexpected obstruction in the short plenum")
     horn = meshes["horn"]
@@ -575,6 +579,7 @@ def acoustic(meshes):
     if abs(sy-tf_y)<=tf_dy:
         v.box(tf_x-tf_dx,PCB,tf_x+tf_dx,PCB+tf_stack,FIT,"#f7f0fa")
     v.box(sx-15.1,back,sx+15.1,SEAT-.5,SPEC,"#fff4e3")
+    v.box(sx+15.1,back,sx+25.1,SEAT,FIT)
     for x in (sx-15.1,sx+13.5):
         v.box(x,SEAT-.5,x+1.6,SEAT,SPEC,SPEC,"")
     s.end_clip()
@@ -582,7 +587,7 @@ def acoustic(meshes):
     if abs(sy-tf_y)<=tf_dy:
         s.text(*v.pt(tf_x,PCB+5.4),"TF",17,FIT,"middle",700)
     s.hdim(v.pt(sx-15.1,SEAT-.5),v.pt(sx+15.1,SEAT-.5),v.pt(0,MOUNT+6)[1],"30.2")
-    s.vdim(v.pt(sx+15.1,back),v.pt(sx+15.1,SEAT-.5),1010,"7.2",side=1)
+    s.vdim(v.pt(sx-15.1,back),v.pt(sx-15.1,SEAT-.5),802,"7.2")
     if abs(sy-tf_y)<=tf_dy:
         gap_x = v.pt(tf_x-tf_dx+.8,back)[0]
         s.arrow((gap_x,v.pt(0,back)[1]),(gap_x,v.pt(0,PCB+tf_stack)[1]),both=True,size=3)
@@ -594,6 +599,7 @@ def acoustic(meshes):
     s.text(1100,372,f"安装基准   Z {MOUNT:.2f}",17,halo=True)
     s.text(1100,401,"硬框闭环密封；胶层 ≤0.50。",16,halo=True)
     s.text(1100,430,f"声腔轴向深 {MOUNT-SEAT:.2f}；不横向导声。",16,halo=True)
+    s.text(1100,459,"右侧虚线：线根直插空间。",16,FIT,halo=True)
     s.panel(590,503,820,331,"03  /  联通凸罩：功放端",f"X = {amp_x:+.2f}，穿过插座而非 J3 针列；双线高位连通见 F—F。")
     v = View(s,5.15,860-amp_y*5.15,792+PCB*5.15)
     s.begin_clip((607,573,432,237))

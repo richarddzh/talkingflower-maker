@@ -210,7 +210,7 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                                  ("service","C–C","锁盖沉孔与 Type-C 底部隐线","剖开底壳看整只插头的通路、线上方的连续表皮和下方桌面。"),
                                  ("skirt","D–D","盖裙与截短后缘","盖裙的侧面横剖不等于完整圆筒；后缘单独让位给槽斗。"),
                                  ("stacks","E–E","模块高度与合盖净空","按实际盖板网格剖切，并检查整个模块包络而非只量中心。"),
-                                 ("lead","F–F","功放引线与按键旁端子","纵剖绘出功放白座到喇叭前右侧的走线，另附电源端子与按键凹盘横剖。"),
+                                 ("lead","F–F","喇叭短边线根与功放插头","右上俯剖显示喇叭短边中央的敞口槽和双线回弯；另附功放端纵剖与电源端子横剖。"),
                                  ("speaker-tf","G–G","TF 最高焊点与新版喇叭座","对比标准 8.5 mm 排母、旧矮座不完全插入的最大包络，以及喇叭背部与局部盖面。"),
                                  ("battery","H–H","共享后槽：就位、提出、收线和双孔","左侧按相同比例画出整盒的两个位置；右侧实切隐藏走线和减重腔。槽内没有电池与插头之间的隔挡。")]),
                   "pocket_fit":f"电池盒标称 {sizes(pocket['pack_nominal'])} mm（宽 × 厚 × 高）；以 {sizes(pocket['pack_gauge'])} mm 较大量规核算。整个共享槽的直壁净宽 × 深为 {sizes((hi[0]-lo[0],hi[1]-lo[1]))} mm，不把圆角当作直角可用空间。槽底 Z{num(lo[2])}，槽缘 Z{num(hi[2])}，量规顶比槽缘低 {num(hi[2]-lo[2]-gz)} mm。",
@@ -236,5 +236,15 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "files":"".join(link(*p) for p in files),
                   "bom":bom_html,"bom_summary":bom_summary}.items():
     template=template.replace("{{"+tag+"}}",value)
-template=template.replace("{{assembly_view}}",assembly_view(fit,board_interface))
+if (here/"assembly-view.html").is_file():
+    view=assembly_view(fit,board_interface)
+else:
+    print("Missing assembly-view.html; using the exported lid and lead section for the assembly view.")
+    view=('<section id="assembly3d"><h2>上盖内侧与喇叭装入方向</h2><div class="twocol">'+
+          photo(("models/renders/lid-inner.png","上盖内侧","线根和喇叭一起直装",
+                 "短边出线对准宽槽，不要把线折到框底。原圆肩版只需重印上盖。"))+
+          photo(("models/renders/lead-section.svg","F–F","右上图为线根俯剖",
+                 "从下方装入，确认四周硬框贴平、双线不受力后再封胶。"))+'</div></section>')
+    template=template.replace('href="#assembly3d">3D 透视','href="#assembly3d">上盖装配')
+template=template.replace("{{assembly_view}}",view)
 (here/"design-report.html").write_text(template,encoding="utf-8")

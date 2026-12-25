@@ -343,11 +343,16 @@ module pod_plan(inset){
     // Single L extrusion. One long right flank, one tangent inside return.
     r=2.2; ri=2.7; left=-17.9; right=21.3; rear=35.95;
     front=-7.4; shoulder=9.1; neck=8.2;
+    // Common external tangent from the plug corner to the lead return.
+    rr=rear-speaker_at.y;
+    rear_x=30.4-rr;
+    delta=[rear_x-right+r,speaker_at.y-front-r];
+    tangent=atan2(delta.y,delta.x)-acos((r-rr)/norm(delta));
     offset(delta=-inset) polygon(concat(
         arc_xy(left+r,shoulder+r,r,r,180,270),
         arc_xy(neck-ri,shoulder-ri,ri,ri,90,0),
-        arc_xy(neck+r,front+r,r,r,180,270),arc_xy(right-r,front+r,r,r,270,360),
-        arc_xy(right-r,rear-r,r,r,0,90),arc_xy(left+r,rear-r,r,r,90,180)));
+        arc_xy(neck+r,front+r,r,r,180,270),arc_xy(right-r,front+r,r,r,270,360+tangent),
+        arc_xy(rear_x,speaker_at.y,rr,rr,tangent,90),arc_xy(left+r,rear-r,r,r,90,180)));
 }
 module speaker_pod(){
     radius=1.9;
@@ -368,10 +373,10 @@ module face(){
         at(amp_port+[.05,0],panel_base-eps) rounded(9,12.2,.4,amp_port_roof-panel_base+eps);
         at(speaker_at,panel_base-eps)
             rounded(speaker.x+2*speaker_gap,speaker.y+2*speaker_gap,1,seat-panel_base+eps);
-        // Open underneath for laying in the pair. Stop below the entire glue
-        // shoulder: this joins only the electronics side, never the sound plenum.
-        hull() for(p=[[14.6,4.2],[14,12.0]])
-            at(p,panel_base-eps) cylinder(d=5.8,h=seat-1.6-panel_base+eps);
+        // Full-height entry at the short edge. The return stays below the seal.
+        at([20,22],panel_base-eps) rounded(12,8.4,.8,seat-panel_base+eps);
+        hull() for(p=[[14.6,4.2,2.9],[14,12,2.9],[20.1,16.5,7],[22,22,4.2],[15,22,4.2]])
+            at([p.x,p.y],panel_base-eps) cylinder(r=p.z,h=seat-1.6-panel_base+eps);
         speaker_plenum();
         socket_d=horn_od*horn_scale+.6;
         at(voice,horn_mount) cylinder(d=socket_d,h=horn_spigot*horn_scale+.1);
@@ -467,7 +472,7 @@ module speaker_example(){
 module speaker_wires(){
     for(i=[-.55,.55]) color(i<0?[.72,.20,.14]:dark)
         for(j=[1:len(speaker_lead)-1]) hull()
-            for(p=[speaker_lead[j-1],speaker_lead[j]]) translate(p+[i,0,0]) sphere(d=speaker_lead_d,$fn=16);
+            for(p=[speaker_lead[j-1],speaker_lead[j]]) translate(p+[0,0,i]) sphere(d=speaker_lead_d,$fn=16);
 }
 module speaker_seal(){
     color([.45,.42,.4]) at(speaker_at,-.5) difference(){

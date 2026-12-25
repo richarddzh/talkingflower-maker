@@ -8,6 +8,7 @@
 | [微雪原理图](https://files.waveshare.com/wiki/ESP32-C3-Zero/ESP32-C3-Zero-Sch.pdf) | `c3-schematic.pdf` | 5 V 输入、3.3 V 输出；IO18/19 接原生 USB，IO10 接板载灯，IO9 接 BOOT |
 | [MAX98357A 套件](https://item.taobao.com/item.htm?id=1086259017988) | `amp-board.jpg`、`max98357ab.pdf` | 已焊接，套装图标 4 Ω、3 W、2030 喇叭；[ADI 原厂数据手册](https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf) 核实工作电压 2.5–5.5 V，不是整套模块尺寸图 |
 | 同款喇叭机械图（买家提供） | `speaker-2030-drawing.png` | 惠阳辉红音圈厂 H2030Y07／2030 音箱、4 Ω 3 W，单位 mm：30±0.2、20±0.2、7±0.2。发声面按用户要求朝上；胶位按上公差而非观感或芯片手册预算 |
+| 线根位置标注图（用户提供） | `speaker-2030-lead.png` | XHXDZ-2030-4R3W 2P2.0，红圈标明 20 mm 短边中央沿长轴出线。用户反馈旧盖不能入座；图示 UL1571 30# 绞线，线根不可弯段未标尺寸。 |
 | [第三版 TF：淘宝 837012149788](https://item.taobao.com/item.htm?id=837012149788) | [现行安装图](tf-v3-guide.svg)；`tf-v3-seller-…` 商品原图、背面排针标注和接线规格 | 无电源 LED。朝下安装金属卡座、卡口朝后；仅内排接 3.3 V SPI，外排 5 V 悬空。 |
 | [MCUNODE 电池盒](https://detail.tmall.com/item.htm?id=1043310611092) | `battery.jpg` | 确认为「4节7号 带开关带盖」，卖家标注串联 6 V，62.5 × 47 × 16.5 mm、26 AWG 线、尺寸误差约 0.5–1 mm |
 | [INMP441 · 国产已焊排针 MK025336](https://detail.tmall.com/item.htm?id=585410760471) | [订单所选规格原图](https://gw.alicdn.com/bao/uploaded/i1/2207691322/O1CN01tbVKpq1LdWeIFAFGn_!!2207691322.jpg)、`mic-domestic-presoldered.jpg`、`mic-rows-user.png`、`mic-pin-assembly-user.png` | 本 SKU 卖家图标 14 mm 宽、9 mm 高、板厚 1 mm。声孔面朝上、SCK 与 SD 朝板北方：右列 SCK / WS / L/R、左列 SD / VDD / GND，与 Minibox `f2a5e5e` 实际 J3 的物理针序经平面旋转 180° 完全对应。卖家未给两排中心距公差；头部高度与插在载板后的总叠高是两个不同尺寸 |

@@ -1,4 +1,4 @@
-idf_component_register(SRCS "main.c" "clock_schedule.c" "clock_media.c" "clock_network.c" "clock_dialog.c"
+idf_component_register(SRCS "main.c" "clock_schedule.c" "clock_media.c" "clock_music.c" "clock_network.c" "clock_dialog.c"
                        "clock_cloud_keys.c" "clock_cloud.c" "clock_asr.c" "clock_agent.c" "clock_tts.c"
                        "../../bringup/main/led.c"
     INCLUDE_DIRS "." PRIV_INCLUDE_DIRS "../../bringup/main" "${CMAKE_CURRENT_BINARY_DIR}"

@@ -23,7 +23,7 @@
 #include "freertos/task.h"
 
 static const char *TAG="voice_clock";
-enum { RTC_VERSION=0x464c4306, PREWAKE_US=800000 };
+enum { RTC_VERSION=0x464c4307, PREWAKE_US=800000 };
 typedef struct {
     uint32_t version;
     bool time_valid, waiting_release, offline, mic_present, mic_checked, attempted_sync;
@@ -254,7 +254,8 @@ static bool handle_key(void)
     }
     unsigned stage;
     clock_command_t command;
-    err=clock_dialog(input,reply,sizeof(reply),&stage,&command);
+    char *query = NULL;
+    err=clock_dialog(input,reply,sizeof(reply),&stage,&command,&query);
     drop_temp(input);
     if (command==CLOCK_RESYNC && err==ESP_OK) {
         err=clock_net_sync_time();
@@ -284,7 +285,8 @@ static bool handle_key(void)
         return false;
     }
     if (command==CLOCK_MUSIC && err==ESP_OK) {
-        err=clock_play_music(saved.last_song);
+        err=clock_play_music(saved.last_song,query);
+        free(query);
         if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) { log_error("music",err); prompt("NOMUSIC"); }
         saved.pending=next_slot(time(NULL));
         return false;

@@ -19,7 +19,7 @@
 <h2 id="modes">一个键，两种麦克风配置</h2>
 <p>单击在报时和闲聊间交替。按释放时间读「九点十八分」「中午十二点零五分」「下午四点十二分」「晚上六点三十五分」。自动整点不带时段，半点只闲聊。默认 07:00～23:00，共 17 个整点、16 个半点；可跨夜设置，睡觉整点后静音至起床。</p>
 <table><thead><tr><th>条件</th><th>长按说话</th></tr></thead><tbody>
-<tr><td>有麦克风，联网模式</td><td>录音至少两秒且全程无声或正常识别为空则静音。ASR 文本优先匹配静音、听音乐和校对时间；普通问题才交 Agent 和 TTS。校时成功后从 TF 播「时间对好了」，再报到分。音乐从卡上随机选择 WAV 或 MP3，多首可播时避开上一首。</td></tr>
+<tr><td>有麦克风，联网模式</td><td>录音至少两秒且全程无声或正常识别为空则静音。ASR 文本优先匹配静音、听音乐和校对时间；普通问题才交 Agent 和 TTS。校时成功后从 TF 播「时间对好了」，再报到分。音乐口令后可接歌手或歌名，按 <code>music/index.json</code> 描述的最小子串编辑距离选曲；无关键词则从全部可播 WAV 或 MP3 随机选。有多个并列候选时避开上一首。</td></tr>
 <tr><td>缺麦或手动离线</td><td>不录音、不调用语音服务。按住超过两秒松开进入静音，较短长按给本地说明。</td></tr>
 <tr><td>静音或播放中</td><td>不插播时钟或闲聊。按键只解除静音或停止歌曲。未操作则静音到次日起床。</td></tr></tbody></table>
 <p>INMP441 没有可读设备 ID。上电等启动时钟稳定后，固件改变输入弱上下拉并比较左右 I²S 声槽，检查左槽是否主动驱动；不要求用户说话、不按录音响度判断是否插了模块。参考<a href="../../firmware/voice-clock/main/clock_media.c">电气探测和音频驱动</a>、<a href="../../firmware/voice-clock/main/clock_schedule.c">时段与选句</a>、<a href="../../firmware/voice-clock/main/clock_dialog.c">对话分段交接</a>。</p>
@@ -27,7 +27,8 @@
 <p>菜单、热点指引和四类对话失败提示全部预录。音色为 <code>seed-icl-2.0 / S_yOMisdm22</code>，单声道 16 kHz PCM16。卡异常提示来自固件映像。</p>
 <p>卡包包含完整台词、录制指南、机器索引 <code>VOICE/INDEX.JSN</code>、哈希 <code>VOICE/HASHES.SUM</code> 和 WAV。参见<a href="recording-script.md">台本与制卡</a>。私有 <code>CFG/CLOUD.INI</code> 由<a href="../../scripts/prepare-cloud-config.ps1">本机工具</a>从当前用户环境生成，只给自己的卡；不进入语音包、固件、网页或 Git。缺服务配置不妨碍本地功能。</p>
 <h2 id="evidence">实现证据与实板验收</h2>
-<p><strong>校时与本地 MP3 版已烧录，实卡已更新。</strong>FAT32 原卡写入扩展包：更新 6 个文件，454 个相同，全部 460 个文件回读一致。保留原配置和 11 首 WAV 音乐。</p>
+<p><strong>点歌版已构建，未烧录。</strong>应用 1,431,984 字节，SHA-256 <code>44e445936f425d34f6cbbd0b9e3f8313b4fea36fa0ab6f1550f6cf36225f9dcb</code>。主机运行固件口令与匹配函数，对照 233 条参考索引：“帕尔曼”有 28 条并列，“没那么简单”唯一命中 233.mp3。实卡索引读取、语音点歌和播放仍待上机。</p>
+<p><strong>上一版：校时与本地 MP3 版已烧录，实卡已更新。</strong>FAT32 原卡写入扩展包：更新 6 个文件，454 个相同，全部 460 个文件回读一致。保留原配置和 11 首 WAV 音乐。</p>
 <p>源码 <code>c4e0fd6</code>，ESP-IDF 5.3.1，<code>build-hotspot</code>。COM4 仅写应用分区，校验通过，复位检测到麦克风并进入 USB 按键与时钟监听。应用 1,424,880 字节，SHA-256 <code>b32278e7b9559f03606d5faba7f7b75fafc10ce1cf51a22a86c69b2d790820ce</code>。</p>
 <p><code>clock_dialog.c</code> 中静音 9 句、听音乐 8 句、校对时间 19 句与设计逐词一致。命中后在 Agent 调用前返回；<code>main.c</code> 复用 STA 校时，<code>clock_media.c</code> 按块解码本地 MP3。基础包 336 条、扩展包 456 条，扩展 ZIP SHA-256 <code>353018e3422a9d4c0c99992b1cbbb374d019108c0ec46d9f1054147a9c3fab92</code>。对照扩展包，仅 <code>CARDERR.WAV</code> 嵌入应用。尚未现场验证语音校时、跨日静音、混合选曲、播放听感和按键打断。</p>
 <h3>前版问答实测（f23c8f1）</h3>

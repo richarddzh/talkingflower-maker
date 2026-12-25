@@ -76,11 +76,11 @@ static esp_err_t stage_text(char *text)
     return ok ? ESP_OK : ESP_FAIL;
 }
 
-static clock_command_t recognize(const char *text)
+static clock_command_t recognize(const char *text, const char **query)
 {
+    static const char *const music[] = {"播放音乐","音乐","唱首歌","放音乐","听歌","我要听歌","我要听音乐","听音乐"};
     static const struct { clock_command_t command; const char *words[20]; } groups[] = {
         {CLOCK_MUTE, {"安静","静音","不要说了","不要出声音","别说话","进入安静模式","进入静音模式","安静模式","静音模式"}},
-        {CLOCK_MUSIC, {"播放音乐","音乐","唱首歌","放音乐","听歌","我要听歌","我要听音乐","听音乐"}},
         {CLOCK_RESYNC, {"校对时间","对准时间","时间不对啦","修正时间","时间","时钟","对准时钟","修正时钟",
                         "重新对时","校准时钟","校对时钟","对时","同步时间","同步时钟","时间同步","时钟同步",
                         "时间校对","时钟校准","重新同步时间"}},
@@ -96,6 +96,14 @@ static clock_command_t recognize(const char *text)
         }
         if (n == sizeof(phrase)-1) return CLOCK_ASK;
         phrase[n++] = *text++;
+        if (((unsigned char)*text & 0xc0) == 0x80) continue;
+        phrase[n] = 0;
+        for (size_t i = 0; i < sizeof(music)/sizeof(*music); ++i) {
+            if (!strcmp(phrase, music[i])) {
+                *query = text;
+                return CLOCK_MUSIC;
+            }
+        }
     }
     if (!n) return CLOCK_EMPTY;
     phrase[n] = 0;
@@ -106,9 +114,10 @@ static clock_command_t recognize(const char *text)
 }
 
 esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity, unsigned *stage,
-                       clock_command_t *command)
+                       clock_command_t *command, char **query)
 {
-    if (!command) return ESP_ERR_INVALID_ARG;
+    if (!command || !query) return ESP_ERR_INVALID_ARG;
+    *query = NULL;
     *command = CLOCK_ASK;
     if (stage) *stage = 1;
     if (!reply_path || !capacity) return ESP_ERR_INVALID_ARG;
@@ -143,7 +152,13 @@ esp_err_t clock_dialog(const char *input_wav, char *reply_path, size_t capacity,
     detail = "TF transcript";
     err = stage_text(transcript);
     if (err != ESP_OK) goto end;
-    *command = recognize(transcript);
+    const char *suffix = NULL;
+    *command = recognize(transcript, &suffix);
+    if (suffix && *suffix) {
+        detail = "music query";
+        *query = strdup(suffix);
+        if (!*query) err = ESP_ERR_NO_MEM;
+    }
     if (*command == CLOCK_EMPTY) err = ESP_ERR_NOT_FOUND;
     if (*command != CLOCK_ASK) goto end;
     detail = "TF reply file";

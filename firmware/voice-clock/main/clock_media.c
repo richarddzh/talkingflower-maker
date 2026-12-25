@@ -1,4 +1,5 @@
 #include "clock_media.h"
+#include "clock_music.h"
 
 #include <errno.h>
 #include <dirent.h>
@@ -593,38 +594,62 @@ esp_err_t clock_play_reply(const char *path, int64_t released_us) { return from_
 esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid, 0, NULL); }
 esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL, 0, NULL); }
 
-esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME])
+esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
 {
-    DIR *dir = opendir(MOUNT "/music");
-    if (!dir) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
-    char choice[sizeof(MOUNT "/music/XXXXXXXX.WAV")];
-    unsigned count = 0;
+    music_index_t *index = NULL;
+    esp_err_t err = music_index_open(MOUNT "/music/index.json", query, &index);
+    if (err != ESP_OK) {
+        ESP_LOGW("clock_media", "Music index: %s", esp_err_to_name(err));
+        return err;
+    }
+    DIR *dir = index ? NULL : opendir(MOUNT "/music");
+    if (!index && !dir) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
+    char choice[sizeof(MOUNT "/music/") - 1 + CLOCK_SONG_NAME];
+    unsigned count = 0, best = UINT_MAX;
     bool repeat = false;
     int64_t down = -1;
-    esp_err_t err = ESP_OK;
     for (;;) {
         if (key_interrupt(&down)) { err = ESP_ERR_NOT_FINISHED; break; }
-        errno = 0;
-        struct dirent *entry = readdir(dir);
-        if (!entry) { if (errno) err = ESP_FAIL; break; }
-        const char *ext = strrchr(entry->d_name, '.');
-        if (entry->d_type == DT_DIR || !ext || (strcasecmp(ext, ".wav") && strcasecmp(ext, ".mp3"))) continue;
+        unsigned score = 0;
+        char indexed_name[CLOCK_SONG_NAME];
+        const char *name;
+        if (index) {
+            err = music_index_next(index, indexed_name, &score);
+            if (err == ESP_ERR_NOT_FOUND) { err = ESP_OK; break; }
+            if (err != ESP_OK) break;
+            if (!indexed_name[0] || score > best) continue;
+            name = indexed_name;
+        } else {
+            errno = 0;
+            struct dirent *entry = readdir(dir);
+            if (!entry) { if (errno) err = ESP_FAIL; break; }
+            if (entry->d_type == DT_DIR) continue;
+            name = entry->d_name;
+        }
+        const char *ext = strrchr(name, '.');
+        if (!ext || (strcasecmp(ext, ".wav") && strcasecmp(ext, ".mp3"))) continue;
         char path[sizeof(choice)];
-        int len = snprintf(path, sizeof(path), MOUNT "/music/%s", entry->d_name);
+        int len = snprintf(path, sizeof(path), MOUNT "/music/%s", name);
         if (len < 0 || (size_t)len >= sizeof(path)) continue;
-        if (!strcasecmp(entry->d_name, last_song)) { repeat = true; continue; }
         esp_err_t probe = from_file(path, false, NULL, 0, &down);
         if (probe == ESP_ERR_NOT_FINISHED || probe == ESP_ERR_NO_MEM) { err = probe; break; }
         if (probe != ESP_OK) continue;
+        if (score < best) {
+            best = score;
+            count = 0;
+            repeat = false;
+        }
+        if (!strcasecmp(name, last_song)) { repeat = true; continue; }
         if (esp_random() % ++count == 0) memcpy(choice, path, len+1);
     }
-    if (closedir(dir) && err == ESP_OK) err = ESP_FAIL;
+    music_index_close(index);
+    if (dir && closedir(dir) && err == ESP_OK) err = ESP_FAIL;
     if (err != ESP_OK) return err;
     if (!count) {
         if (!repeat) return ESP_ERR_NOT_FOUND;
         snprintf(choice, sizeof(choice), MOUNT "/music/%s", last_song);
     }
-    ESP_LOGI("clock_media", "Music candidates=%u, previous present=%d", count, repeat);
+    ESP_LOGI("clock_media", "Music distance=%u candidates=%u, previous present=%d", best, count, repeat);
     err = from_file(choice, true, NULL, 0, &down);
     if (err == ESP_OK || err == ESP_ERR_NOT_FINISHED)
         strlcpy(last_song, choice + sizeof(MOUNT "/music/") - 1, CLOCK_SONG_NAME);

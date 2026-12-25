@@ -23,7 +23,7 @@ SKIRT_BOTTOM = JOINT - 7.6
 SEAT, MOUNT = 39.10, 41.05
 SPEAKER, THROAT, HORN_YAW = (0,22), (2.5,23.5), 0
 KEY, KEY_Y = 2.2, -20
-FACE = 41.7
+FACE = 43.7
 SCREWS = ((35.1, -5.1), (-35.1, -5.1))
 SCREW_LENGTH = 8
 
@@ -518,7 +518,7 @@ def acoustic(meshes):
     outer_r = max(hypot(x,y) for x,y,z in vertices)
     support_gap = projected_support_gap(vertices,meshes["body"])
     scale=.86
-    lug = [(x,y,z) for x,y,z in vertices if MOUNT-.01<=z<=MOUNT+1.56*scale]
+    lug = [(x,y,z) for x,y,z in vertices if MOUNT-.01<=z<=MOUNT+2.01*scale]
     close(max(y-vy for x,y,z in lug),10.25*scale,.04)
     lip_y,lip_z = vy-43.95573*scale,MOUNT+49.03022*scale
     c,sn = cos(radians(75)),sin(radians(75))
@@ -560,7 +560,7 @@ def acoustic(meshes):
     s.call(v.pt(lip_y,lip_z),(225,359),154,"花口中心",HORN)
     s.call(v.pt(vy,(SEAT+MOUNT)/2),(270,509),156,"偏心短声腔",LID)
     s.call(v.pt(2,COMMON_TOP),(221,613),153,f"共面 Z {COMMON_TOP:.1f}",LID)
-    s.call(v.pt(-40,SKIRT_BOTTOM),(150,641),73,"外裙遮缝",LID)
+    s.call(v.pt(-34.8,SKIRT_BOTTOM),(150,641),73,"外裙遮缝",LID)
     s.text(329, 750, "底面 Z 0", 15, MUTED, halo=True)
     s.text(131, 796, "← 前方  −Y", 15, MUTED)
     s.text(511, 796, "+Y  后方 →", 15, MUTED, "end")
@@ -821,12 +821,12 @@ def skirt_section(meshes):
     cross={name:meshes[name].section(1,0) for name in ("lid","body")}
     lid=intersections(cross["lid"],1,mid)
     body=intersections(cross["body"],1,mid)
-    outer=close(lid[-1]-lid[0],83.4,.02)
-    opening=close(lid[-2]-lid[1],81.0,.02)
-    case=close(body[-1]-body[0],80.4,.02)
+    outer=close(lid[-1]-lid[0],87.4)
+    opening=close(lid[-2]-lid[1],83.6)
+    case=close(body[-1]-body[0],83.0)
     lower=intersections(cross["body"],1,JOINT-7)
     close(lower[-1]-lower[0],case,.02)
-    wall=close(lid[-1]-lid[-2],1.2,.02)
+    wall=close(lid[-1]-lid[-2],1.9,.02)
     gap=close(lid[-2]-body[-1],.30,.02)
     s=Sheet("04","D—D　两侧盖裙与后部切边","侧面圆弧与后方直边   /   尺寸来自 STL",
             "左图为保留的圆弧侧壁。右图以相同的桌面基准显示后方盖裙和筒身如何随槽斗前移而截短。")

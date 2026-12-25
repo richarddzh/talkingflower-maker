@@ -38,4 +38,4 @@
 - 标准 TF 与喇叭净空 4.00；旧矮座包络与喇叭净空 1.50；[重叠区剖面](../models/renders/speaker-tf-section.svg)。
 - 喇叭和功放插头上方为连续隆起；[双线贯通剖面](../models/renders/lead-section.svg)与[实际验收数据](../models/renders/assembly-clearance.json)对应。实物须复核线尾、连接器配合和胶封，网格不能证明气密或电接触。
 
-核验上盖 STL SHA-256：`591bfa2fbb347ebd261b4435395a9e0969bcbf61e61e9a0059635e9ec6c5a7d8`。
+核验上盖 STL SHA-256：`96ec98d164a7751de42ff9f838c7f5d6b45df26e1162e8311cd76586eb8c25f3`。

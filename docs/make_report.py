@@ -8,6 +8,7 @@ from html import escape
 import json
 from pathlib import Path
 from make_footprint import footprint, mesh
+from assembly_view import assembly_view
 from make_sections import COMMON_TOP, MOUNT, PCB, PCB_BOTTOM, RIM, SEAT, clearance_rows, num
 
 root = Path(__file__).resolve().parents[1]
@@ -34,7 +35,8 @@ piece_views = {
 def photo(item):
     path,num,title,caption=item
     data=base64.b64encode((root/path).read_bytes()).decode()
-    return (f'<figure><button class="zoom" aria-label="放大：{title}"><img alt="{title}" '
+    texture=' id="pcb-top"' if path=="kicad/renders/top.png" else ''
+    return (f'<figure><button class="zoom" aria-label="放大：{title}"><img{texture} alt="{title}" '
             f'src="data:image/{"svg+xml" if path.endswith(".svg") else "png"};base64,{data}"></button><figcaption><small>{num}</small>'
             f'<strong>{title}</strong><p>{caption}</p></figcaption></figure>')
 
@@ -197,6 +199,9 @@ md.extend(["", "## 从设计反查成品", "",
 for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{height:.2f}","depth":f"{depth:.2f}","saved_depth":f"{107.4-depth:.2f}","body_cm3":f"{body_cm3:.2f}","seat":f"{SEAT:.2f}","mount":f"{MOUNT:.2f}","rim":f"{RIM:.2f}","pcb_bottom":f"{PCB_BOTTOM:.2f}","pcb":f"{PCB:.2f}","cam_status":cam_status,"gallery":"".join(map(photo,photos[1:])),
                   "assembly_notices":(here/"assembly-notices.html").read_text(encoding="utf-8"),
                   "body_sha":fit["body_sha256"],"lid_sha":fit["lid_sha256"],"wall":num(pocket["wall_thickness"]),
+                  "horn_sha":fit["horn_sha256"],"case_width":f"{pocket['compact']['width']:.2f}",
+                  "key_gap":f"{fit['key_sweep']['min_lid_side_gap']:.2f}",
+                  "key_above":f"{fit['key_sweep']['pressed_crown_above_lip']:.2f}",
                   "saved_cm3":f"{56.340344-body_cm3:.2f}","saved_pct":f"{100*(1-body_cm3/56.340344):.1f}",
                   "footprint":photo(("models/renders/footprint.svg","俯视","号筒投影与真实支撑边界",f"相对桌面接触凸包的带符号余量 {margin:+.2f} mm；均匀材料号筒形心偏心 {horn_offset:.2f} mm。")),
                   "sections":"".join(photo((f"models/renders/{v}-section.svg",n,title,caption))
@@ -231,4 +236,5 @@ for tag,value in {"hero":photo(photos[0]),"board_sha":board_sha,"height":f"{heig
                   "files":"".join(link(*p) for p in files),
                   "bom":bom_html,"bom_summary":bom_summary}.items():
     template=template.replace("{{"+tag+"}}",value)
+template=template.replace("{{assembly_view}}",assembly_view(fit,board_interface))
 (here/"design-report.html").write_text(template,encoding="utf-8")

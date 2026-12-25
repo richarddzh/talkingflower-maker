@@ -6,7 +6,7 @@ import struct
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-def pack_body_3mf(stl):
+def pack_body_3mf(stl, piece="body"):
     count, = struct.unpack_from("<I", stl, 80)
     if not count or len(stl) != 84 + 50 * count:
         raise ValueError("Expected complete binary body STL")
@@ -24,7 +24,7 @@ def pack_body_3mf(stl):
     model = "\n".join([
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" unit="millimeter" xml:lang="en-US">',
-        '<resources><object id="1" type="model" name="Talking Flower body"><mesh><vertices>',
+        f'<resources><object id="1" type="model" name="Talking Flower {piece}"><mesh><vertices>',
         *points, '</vertices><triangles>', *faces,
         '</triangles></mesh></object></resources><build><item objectid="1"/></build></model>',
     ])

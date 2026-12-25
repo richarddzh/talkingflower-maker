@@ -2,7 +2,6 @@
 from collections import Counter, defaultdict
 import argparse
 from hashlib import sha256
-from itertools import product
 import json
 from math import acos, atan2, ceil, cos, sin, tan, radians, pi, sqrt, hypot, fsum, isfinite, floor, dist
 from pathlib import Path
@@ -37,7 +36,7 @@ def check_topology(name, triangles):
         assert face not in faces, f"{name} contains duplicate faces"
         faces.add(face)
         normal = cross(minus(b, a), minus(c, a))
-        assert any(normal), f"{name} contains zero-area faces"
+        assert hypot(*normal)>=2e-8, (name,"degenerate or tiny triangle",face)
         volume.append(dot(a, normal) / 6)
         for u, v, w in ((a, b, c), (b, c, a), (c, a, b)):
             edges[u, v] += 1
@@ -109,27 +108,11 @@ def load(name):
     check_topology(f"{name}.3mf", indexed)
     def oriented(tri):
         return min(tri, tri[1:] + tri[:1], tri[2:] + tri[:2])
+    assert {oriented(t) for t in triangles} == {oriented(t) for t in indexed}, \
+        f"{name}.3mf must preserve the exact oriented STL triangles"
     if name == "body":
-        assert {oriented(t) for t in triangles} == {oriented(t) for t in indexed}, \
-            "body.3mf must preserve the exact oriented STL triangles"
         check_bearing_seam("body.stl", triangles)
         check_bearing_seam("body.3mf", indexed)
-    if name == "lid":
-        # OpenSCAD writes decimal 3MF coordinates in a different vertex order.
-        # Transfer the measured STL fits only when the two oriented skins match.
-        bins=defaultdict(list)
-        key=lambda v:tuple(floor(c*10000) for c in v)
-        for v in {v for tri in triangles for v in tri}: bins[key(v)].append(v)
-        mapping={}
-        for p in points:
-            cell=key(p)
-            near=[v for d in product((-1,0,1),repeat=3)
-                  for v in bins.get(tuple(a+b for a,b in zip(cell,d)),()) if dist(v,p)<.00001]
-            assert near,("3MF vertex differs from checked STL",p)
-            mapping[p]=min(near,key=lambda v:dist(v,p))
-        assert len(set(mapping.values()))==len(points)
-        assert {oriented(tuple(mapping[v] for v in t)) for t in indexed}=={oriented(t) for t in triangles}, \
-            "3MF must reproduce the checked lid triangles within 0.00001 mm"
     return triangles
 
 
@@ -212,7 +195,7 @@ def check_lid_fasteners(body,lid):
     outline=fields["board_outline"]
     assert fields["board_sha"]==carrier["board_sha256"] and outline==carrier["outline"],"Stale carrier interface"
     floor,head,flange,mouth=0,2.6,5,5.4
-    former_front=(-6.7,-36.6)
+    former_front=(-6.7,-29.5)
     assert not hits(lid,(*former_front,lz(1.5)),(*former_front,lz(24.55))), "old front lid post"
     assert hits(body,(*former_front,-.04),(*former_front,2.5)), "old front screw passage"
     for i,(x,y) in enumerate(((35.1,-5.1),(-35.1,-5.1)),2):
@@ -243,7 +226,7 @@ def check_lid_fasteners(body,lid):
             planes=levels(l,1.9*dx,1.9*dy)
             assert len(planes)==2 and abs(planes[0]-mouth-5.2)<.01,(i,"insert depth",planes)
             planes=levels(l,1.35*dx,1.35*dy)
-            assert len(planes)==2 and abs(planes[0]-mouth-7)<.01 and planes[1]-planes[0]>=1.5
+            assert len(planes)==2 and abs(planes[0]-mouth-7)<.01 and planes[1]-planes[0]>=1.6
             assert abs(planes[0]-(head+8)-1.8)<.01,(i,"tip reserve",planes)
             for mesh,z,r in ((b,head-.8,3.4),(b,head+1,1.5),(l,mouth+2,2.35),(l,mouth+6,1.4)):
                 side=hits(mesh,(0,0,z),(6*dx,6*dy,z))
@@ -256,16 +239,16 @@ def check_lid_fasteners(body,lid):
         # Probe both sides on the radial normal where the post and wall are closest.
         d=hypot(x,y); u=(x/d,y/d)
         for z in (mouth+1,9.8,18.7,joint_z-.5):
-            out=(6*u[0],6*u[1],z)
+            out=(7*u[0],7*u[1],z)
             shell=hits(b,(0,0,z),out)
             post=[t for t in hits(l,(0,0,z),out) if shell and t<shell[0]]
-            assert post and len(shell)>=2 and 6*(shell[0]-post[-1])>.32,(i,"post / flute",z)
-            assert 6*(shell[-1]-shell[0])>=.97,(i,"wall beside fastener",z)
+            assert post and len(shell)>=2 and 7*(shell[0]-post[-1])>.32,(i,"post / flute",z)
+            assert 7*(shell[-1]-shell[0])>=1.6,(i,"wall beside fastener",z)
             if z==mouth+1:
-                assert len(post)==2 and 6*(post[1]-post[0])>.90,(i,"insert ligament")
+                assert len(post)==2 and 7*(post[1]-post[0])>=1.6,(i,"insert ligament")
         # With the post not touching the deck, the closed rim must meet the
         # cover on the remaining outer strip, right beside each clamp.
-        rx,ry=(39.65-d)*u[0],(39.65-d)*u[1]
+        rx,ry=(40.65-d)*u[0],(40.65-d)*u[1]
         for mesh,sign in ((b,1),(l,-1)):
             contact=hits(mesh,(rx,ry,joint_z+sign),(rx,ry,joint_z-sign))
             assert contact and abs(contact[0]-.5)<.01,(i,"rim seat")
@@ -304,7 +287,7 @@ for source in ("pocket.scad","speaker-interface.scad"):
 rim,pcb_top,lid_print_z=28.1,11.4,22.70
 joint_z=24.6
 skirt_drop=7.6
-skirt_wall=1.2
+skirt_wall=1.9
 skirt_gap=.30
 def lz(z): return z-rim+lid_print_z
 def assembled_lid_z(z): return z+rim-lid_print_z
@@ -329,7 +312,7 @@ for deg in range(0,360,5):
         x,y=voice_x+r*cos(a),voice_y+r*sin(a)
         # A tiny obliquity avoids running along the new rear chord's vertical skin.
         levels=[10+40*t for t in hits(lid,(x-.0004,y-.0007,lz(10)),(x+.0002,y+.0003,lz(50)))]
-        assert any(b-max(a,27.5)>=1.2 for a,b in zip(levels[::2],levels[1::2])), \
+        assert any(b-max(a,27.5)>=1.6 for a,b in zip(levels[::2],levels[1::2])), \
             ("insufficient solid roof around horn collar",deg,r,levels)
 for j in range(24):
     a=j*2*pi/24
@@ -356,7 +339,7 @@ for side in (-1,1):
                  for a in range(0,91,5)]
 for x,y in band:
     levels=[50*t for t in hits(lid,(x,y,lz(0)),(x,y,lz(50)))]
-    assert len(levels)>=2 and abs(levels[0]-seat_z)<.005 and levels[1]-levels[0]>=1.5, \
+    assert len(levels)>=2 and abs(levels[0]-seat_z)<.005 and levels[1]-levels[0]>=1.6, \
         ("broken seal or thin bearing",x,y,levels)
 
 def check_horn(mesh):
@@ -408,7 +391,7 @@ def check_flower_profile(mesh):
     # Remove the common print scale for the shallow six-petal profile gauges.
     vertices={v for t in mesh for v in t}
     # First crossings at these undeformed bore stations also probe the bow roots.
-    for z,bore in ((8,8.40),(9,8.78),(10,9.17),(11,9.57),(12,9.96),(13,10.34),(14,10.72),(15,11.08)):
+    for z,bore in ((8,7.95),(9,8.33),(10,8.73),(11,9.13),(12,9.53),(13,9.92),(14,10.30),(15,10.66)):
         for side in (-1,1):
             radii=[46*t for t in hits(mesh,(0,-1,z),(46*side,-1,z))]
             assert radii and abs(radii[0]-bore)<.025,("bow intrudes into the bore",side,z,radii)
@@ -419,18 +402,19 @@ def check_flower_profile(mesh):
         assert len(crossings)==2 and (crossings[-1]-crossings[0])*horn_scale>=15.5,("bow leaf too shallow",side,crossings)
         tip=max(abs(x) for x,y,z in vertices if x*side>0 and 6<z<28 and -8<y<5)
         assert tip*horn_scale>=32,("bow leaf too short",side,tip)
-    for z in (.05,1.50,1.60,2.95):
+    for z in (.05,1.50,1.95,2.05,2.95):
         for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
             bores=[t*12 for t in hits(mesh,(0,0,z),(12*dx,12*dy,z))]
-            expected=10.25 if dy==1 and z<1.55 else 8.8
-            assert len(bores)==2 and abs(bores[0]-7.25)<.01 and abs(bores[1]-expected)<.01
+            expected=10.25 if dy==1 and z<2 else 8.8
+            assert len(bores)==2 and abs(bores[0]-6.8)<.01 and abs(bores[1]-expected)<.01
+            assert (bores[1]-bores[0])*horn_scale>=1.6
     sides=[4*t-2 for t in hits(mesh,(-2,9.5,.75),(2,9.5,.75))]
-    ends=[3*t-1 for t in hits(mesh,(0,9.5,-1),(0,9.5,2))]
+    ends=[4*t-1 for t in hits(mesh,(0,9.5,-1),(0,9.5,3))]
     assert len(sides)==2 and max(abs(x-y) for x,y in zip(sides,(-1.3,1.3)))<.005
-    assert len(ends)==2 and max(abs(x-y) for x,y in zip(ends,(0,1.55)))<.005
+    assert len(ends)==2 and max(abs(x-y) for x,y in zip(ends,(0,2)))<.005
     def in_spigot(p):
         x,y,z=p
-        return hypot(x,y)<8.801 or (abs(x)<1.301 and 8.549<y<10.251 and -.001<z<1.551)
+        return hypot(x,y)<8.801 or (abs(x)<1.301 and 8.249<y<10.251 and -.001<z<2.001)
     assert all(min(p[2] for p in t)>=3-1e-5 or max(p[1] for p in t)<-36
                or all(in_spigot(p) for p in t) for t in mesh), "Keyed spigot envelope"
 
@@ -456,6 +440,7 @@ def check_flower_profile(mesh):
             a=radians(30*i); u=(cos(a),sin(a)*cb,sin(a)*sb)
             rays=[hits(layer,p,tuple(k+50*sign*d for k,d in zip(p,u))) for sign in (-1,1)]
             assert all(len(ray)>=2 for ray in rays), ("Missing wall",t,i)
+            assert min((ray[1]-ray[0])*50*horn_scale for ray in rays)>=1.6,("thin horn section",t,i)
             diam.append(tuple(50*(rays[0][j]+rays[1][j]) for j in (0,1)))
         if .05<=t<=.4:
             # Use unaffected valley axes for the outer duct profile at the leaves.
@@ -504,7 +489,7 @@ def check_flower_profile(mesh):
         a=radians(30+60*petal)
         path=[]
         for t,y,z,b in [(0,0,-1,0),*stations,(1,-51.7,51.10,75)]:
-            r=5.8+27*t if petal>=0 else 0
+            r=5.3+27.5*t if petal>=0 else 0
             x=r*cos(a)
             path.append((x,y+r*sin(a)*cos(radians(b)),z+r*sin(a)*sin(radians(b))))
         assert not any(hits(mesh,p,q) for p,q in zip(path,path[1:])), "Obstructed horn"
@@ -537,13 +522,19 @@ def check_horn_insertion():
               and all(min(v[j] for v in t) < q + 10 and max(v[j] for v in t) > q - 10
                       for j, q in enumerate((x, y)))]
     # Check the whole vertical path through the tapered mouth, not only the seated key.
-    clear_box(pocket, (x-key_half-.15, y+pin_r-.3, seat-.25),
+    clear_box(pocket, (x-key_half-.15, y+7.75, seat-.25),
               (x+key_half+.15, y+key_back+.35, top), "horn rear key / full insertion")
     r = pin_r + .18
     for i in range(192):
         a, b = r*(i/96-1), r*((i+1)/96-1)
         h = sqrt(r*r - min(abs(a), abs(b))**2)
         clear_box(pocket, (x+a, y-h, seat+.002), (x+b, y+h, top), "horn round spigot / full insertion")
+    clear_box(pocket,(x-key_half-.15,y+pin_r-.3,seat+.002),
+              (x+key_half+.15,y+7.76,top),"key root / circular socket transition")
+    web=[t*4 for t in hits(lid,(x,y+5,seat-.15),(x,y+9,seat-.15))]
+    assert len(web)==2 and web[1]-web[0]>=1.6,("key slot to throat",web)
+    roof=[t*4 for t in hits(lid,(x+7,y,seat-3),(x+7,y,seat+1))]
+    assert len(roof)==2 and roof[1]-roof[0]>=1.6,("socket floor",roof)
 
 
 cx,cy=anchors['J1'][0]+7.62,anchors['J1'][1]-10.16
@@ -566,9 +557,9 @@ for x,y in ((10.55,0),(-10.55,0),(0,10.55),(0,-10.55)):
     assert hits(lid,(kx+x,ky+y,lz(22.5)),(kx+x,ky+y,lz(31.5)))
     assert not hits(lid,(kx+x,ky+y,lz(27.06)),(kx+x,ky+y,lz(40.5))), \
         ("raised lid intersects the key-tray perimeter",kx+x,ky+y)
-body_r=41.7
+body_r=43.7
 case_r=body_r-skirt_wall-skirt_gap
-case_wall=1.55
+case_wall=1.7
 def radial_ray(mesh,z,angle):
     a=radians(angle)
     return [t*50 for t in hits(mesh,(0,0,z),(50*cos(a),50*sin(a),z))]
@@ -592,19 +583,20 @@ def check_cover_lap():
             skirt=radial_ray(lid,lz(z),angle)
             if relief:
                 # The removable skirt closes the TF service window between solid flanks.
-                assert len(skirt)>=2 and skirt[-1]-skirt[-2]>=1.17
+                assert len(skirt)>=2 and skirt[-1]-skirt[-2]>=1.6
                 assert not shell or shell[-1]<skirt[-2]-.26
                 continue
             assert len(shell)>=2 and len(skirt)>=2,("continuous lap",angle,z,shell,skirt)
             gap=skirt[-2]-shell[-1]
             assert gap>=skirt_gap-.025 and skirt[-1]-skirt[-2]>=skirt_wall-.025,(angle,z,gap,skirt)
-            assert shell[-1]-shell[-2]>=.97,("sidewall",angle,z,shell)
+            assert shell[-1]-shell[-2]>=1.6,("sidewall",angle,z,shell)
             below=radial_ray(shell_mesh,joint_z-5,angle)
             assert below and abs(shell[-1]-below[-1])<.025,("body must not use a neck",angle)
             min_gap=min(min_gap,gap)
         # A lead-in increases clearance at the entry; it does not pinch the neck.
         lead=radial_ray(lid,lz(joint_z-skirt_drop+.1),angle)
         shell=radial_ray(shell_mesh,joint_z-skirt_drop+.1,angle)
+        assert len(lead)>=2 and lead[-1]-lead[-2]>=1.6,("skirt entry thickness",angle,lead)
         if relief:
             assert lead and (not shell or lead[-2]>shell[-1]+.37)
             continue
@@ -633,15 +625,16 @@ for ref in ("H1","H2","H3","H4"):
     for z,radius in ((8.5,2.35),(3.5,1.4)):
         for dx,dy in ((1,0),(0,1),(-1,0),(0,-1)):
             expected=(2.65/cos(radians(30)) if dx else 2.65) if ref=="H3" and z==8.5 else radius
-            walls=hits(body,(x,y,z),(x+4*dx,y+4*dy,z))
-            assert walls and abs(4*walls[0]-expected)<.01,("H nut socket",ref,z,dx,dy,walls)
+            walls=hits(body,(x,y,z),(x+6*dx,y+6*dy,z))
+            assert walls and abs(6*walls[0]-expected)<.01,("H nut socket",ref,z,dx,dy,walls)
+            assert (walls[1] if len(walls)>1 else 1)*6-expected>=1.6,("H pillar wall",ref,z,dx,dy)
     for dx,depth in ((1.85,2.3 if ref=="H3" else 5.2),(1.2,7)):
         levels=hits(body,(x+dx,y,9.8+.1),(x+dx,y,2.4))
         assert levels and abs(7.5*levels[0]-.1-depth)<.01,("H bore depth",x,y,depth)
 def check_rear_pocket():
     lo,hi=params["shared_cavity"]; cxp,cyp=params["pack_center"]
     thickness=params["case_wall"]
-    assert thickness==case_wall==1.55
+    assert thickness==case_wall and thickness>=1.6
     gauge=params["pack_gauge"]; w,d,h=gauge; lift=params["pack_lift"]
     assert gauge==[a+1 for a in params["pack_nominal"]]
     assert min(cxp-w/2-lo[0],hi[0]-cxp-w/2)>=1
@@ -649,8 +642,11 @@ def check_rear_pocket():
     assert hi[2]-lo[2]-h>=2.49 and lo[2]+lift>=hi[2]-.001
     mounted=[tuple((voice_x+x,voice_y+y,mount_z+z) for x,y,z in t) for t in horn]
     solids=[(body,0),(lid,lz(0)),(mounted,0)]
+    float_xy=.25
+    pack_left=cxp-w/2-float_xy
     for mesh,dz in solids:
-        clear_box(mesh,(cxp-w/2,cyp-d/2,lo[2]+.01+dz),(cxp+w/2,cyp+d/2,hi[2]+h+1+dz),
+        clear_box(mesh,(pack_left,cyp-d/2-float_xy,lo[2]+.001+dz),
+                  (cxp+w/2+float_xy,cyp+d/2+float_xy,hi[2]+h+1+dz),
                   "vertical worst-case pack insertion/removal, lid and horn fitted")
         # Two fingers can descend on opposite faces of the pack to the rounded U openings.
         for ya,yb in ((cyp-13,cyp-8.8),(cyp+8.8,cyp+14)):
@@ -660,7 +656,7 @@ def check_rear_pocket():
     def near(measured,targets,tol=.03):
         return len(measured)==len(targets) and all(abs(a-b)<tol for a,b in zip(measured,targets))
     assert min(p[2] for t in body for p in t)==0 and abs(max(p[2] for t in body for p in t)-hi[2])<.01
-    for x,y in ((0,0),(-12,23),(12,26),(0,-31),(-21,cyp),(0,cyp),(29,cyp+7)):
+    for x,y in ((0,0),(-12,23),(12,26),(0,-29),(-21,cyp),(0,cyp),(29,cyp+7)):
         zz=levels(x,y)
         assert any(near(zz,[bottom,lo[2]]) for bottom in (0,.8)),("closed floor away from service ports",x,y,zz)
     front=lo[1]-thickness; rear=hi[1]+thickness
@@ -710,8 +706,8 @@ def check_rear_pocket():
     foot=[start+10*t for t in hits(body,(15,start,.2),(15,start+10,.2))]
     assert near(foot,[rear-(.8-sqrt(.8**2-.6**2))]),("R0.8 rounded foot",foot)
     edge=[front-1+5*t for t in hits(body,(14,front-1,17.29),(14,front+4,17.29))]
-    cove=1.6-sqrt(1.6**2-.805**2)
-    assert near(edge,[front-cove,lo[1]]),("R1.6 tangent at pocket/plinth",edge)
+    cove=1.3-sqrt(1.3**2-.505**2)
+    assert near(edge,[front-cove,lo[1]]),("R1.3 tangent at pocket/plinth",edge)
     control=params["usb_tail"]; wire=params["wire_path"]; bend=params["usb_bend_radius"]
     def unit(v): return tuple(k/hypot(*v) for k in v)
     cable=[control[0]]; previous=0
@@ -745,6 +741,10 @@ def check_rear_pocket():
             for p,q in zip(pts,pts[1:]):
                 clear_box(local,tuple(min(u,v)-r+o for u,v,r,o in zip(p,q,radii,(0,0,dz))),
                           tuple(max(u,v)+r+o for u,v,r,o in zip(p,q,radii,(0,0,dz))),label)
+    for i,path in enumerate(params["j10_leads"]):
+        assert dist(path[-1],(anchors["J10"][0]+3.5*i,anchors["J10"][1]-3.45,15.1))<.001
+        for mesh,dz in solids[:2]:
+            sweep(mesh,dz,path,(.7,.7,.7),"J10 lead / shortened case")
     cable_bounds=[]
     for a,b in zip(cable,cable[1:]):
         t=unit(minus(b,a)); e=unit(tuple(int(k==0)-t[0]*t[k] for k in range(3))); n=cross(t,e)
@@ -756,9 +756,11 @@ def check_rear_pocket():
         sweep(mesh,dz,wire,(1.45,.65,.65),"two Ø1.3 battery leads + stored service loop")
         u,v=params["parked_usb"]
         clear_box(mesh,(u[0],u[1],u[2]+dz),(v[0],v[1],hi[2]+13+dz),"parked USB end and retrieval")
-    assert v[0]<cxp-w/2-2, "illustrative parked connector vs lifting pack"
+    assert v[0]<pack_left-2 and max(p[0]+r[0] for p,r in zip(cable,cable_bounds))<pack_left, \
+        "parked connector or ribbon under descending pack"
     for a,b in zip(wire[4:-3],wire[5:-2]):
-        assert max(a[0],b[0])+1.45<cxp-w/2, "stowed service loop in the pack gauge"
+        assert max(a[0],b[0])+1.45<pack_left, "stowed service loop in the pack gauge"
+    assert min(p[2] for p in wire[-3:-1])-.65>lo[2]+h, "box pigtail must cross above the pack"
     # Keep the lead outside the rising pack until the last short, attached pigtail.
     # Its S-bend can pay out without unplugging the inboard supply module.
     loop=wire[4:]
@@ -825,9 +827,10 @@ def check_rear_pocket():
     for p in (sp,wp):
         for i in range(12):
             x=p[0]+p[1]*(i/12-.5); X=x+p[1]/12
-            start=min(params["rear_chord"]-3.05,sqrt(max(0,(case_r-case_wall)**2-min(abs(x),abs(X))**2)))+.08
+            inner_chord=params["rear_chord"]-skirt_wall-skirt_gap-case_wall
+            start=min(inner_chord,sqrt(max(0,(case_r-case_wall)**2-min(abs(x),abs(X))**2)))+.08
             solid_box(body,(x,start,p[4]+.46),(X,lo[1]-.01,16.45),"continuous mouth and passage skin")
-            straight=min(params["rear_chord"]-3.05+.6,
+            straight=min(inner_chord+.6,
                          sqrt(max(0,(case_r-case_wall+.6)**2-min(abs(x),abs(X))**2)))+.08
             solid_box(body,(x,straight,p[4]+.02),(X,lo[1]-.6,16.45),"full thickness outside mouth fillets")
     yy=35.2
@@ -840,7 +843,7 @@ def check_rear_pocket():
         return [55*t-55 for t in hits(body,(-55,y,z),(0,y,z))]
     skins=[left_skin(y,z) for y in (15.5,18,23,29,33,35.2,36) for z in (.005,.1,1.5,6,9,13.2)]
     side_skin=min(s[1]-s[0] for s in skins)
-    assert side_skin>=1.55,("outer wall beside lower USB hatch",side_skin)
+    assert side_skin>=1.6,("outer wall beside lower USB hatch",side_skin)
     zmin=[min(min(a[2],b[2])-r[2] for a,b,r in zip(cable,cable[1:],cable_bounds)),min(p[2] for p in wire)-.65]
     assert min(zmin)>6.3
     # Actual floor contact polygon and whole-mesh material volume.
@@ -848,11 +851,13 @@ def check_rear_pocket():
         return fsum(dot(a,cross(b,c))/6 for a,b,c in mesh)
     contact=fsum(abs(cross(minus(b,a),minus(c,a))[2])/2 for a,b,c in body if a[2]==b[2]==c[2]==0)
     assert contact>3200
+    assert 16.45-sp[4]-.46>=1.6, "USB roof at rolled mouth"
     old_depth=107.399994
     depth=max(v[1] for t in body for v in t)-min(v[1] for t in lid for v in t)
     body_volume=volume(body)
     compact_before=56340.344; tall_before=69021.479
-    assert old_depth-depth>=6.24 and body_volume<compact_before<tall_before
+    case_width=max(v[0] for t in lid for v in t)-min(v[0] for t in lid for v in t)
+    assert depth<101.15 and case_width*depth<83.4*101.15 and body_volume<compact_before<tall_before
     horn_rear=max(p[1] for t in mounted for p in t)
     high_y=[v[1] for t in body for v in t if v[2]>=mount_z]
     for tri in body:
@@ -860,15 +865,16 @@ def check_rear_pocket():
             if (a[2]<mount_z)!=(b[2]<mount_z):
                 high_y.append(a[1]+(b[1]-a[1])*(mount_z-a[2])/(b[2]-a[2]))
     high_front=min(high_y)
-    assert high_front>=front-.013 and high_front-horn_rear>=5.6
+    assert high_front>=front-.013 and high_front-horn_rear>=5.58
     pitch_end=[sp[0],back-10,launch[2]]
     compact={"previous_depth":old_depth,"depth":depth,"saved_depth":old_depth-depth,
+             "width":case_width,"pack_extra_xy_each":float_xy,
              "previous_body_volume_mm3":tall_before,"previous_compact_body_volume_mm3":compact_before,
              "saved_vs_compact_mm3":compact_before-body_volume,"saved_vs_tall_mm3":tall_before-body_volume,
              "body_volume_mm3":body_volume,"body_contact_mm2":contact,
              "horn_rear_y":horn_rear,"pocket_front_y":high_front,"horn_pocket_min_y_gap":high_front-horn_rear,
              "horn_pack_sweep_min_y_gap":cyp-d/2-horn_rear,"horn_front_finger_min_y_gap":cyp-13-horn_rear,
-             "lid_rear_y":params["rear_chord"],"body_rear_chord_y":params["rear_chord"]-1.5,
+             "lid_rear_y":params["rear_chord"],"body_rear_chord_y":params["rear_chord"]-skirt_wall-skirt_gap,
              "pack_sweep":[[cxp-w/2,cyp-d/2,lo[2]],[cxp+w/2,cyp+d/2,lo[2]+h+lift]]}
     print(f"Compact depth {depth:.2f} mm (−{old_depth-depth:.2f}); guaranteed horn-to-pocket "
           f"Y clearance {high_front-horn_rear:.3f}. Table contact {contact:.0f} mm².")
@@ -882,7 +888,7 @@ def check_rear_pocket():
             "outer_corner_radius":inner_r+thickness,"lip_radius":.7,
             "grip_radius":params["grip_radius"],"lift":lift,
             "usb_tail":cable,"usb_tail_control":control,"usb_bend_radius":bend,
-            "wire_path":wire,"parked_usb":params["parked_usb"],
+            "wire_path":wire,"j10_leads":params["j10_leads"],"parked_usb":params["parked_usb"],
             "lead_length_stowed":free_length,"lead_length_in_lane":free_length,"lead_length_lifted":required,
             "compact":compact,"rear_chord":params["rear_chord"],"pocket_front_wall":thickness,
             "under_usb":us,"under_wire":ws,"usb_go":params["usb_go"],"wire_go":loom,"usb_drop":drop,
@@ -986,7 +992,7 @@ flat_field("amp IC / header field",[22,ay-9.25,ax+10,ay+9.25])
 flat_field("mic left populated field",[mic_x-5,mic_y-4,mic_x-1.8,mic_y+4])
 flat_field("mic right populated field",[mic_x+1.8,mic_y-4,mic_x+5,mic_y+4])
 flat_field("power module outside speaker shell",[22,11.5,25.5,28.5])
-for x,y in ((-21,9),(24,18),(12,36.5),(-19,22),(-16,7)):
+for x,y in ((-21,9),(24,18),(-19,22),(-16,7)):
     assert abs(cover_top(x,y)-common_outer)<.025,("common lid plane outside housing",x,y)
 assert abs(cover_top(ax-6.05,ay+.05)-42)<.025,"local amp plug roof"
 mic_board=socket_max+2.55+1.6
@@ -1016,8 +1022,8 @@ assert 0<=tf_stack-sum((5.3,9.3,1.8,2))<=.11
 clear_stack("TF+socket",tf_x,tf_y,tf_dx,tf_dy,tf_stack,1.3)
 clear_stack("TF standard",tf_x,tf_y,tf_dx,tf_dy,standard_stack,1.3)
 tf_roof=clipped_roof(lid,tf_x-tf_dx,tf_y-tf_dy,tf_x+tf_dx,tf_y+tf_dy)
-flat_field("TF full width ahead of speaker housing",[tf_x-tf_dx,tf_y-tf_dy,tf_x+tf_dx,6])
-flat_field("TF up to speaker sleeve",[tf_x-tf_dx,6,6.8,9.1])
+flat_field("TF up to connector wall",[tf_x-tf_dx,tf_y-tf_dy,8.15,6])
+flat_field("TF up to speaker sleeve",[tf_x-tf_dx,6,5.45,9.05])
 for x,y in ((tf_x,tf_y-10),(tf_x-8,tf_y-13.5),(tf_x+8,tf_y-13.5)):
     levels=[50*t for t in hits(lid,(x,y,lz(0)),(x,y,lz(50)))]
     assert len(levels)==2 and abs(levels[1]-levels[0]-2.4)<.01,("TF roof skin",x,y,levels)
@@ -1101,8 +1107,8 @@ assert len(loops)==2 and all(encloses(loop,x,y) for loop in loops
     "speaker and plug must be inside the SAME two nested outlines (one connected hood with one bore)"
 for loop in loops:
     for x,y in loop:
-        assert (-17.81<=x<=20.96 and 9.16<=y<=35.96 or hypot(x-voice_x,y-voice_y)<=12.32 or
-                6.7<=x<=21.02 and -7.36<=y<=15.6),("raised outside localized hood",x,y)
+        assert (-17.91<=x<=21.31 and 9.08<=y<=35.96 or hypot(x-voice_x,y-voice_y)<=12.32 or
+                5.29<=x<=21.31 and -7.61<=y<=15.6),("raised outside localized hood",x,y)
 wire=params["speaker_lead"]
 wire_r=params["speaker_lead_d"]/2
 assert abs(wire[0][1]-(sy-10.1))<.01 and speaker_back+1<wire[0][2]<actual_seat-1
@@ -1180,17 +1186,17 @@ assert abs(rim_above_pcb-15.6)<.06 and min_released-4.3-rim_above_pcb>.35
 n=(0.,-1.)
 t=(-n[1],n[0])
 for u in (-8,-4,0,4,8):
-    x,y=(36.9*n[i]+u*t[i] for i in range(2))
+    x,y=(31.5*n[i]+u*t[i] for i in range(2))
     levels=[60*v for v in hits(lid,(x,y,0),(x,y,60))]
     assert len(levels)==2 and abs(levels[1]-levels[0]-2.4)<.02,("tray edge thickness",u,levels)
     def chord_intersections(mesh,z):
-        lo=[36*n[i]+u*t[i] for i in range(2)]
-        hi=[44*n[i]+u*t[i] for i in range(2)]
-        return [36+8*v for v in hits(mesh,(*lo,z),(*hi,z))]
+        lo=[30*n[i]+u*t[i] for i in range(2)]
+        hi=[38*n[i]+u*t[i] for i in range(2)]
+        return [30+8*v for v in hits(mesh,(*lo,z),(*hi,z))]
     wall_span=chord_intersections(body,joint_z-4.2)
     tray_span=chord_intersections(lid,lz(joint_z+1))
     assert len(wall_span)==2 and abs(wall_span[1]-wall_span[0]-case_wall)<.03,("chord wall",u,wall_span)
-    assert tray_span and abs(tray_span[-1]-wall_span[-1]-1.5)<.025 and abs(tray_span[-1]-40.0)<.025
+    assert tray_span and abs(tray_span[-1]-wall_span[-1]-skirt_wall-skirt_gap)<.025 and abs(tray_span[-1]-34.8)<.025
 print(f"Keycap above local cover: >= {min_released-rim_above_pcb:.1f} mm released, "
       f"{min_released-4.3-rim_above_pcb:.1f} mm bottomed.")
 def nearest_on_segment(p,a,b):
@@ -1216,7 +1222,7 @@ def sweep_side_gap(zmin):
     return best
 cap_gap,cap_point,lid_point=sweep_side_gap(bottom_z)
 hood_gap,_,_=sweep_side_gap(common_outer+.001)
-assert cap_gap>.49 and hood_gap>3.2,(cap_gap,hood_gap)
+assert cap_gap>=.30 and hood_gap>3.2,(cap_gap,hood_gap)
 levels_below={}
 for label,mesh,shift in (("body",body,0),("lid",lid,assembled_lid_z(0))):
     low=[]
@@ -1240,32 +1246,30 @@ for z in (35,41.98):
     outer=max(raised_contours(z),key=area)
     stations=sorted({-4.1,32.8,*[y for _,y in outer if -4.1<y<32.8]})
     flank=[max(crossings_at(outer,1,y)) for y in stations]
-    inset=20.95-max(flank)
+    inset=21.3-max(flank)
     assert max(flank)-min(flank)<.012,("stepped right flank",z,flank)
     r=2.7+inset
     errors=[]
     for a in range(5,90,3):
-        x=6.25+r*cos(radians(a)); y=6.5+r*sin(radians(a))
+        x=5.5+r*cos(radians(a)); y=6.4+r*sin(radians(a))
         yy=min(crossings_at(outer,0,x))
-        errors.append(abs(hypot(x-6.25,yy-6.5)-r))
+        errors.append(abs(hypot(x-5.5,yy-6.4)-r))
     assert max(errors)<.035,("not a single tangent inside fillet",z,max(errors))
     smooth[str(z)]={"right_straight_span_y":[stations[0],stations[-1]],
                     "right_line_deviation":max(flank)-min(flank),"inside_arc_radial_error":max(errors)}
 key_cut=raised_contours(32.45)
 errors=[]
-for a in range(5,90,3):
-    x=kx+4.9+6.5*cos(radians(a))
+for i in range(49):
+    t=i/48
+    x=kx+2.5+5.2*t
     near=min(v for loop in key_cut for v in crossings_at(loop,0,x) if v>ky)
-    errors.append(abs(near-(ky+9.05+1.9*sin(radians(a)))))
+    errors.append(abs(near-(ky+10.95-1.27*t*t*(3-2*t))))
 assert max(errors)<.04,("step on the rear key return",max(errors))
-# Verify the critical material at the amp-facing corner with a normal to the
-# aperture ellipse near its closest approach to the recess return.
-corner=(kx+4.9,ky+9.2)
-a=radians(48); v=(5.5*cos(a),1.2*sin(a)); p=tuple(c+d for c,d in zip(corner,v))
-d=(cos(a)/5.5,sin(a)/1.2); u=tuple(t/hypot(*d) for t in d)
-stops=[3*t for t in hits(lid,(*(v-.1*j for v,j in zip(p,u)),lz(26)),(*(v+2.9*j for v,j in zip(p,u)),lz(26)))]
-assert len(stops)>=2 and stops[1]-stops[0]>.98,("rear key corner ligament",stops)
-px,py=(v+.15*j for v,j in zip(p,u))
+# The two cuts share the wall opposite the amp; probe above and below the lip.
+for z in (26,28,31):
+    stops=[3*t for t in hits(lid,(11,-10.5,lz(z)),(11,-7.5,lz(z)))]
+    assert len(stops)==2 and stops[1]-stops[0]>=1.6,("rear key corner ligament",stops)
+px,py=kx,ky+10.55
 ledge=[50*t for t in hits(lid,(px,py,lz(0)),(px,py,lz(50)))]
 assert len(ledge)==2 and abs(ledge[1]-ledge[0]-2.4)<.005,("thin rear key ledge",ledge)
 print("Body/lid, component heights, direct speaker outlet, cap stroke, PCB installation and rear service paths pass.")

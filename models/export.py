@@ -47,10 +47,7 @@ def render(view,part,camera):
            "--colorscheme=Tomorrow","--projection=o","--viewall","--autocenter","--camera=0,0,0,"+camera+",360")
 def print_piece(piece):
     export(piece,piece+".stl","--export-format","binstl")
-    if piece == "body":
-        (root/"body.3mf").write_bytes(pack_body_3mf((root/"body.stl").read_bytes()))
-    else:
-        export(piece,piece+".3mf")
+    (root/(piece+".3mf")).write_bytes(pack_body_3mf((root/(piece+".stl")).read_bytes(),piece))
 
 
 views=[("assembly","assembly","65,0,22"), ("front","assembly","79,0,0"),

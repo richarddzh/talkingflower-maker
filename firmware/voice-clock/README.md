@@ -4,7 +4,7 @@
 
 **编译（不烧录）：** 在仓库根目录的 ESP-IDF PowerShell 中执行：
 
-指令版使用 335 条基础包或 455 条扩展包。只识别静音和听音乐两类指令，其他有效文本走普通问答。已有指令版卡可继续使用。
+指令版使用 336 条基础包或 456 条扩展包。识别静音、听音乐和校对时间，其他有效文本走普通问答。请同步更新 TF 卡的 `RESYNC` 和 `NOMUSIC`。仅卡故障提示嵌入固件。ESP-IDF 组件管理器按锁文件获取[乐鑫 esp_audio_codec 2.6.2](https://components.espressif.com/components/espressif/esp_audio_codec/versions/2.6.2)，仅用于 TF 卡 MP3 解码。
 
 ```powershell
 $pack = (Resolve-Path scripts\local\S_yOMisdm22\expanded).Path

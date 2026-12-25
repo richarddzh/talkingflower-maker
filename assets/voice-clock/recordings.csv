@@ -333,4 +333,5 @@ file,event,eligible,spoken,direction
 /VOICE/SYS/MUTE2.WAV,system,mute_2,我先不说话了。,自然
 /VOICE/SYS/MUTE3.WAV,system,mute_3,我要休息一下了。,放松
 /VOICE/SYS/MUTE4.WAV,system,mute_4,我会安安静静不吵你哦。,温柔
-/VOICE/SYS/NOMUSIC.WAV,system,music_missing,你需要把 WAV 格式的音乐存储到 TF 卡 music 文件夹。,清晰读出格式和文件夹名称
+/VOICE/SYS/NOMUSIC.WAV,system,music_missing,你需要把 WAV 或 MP3 格式的音乐存储到 TF 卡 music 文件夹。,清晰读出格式和文件夹名称
+/VOICE/SYS/RESYNC.WAV,system,time_resynced,时间对好了。,轻快确认；接当前小时和分钟

@@ -23,7 +23,7 @@
 #include "freertos/task.h"
 
 static const char *TAG="voice_clock";
-enum { RTC_VERSION=0x464c4305, PREWAKE_US=800000 };
+enum { RTC_VERSION=0x464c4306, PREWAKE_US=800000 };
 typedef struct {
     uint32_t version;
     bool time_valid, waiting_release, offline, mic_present, mic_checked, attempted_sync;
@@ -31,6 +31,7 @@ typedef struct {
     unsigned wake_hour, sleep_hour;
     time_t pending, last;
     voice_history_t history;
+    char last_song[CLOCK_SONG_NAME];
     uint32_t crc;
 } runtime_t;
 static RTC_DATA_ATTR runtime_t saved;
@@ -108,7 +109,6 @@ static bool try_sync(void)
     esp_err_t err=clock_net_connect();
     if (err==ESP_OK) {
         err=clock_net_sync_time();
-        if (err==ESP_OK && time(NULL)<1704067200) err=ESP_ERR_INVALID_RESPONSE;
         if (err!=ESP_OK) prompt("NTPTIME");
     }
     clock_net_off();
@@ -256,13 +256,35 @@ static bool handle_key(void)
     clock_command_t command;
     err=clock_dialog(input,reply,sizeof(reply),&stage,&command);
     drop_temp(input);
+    if (command==CLOCK_RESYNC && err==ESP_OK) {
+        err=clock_net_sync_time();
+        clock_net_off();
+        if (err!=ESP_OK) {
+            log_error("voice time sync",err);
+            prompt("NTPTIME");
+            return false;
+        }
+        ESP_LOGI(TAG,"Voice time sync complete");
+        saved.last=0;
+        err=say("RESYNC");
+        if (err!=ESP_ERR_NOT_FINISHED) {
+            log_error("RESYNC",err);
+            time_t now=time(NULL);
+            struct tm local;
+            localtime_r(&now,&local);
+            err=clock_speak_minute(local.tm_hour,local.tm_min);
+            if (err!=ESP_ERR_NOT_FINISHED) log_error("synced time",err);
+        }
+        saved.pending=next_slot(time(NULL));
+        return err==ESP_ERR_NOT_FINISHED;
+    }
     clock_net_off();
     if ((command==CLOCK_MUTE && err==ESP_OK) || (command==CLOCK_EMPTY && two_seconds)) {
         mute_until_tomorrow();
         return false;
     }
     if (command==CLOCK_MUSIC && err==ESP_OK) {
-        err=clock_play_music();
+        err=clock_play_music(saved.last_song);
         if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) { log_error("music",err); prompt("NOMUSIC"); }
         saved.pending=next_slot(time(NULL));
         return false;

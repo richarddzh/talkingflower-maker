@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include "esp_err.h"
 
-typedef enum { CLOCK_ASK, CLOCK_MUTE, CLOCK_MUSIC, CLOCK_EMPTY } clock_command_t;
+typedef enum { CLOCK_ASK, CLOCK_MUTE, CLOCK_MUSIC, CLOCK_RESYNC, CLOCK_EMPTY } clock_command_t;
 
 // STA connected, trusted wall clock, TF mounted with private CFG/CLOUD.INI. Supply only
 // the WAV committed by this key release. Use separate input/output buffers.

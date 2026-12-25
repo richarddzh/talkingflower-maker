@@ -78,9 +78,12 @@ static esp_err_t stage_text(char *text)
 
 static clock_command_t recognize(const char *text)
 {
-    static const struct { clock_command_t command; const char *words[10]; } groups[] = {
+    static const struct { clock_command_t command; const char *words[20]; } groups[] = {
         {CLOCK_MUTE, {"安静","静音","不要说了","不要出声音","别说话","进入安静模式","进入静音模式","安静模式","静音模式"}},
         {CLOCK_MUSIC, {"播放音乐","音乐","唱首歌","放音乐","听歌","我要听歌","我要听音乐","听音乐"}},
+        {CLOCK_RESYNC, {"校对时间","对准时间","时间不对啦","修正时间","时间","时钟","对准时钟","修正时钟",
+                        "重新对时","校准时钟","校对时钟","对时","同步时间","同步时钟","时间同步","时钟同步",
+                        "时间校对","时钟校准","重新同步时间"}},
     };
     char phrase[32];
     size_t n = 0;

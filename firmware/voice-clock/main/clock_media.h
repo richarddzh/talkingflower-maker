@@ -15,7 +15,8 @@ void clock_audio_idle(void);
 esp_err_t clock_detect_mic(bool *present);
 esp_err_t clock_key_gesture(bool already_pressed, bool *held, time_t *released, bool setup_menu,
                             bool *over_two_seconds);
-esp_err_t clock_play_music(void);
+enum { CLOCK_SONG_NAME = sizeof("XXXXXXXX.WAV") };
+esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME]);
 
 // A debounced key interrupts card playback (ESP_ERR_NOT_FINISHED), never the buffered FIX clip.
 esp_err_t clock_play_wav(const char *absolute_path);

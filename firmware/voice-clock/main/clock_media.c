@@ -7,6 +7,7 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -16,6 +17,8 @@
 #include "driver/i2s_std.h"
 #include "driver/sdspi_host.h"
 #include "esp_attr.h"
+#include "esp_audio_simple_dec.h"
+#include "esp_mp3_dec.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_timer.h"
@@ -378,6 +381,15 @@ static bool start_reader(reader_t *r)
     return true;
 }
 
+static void pcm_slots(int32_t slots[][2], const int16_t *pcm, unsigned channels, size_t n)
+{
+    // +3 dB versus the original 16384 scale; full-scale PCM still has 9 dB of headroom.
+    for (size_t i = 0; i < n; ++i, pcm += channels) {
+        int32_t sample = channels == 2 ? (pcm[0] + pcm[1]) / 2 : pcm[0];
+        slots[i][0] = slots[i][1] = sample * 23170;
+    }
+}
+
 static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t released_us)
 {
     int64_t down_since = -1;
@@ -424,13 +436,7 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
                 if (waited > max_wait) max_wait = waited;
             } else if (!buffered && !get_bytes(src, pcm, n * stride)) { err = ESP_FAIL; break; }
             left -= n * stride;
-            // +3 dB versus the original 16384 scale; full-scale PCM still has 9 dB of headroom.
-            for (size_t i = 0; i < n; ++i) {
-                size_t j = offset + i * src->channels;
-                int32_t sample = pcm[j];
-                if (src->channels == 2) sample = (sample + pcm[j+1]) / 2;
-                slots[i][0] = slots[i][1] = sample * 23170;
-            }
+            pcm_slots(slots, pcm + offset, src->channels, n);
             if (buffered) offset = (offset+n*src->channels) % (sizeof(pcm)/sizeof(*pcm));
         } else {
             memset(slots, 0, sizeof(slots));
@@ -453,7 +459,116 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
     return err;
 }
 
-static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid, int64_t released_us)
+static esp_err_t mp3_start(source_t *src)
+{
+    uint8_t h[10];
+    if (!get_bytes(src, h, sizeof(h))) return ESP_FAIL;
+    if (memcmp(h, "ID3", 3)) return seek_to(src, 0) ? ESP_OK : ESP_FAIL;
+    // Skip ID3v2 artwork without loading it into SRAM. The size is synchsafe.
+    size_t size = 0;
+    for (int i = 6; i < 10; ++i) {
+        if (h[i] & 0x80) return ESP_ERR_INVALID_RESPONSE;
+        size = (size << 7) | h[i];
+    }
+    if (h[3] == 4 && (h[5] & 0x10)) size += 10;
+    return seek_to(src, sizeof(h) + size) ? ESP_OK : ESP_ERR_INVALID_SIZE;
+}
+
+typedef struct {
+    uint8_t input[4096];
+    int16_t pcm[1152 * 2];
+} mp3_buffers_t;
+
+static esp_err_t decode_mp3(source_t *src, bool playback, esp_audio_simple_dec_handle_t decoder,
+                            mp3_buffers_t *buf, audio_t *bus, int64_t *down)
+{
+    size_t start = src->pos, offset = 0, left = 0;
+    int32_t slots[MIC_BLOCK][2];
+    bool refill = true;
+    while (left || src->pos < src->length) {
+        if (key_interrupt(down)) return ESP_ERR_NOT_FINISHED;
+        if (refill) {
+            if (left == sizeof(buf->input)) return ESP_ERR_INVALID_RESPONSE;
+            if (left && offset) memmove(buf->input, buf->input + offset, left);
+            offset = 0;
+            size_t n = sizeof(buf->input) - left;
+            if (n > src->length - src->pos) n = src->length - src->pos;
+            if (!n) break;
+            if (!src->rate && src->pos - start + n > 32768) return ESP_ERR_INVALID_RESPONSE;
+            if (!get_bytes(src, buf->input + left, n)) return ESP_FAIL;
+            left += n;
+        }
+        esp_audio_simple_dec_raw_t raw = {
+            .buffer = buf->input + offset, .len = left, .eos = src->pos == src->length,
+        };
+        esp_audio_simple_dec_out_t out = {.buffer = (uint8_t *)buf->pcm, .len = sizeof(buf->pcm)};
+        esp_audio_err_t code = esp_audio_simple_dec_process(decoder, &raw, &out);
+        if (code != ESP_AUDIO_ERR_OK || raw.consumed > left) return ESP_ERR_INVALID_RESPONSE;
+        offset += raw.consumed;
+        left -= raw.consumed;
+        refill = !left || (!raw.consumed && !out.decoded_size);
+        if (!out.decoded_size) continue;
+        esp_audio_simple_dec_info_t info = {0};
+        if (esp_audio_simple_dec_get_info(decoder, &info) != ESP_AUDIO_ERR_OK ||
+            info.bits_per_sample != 16 || (info.channel != 1 && info.channel != 2) ||
+            info.sample_rate < 8000 || info.sample_rate > 48000 ||
+            out.decoded_size > sizeof(buf->pcm) || out.decoded_size % (2 * info.channel))
+            return ESP_ERR_NOT_SUPPORTED;
+        if (!playback) return ESP_OK;
+        if (!src->rate) {
+            src->rate = info.sample_rate;
+            esp_err_t err = audio_start(bus, false, src->rate);
+            if (err != ESP_OK) return err;
+            vTaskDelay(1);
+            err = gpio_set_level(PIN_AMP_SD, 1);
+            if (err != ESP_OK) return err;
+            ESP_LOGI("clock_media", "MP3 %u Hz, %u channels", src->rate, (unsigned)info.channel);
+        }
+        if (src->rate != info.sample_rate) return ESP_ERR_NOT_SUPPORTED;
+        size_t frames = out.decoded_size / (2 * info.channel);
+        for (size_t pos = 0; pos < frames; pos += MIC_BLOCK) {
+            if (key_interrupt(down)) return ESP_ERR_NOT_FINISHED;
+            size_t n = frames - pos < MIC_BLOCK ? frames - pos : MIC_BLOCK;
+            pcm_slots(slots, buf->pcm + pos * info.channel, info.channel, n);
+            esp_err_t err = transfer(bus, false, slots, n * sizeof(slots[0]));
+            if (err != ESP_OK) return err;
+        }
+    }
+    if (!src->rate) return ESP_ERR_INVALID_RESPONSE;
+    memset(slots, 0, sizeof(slots));
+    for (unsigned i = 0; i <= DMA_BLOCKS; ++i) {
+        esp_err_t err = transfer(bus, false, slots, sizeof(slots));
+        if (err != ESP_OK) return err;
+    }
+    return ESP_OK;
+}
+
+static esp_err_t mp3_file(source_t *src, bool playback, int64_t *down)
+{
+    esp_err_t err = mp3_start(src);
+    if (err != ESP_OK) return err;
+    static bool registered;
+    if (!registered) {
+        if (esp_mp3_dec_register() != ESP_AUDIO_ERR_OK) return ESP_FAIL;
+        registered = true;
+    }
+    mp3_buffers_t *buf = malloc(sizeof(*buf));
+    if (!buf) return ESP_ERR_NO_MEM;
+    esp_audio_simple_dec_cfg_t cfg = {.dec_type = ESP_AUDIO_SIMPLE_DEC_TYPE_MP3};
+    esp_audio_simple_dec_handle_t decoder = NULL;
+    esp_audio_err_t code = esp_audio_simple_dec_open(&cfg, &decoder);
+    if (code == ESP_AUDIO_ERR_OK) {
+        audio_t bus = {0};
+        err = decode_mp3(src, playback, decoder, buf, &bus, down);
+        if (bus.chan) err = first_error(err, audio_stop(&bus));
+        esp_audio_simple_dec_close(decoder);
+    } else err = code == ESP_AUDIO_ERR_MEM_LACK ? ESP_ERR_NO_MEM : ESP_FAIL;
+    free(buf);
+    return err;
+}
+
+static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid, int64_t released_us,
+                           int64_t *music_down)
 {
     if (valid) *valid = false;
     if (!absolute_path || strncmp(absolute_path, MOUNT "/", sizeof(MOUNT "/") - 1)) return ESP_ERR_INVALID_ARG;
@@ -466,22 +581,25 @@ static esp_err_t from_file(const char *absolute_path, bool playback, bool *valid
         source_t src = {.file = file, .length = (size_t)st.st_size,
                         .music = !strncmp(absolute_path, MOUNT "/music/", sizeof(MOUNT "/music/")-1)};
         size_t bytes = 0;
-        err = playback ? play(&src, true, valid, released_us) : wav_data(&src, &bytes);
+        const char *ext = strrchr(absolute_path, '.');
+        if (music_down && ext && !strcasecmp(ext, ".mp3")) err = mp3_file(&src, playback, music_down);
+        else err = playback ? play(&src, true, valid, released_us) : wav_data(&src, &bytes);
     }
     return first_error(err, fclose(file) ? ESP_FAIL : ESP_OK);
 }
 
-esp_err_t clock_play_wav(const char *path) { return from_file(path, true, NULL, 0); }
-esp_err_t clock_play_reply(const char *path, int64_t released_us) { return from_file(path, true, NULL, released_us); }
-esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid, 0); }
-esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL, 0); }
+esp_err_t clock_play_wav(const char *path) { return from_file(path, true, NULL, 0, NULL); }
+esp_err_t clock_play_reply(const char *path, int64_t released_us) { return from_file(path, true, NULL, released_us, NULL); }
+esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid, 0, NULL); }
+esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL, 0, NULL); }
 
-esp_err_t clock_play_music(void)
+esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME])
 {
     DIR *dir = opendir(MOUNT "/music");
     if (!dir) return errno == ENOENT ? ESP_ERR_NOT_FOUND : ESP_FAIL;
     char choice[sizeof(MOUNT "/music/XXXXXXXX.WAV")];
     unsigned count = 0;
+    bool repeat = false;
     int64_t down = -1;
     esp_err_t err = ESP_OK;
     for (;;) {
@@ -490,15 +608,27 @@ esp_err_t clock_play_music(void)
         struct dirent *entry = readdir(dir);
         if (!entry) { if (errno) err = ESP_FAIL; break; }
         const char *ext = strrchr(entry->d_name, '.');
-        if (entry->d_type == DT_DIR || !ext || strcasecmp(ext, ".wav")) continue;
+        if (entry->d_type == DT_DIR || !ext || (strcasecmp(ext, ".wav") && strcasecmp(ext, ".mp3"))) continue;
         char path[sizeof(choice)];
         int len = snprintf(path, sizeof(path), MOUNT "/music/%s", entry->d_name);
-        if (len < 0 || (size_t)len >= sizeof(path) || clock_probe_wav(path) != ESP_OK) continue;
+        if (len < 0 || (size_t)len >= sizeof(path)) continue;
+        if (!strcasecmp(entry->d_name, last_song)) { repeat = true; continue; }
+        esp_err_t probe = from_file(path, false, NULL, 0, &down);
+        if (probe == ESP_ERR_NOT_FINISHED || probe == ESP_ERR_NO_MEM) { err = probe; break; }
+        if (probe != ESP_OK) continue;
         if (esp_random() % ++count == 0) memcpy(choice, path, len+1);
     }
     if (closedir(dir) && err == ESP_OK) err = ESP_FAIL;
     if (err != ESP_OK) return err;
-    return count ? clock_play_wav(choice) : ESP_ERR_NOT_FOUND;
+    if (!count) {
+        if (!repeat) return ESP_ERR_NOT_FOUND;
+        snprintf(choice, sizeof(choice), MOUNT "/music/%s", last_song);
+    }
+    ESP_LOGI("clock_media", "Music candidates=%u, previous present=%d", count, repeat);
+    err = from_file(choice, true, NULL, 0, &down);
+    if (err == ESP_OK || err == ESP_ERR_NOT_FINISHED)
+        strlcpy(last_song, choice + sizeof(MOUNT "/music/") - 1, CLOCK_SONG_NAME);
+    return err;
 }
 
 esp_err_t clock_play_wav_buffer(const void *wav, size_t bytes)

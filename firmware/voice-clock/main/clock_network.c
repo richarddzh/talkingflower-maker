@@ -1,6 +1,7 @@
 #include "clock_network.h"
 
 #include <string.h>
+#include <time.h>
 #include "board.h"
 #include "clock_net_store.h"
 #include "esp_event.h"
@@ -180,6 +181,7 @@ esp_err_t clock_net_sync_time(void)
     if (err == ESP_OK) {
         err = esp_netif_sntp_sync_wait(pdMS_TO_TICKS(15000));
         esp_netif_sntp_deinit();
+        if (err == ESP_OK && time(NULL) < 1704067200) err = ESP_ERR_INVALID_RESPONSE;
     }
     return err;
 }

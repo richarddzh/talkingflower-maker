@@ -336,6 +336,58 @@ static bool key_interrupt(int64_t *down_since)
     return now - *down_since >= DEBOUNCE_US;
 }
 
+// Watch SW1 while the decoder, reader and FAT handles are being closed. A
+// sample taken only after fclose cannot distinguish a held stop from a new press.
+enum { STOP_RELEASED = BIT0, STOP_REPRESSED = BIT1, STOP_HELD = BIT2 };
+static EventGroupHandle_t stop_events;
+
+static EventBits_t watch_stop_key(void)
+{
+    int64_t start = esp_timer_get_time(), up = -1;
+    for (;;) {
+        int64_t now = esp_timer_get_time();
+        bool down = !gpio_get_level(PIN_KEY);
+        if (up >= 0 && now - up >= DEBOUNCE_US) {
+            if (down) return STOP_REPRESSED;
+            if (now - up >= DEBOUNCE_US + 300000) return STOP_RELEASED;
+        } else if (down) up = -1;
+        else if (up < 0) up = now;
+        if (up < 0 && now - start >= 2000000) return STOP_HELD;
+        vTaskDelay(1);
+    }
+}
+
+static void watch_stop_task(void *arg)
+{
+    EventBits_t result = watch_stop_key();
+    xEventGroupSetBits(arg, result);
+    vTaskDelete(NULL);
+}
+
+static void begin_music_stop(void)
+{
+    stop_events = xEventGroupCreate();
+    if (!stop_events || xTaskCreate(watch_stop_task, "music_stop", 2048, stop_events, 4, NULL) != pdPASS) {
+        if (stop_events) vEventGroupDelete(stop_events);
+        stop_events = NULL;
+        ESP_LOGW("clock_media", "Low memory; checking stop release after cleanup");
+    }
+}
+
+static bool music_stop_repressed(void)
+{
+    EventBits_t result;
+    if (stop_events) {
+        result = xEventGroupWaitBits(stop_events, STOP_RELEASED | STOP_REPRESSED | STOP_HELD,
+                                     pdFALSE, pdFALSE, portMAX_DELAY);
+        vEventGroupDelete(stop_events);
+        stop_events = NULL;
+    } else result = watch_stop_key();
+    ESP_LOGI("clock_media", "Music stop: %s", result == STOP_HELD ? "held" :
+             result == STOP_REPRESSED ? "new press" : "released");
+    return result == STOP_REPRESSED || (result == STOP_RELEASED && !gpio_get_level(PIN_KEY));
+}
+
 enum { READ_BYTES = 2048, READ_BLOCKS = 12, PRIMED = BIT0, STOP_READER = BIT1, READER_DONE = BIT2 };
 typedef struct {
     source_t *src;
@@ -399,7 +451,10 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
     esp_err_t err = wav_data(src, &left);
     if (err != ESP_OK) return err;
     if (valid) *valid = true;
-    if (interruptible && key_interrupt(&down_since)) return ESP_ERR_NOT_FINISHED;
+    if (interruptible && key_interrupt(&down_since)) {
+        if (src->music) begin_music_stop();
+        return ESP_ERR_NOT_FINISHED;
+    }
     reader_t reader = {.src = src, .remaining = left};
     bool buffered = start_reader(&reader);
     unsigned waits = 0;
@@ -449,6 +504,7 @@ static esp_err_t play(source_t *src, bool interruptible, bool *valid, int64_t re
             first = false;
         }
     }
+    if (src->music && err == ESP_ERR_NOT_FINISHED) begin_music_stop();
     err = first_error(err, audio_stop(&bus));
     if (buffered) {
         xEventGroupSetBits(reader.events, STOP_READER);
@@ -562,6 +618,7 @@ static esp_err_t mp3_file(source_t *src, bool playback, int64_t *down)
     if (code == ESP_AUDIO_ERR_OK) {
         audio_t bus = {0};
         err = decode_mp3(src, playback, decoder, buf, &bus, down);
+        if (err == ESP_ERR_NOT_FINISHED) begin_music_stop();
         if (bus.chan) err = first_error(err, audio_stop(&bus));
         esp_audio_simple_dec_close(decoder);
     } else err = code == ESP_AUDIO_ERR_MEM_LACK ? ESP_ERR_NO_MEM : ESP_FAIL;
@@ -595,7 +652,7 @@ esp_err_t clock_play_reply(const char *path, int64_t released_us) { return from_
 esp_err_t clock_play_candidate(const char *path, bool *valid) { return from_file(path, true, valid, 0, NULL); }
 esp_err_t clock_probe_wav(const char *path) { return from_file(path, false, NULL, 0, NULL); }
 
-esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
+static esp_err_t play_song(char last_song[CLOCK_SONG_NAME], const char *query)
 {
     music_index_t *index = NULL;
     esp_err_t err = music_index_open(MOUNT "/music/index.json", query, &index);
@@ -656,6 +713,7 @@ esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
             memcpy(choice, path, len+1);
         }
     }
+    if (err == ESP_ERR_NOT_FINISHED && !stop_events) begin_music_stop();
     music_index_close(index);
     if (dir && closedir(dir) && err == ESP_OK) err = ESP_FAIL;
     if (err != ESP_OK) return err;
@@ -667,6 +725,13 @@ esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query)
     err = from_file(choice, true, NULL, 0, &down);
     if (err == ESP_OK || err == ESP_ERR_NOT_FINISHED)
         strlcpy(last_song, choice + sizeof(MOUNT "/music/") - 1, CLOCK_SONG_NAME);
+    return err;
+}
+
+esp_err_t clock_play_music(char last_song[CLOCK_SONG_NAME], const char *query, bool *pressed_again)
+{
+    esp_err_t err = play_song(last_song, query);
+    *pressed_again = err == ESP_ERR_NOT_FINISHED && music_stop_repressed();
     return err;
 }
 

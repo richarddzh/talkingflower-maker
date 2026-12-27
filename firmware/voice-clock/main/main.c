@@ -203,17 +203,19 @@ static void mute_until_tomorrow(void)
     prompt(clips[esp_random()%4]);
 }
 
-static void play_music(const char *query, bool continuous)
+static bool play_music(const char *query, bool continuous)
 {
     esp_err_t err;
+    bool pressed;
     do {
-        err=clock_play_music(saved.last_song,query);
+        err=clock_play_music(saved.last_song,query,&pressed);
     } while (continuous && err==ESP_OK);
     if (err!=ESP_OK && err!=ESP_ERR_NOT_FINISHED) {
         log_error("music",err);
         prompt("NOMUSIC");
     }
     saved.pending=next_slot(time(NULL));
+    return pressed;
 }
 
 static bool next_click(void)
@@ -246,8 +248,7 @@ static bool handle_key(void)
     if (!ensure_card()) return false;
     if (clicks==3) {
         ESP_LOGI(TAG,"Triple click: continuous shuffle");
-        play_music(NULL,true);
-        return false;
+        return play_music(NULL,true);
     }
     // Earlier clicks in a quick sequence were interrupted by the following press.
     if (long_press ? clicks==1 : clicks==2) saved.chat_next=!saved.chat_next;
@@ -322,9 +323,9 @@ static bool handle_key(void)
         return false;
     }
     if (command==CLOCK_MUSIC && err==ESP_OK) {
-        play_music(query,false);
+        bool pressed=play_music(query,false);
         free(query);
-        return false;
+        return pressed;
     }
     bool interrupted=false;
     if (err==ESP_OK) {
@@ -423,8 +424,10 @@ static void run_cycle(esp_sleep_wakeup_cause_t cause, bool key_at_boot)
 {
     bool key_wake=cause==ESP_SLEEP_WAKEUP_GPIO && !saved.waiting_release;
     bool release_only=cause==ESP_SLEEP_WAKEUP_GPIO && saved.waiting_release;
-    if (release_only && gpio_get_level(PIN_KEY)) saved.waiting_release=false;
-    if (release_only && (!saved.time_valid || wall_us()+PREWAKE_US<(int64_t)saved.pending*1000000)) {
+    // A high-level wake already witnessed release, even if SW1 is down again by boot.
+    if (release_only) saved.waiting_release=false;
+    if (release_only && gpio_get_level(PIN_KEY) &&
+        (!saved.time_valid || wall_us()+PREWAKE_US<(int64_t)saved.pending*1000000)) {
         return;
     }
     bool key=key_wake || (!saved.waiting_release && !gpio_get_level(PIN_KEY));

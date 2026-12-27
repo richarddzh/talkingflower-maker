@@ -160,6 +160,7 @@ void clock_net_hours(unsigned *wake, unsigned *sleep)
 
 esp_err_t clock_net_connect(void)
 {
+    if (online()) return ESP_OK;
     clock_settings_t s = {0};
     esp_err_t err = init_core();
     if (err == ESP_OK) err = clock_store_load(&s);

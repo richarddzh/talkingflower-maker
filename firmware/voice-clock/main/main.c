@@ -106,14 +106,22 @@ static bool ensure_card(void)
 
 static bool try_sync(void)
 {
-    esp_err_t err=clock_net_connect();
-    if (err==ESP_OK) {
-        err=clock_net_sync_time();
-        if (err!=ESP_OK) prompt("NTPTIME");
+    enum { ATTEMPTS=3 };
+    esp_err_t err=ESP_FAIL;
+    bool connected=false;
+    for (unsigned attempt=1;attempt<=ATTEMPTS;++attempt) {
+        err=clock_net_connect();
+        connected=err==ESP_OK;
+        if (connected) err=clock_net_sync_time();
+        if (err==ESP_OK) break;
+        ESP_LOGW(TAG,"Startup %s %u/%u: %s",connected ? "SNTP" : "Wi-Fi",
+                 attempt,ATTEMPTS,esp_err_to_name(err));
+        if (!connected && err==ESP_ERR_NOT_FOUND) break;
+        if (attempt<ATTEMPTS) vTaskDelay(pdMS_TO_TICKS(1000*attempt));
     }
     clock_net_off();
     if (err!=ESP_OK) {
-        log_error("initial network/time",err);
+        if (connected) prompt("NTPTIME");
         return false;
     }
     saved.time_valid=true;
